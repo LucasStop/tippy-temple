@@ -36,6 +36,8 @@ var _body: Node3D = Node3D.new()
 var _yaw: float = 0.0
 var _drawn: Vector3
 var _acting: bool = false
+var _was_below: bool = false
+var _smooth: TickInterpolator = TickInterpolator.new()
 
 
 func _init(in_arena: Arena, peer: int, order: int) -> void:
@@ -61,10 +63,20 @@ func _add_netfox() -> void:
 	sync.state_properties = [":pos", ":fall_speed", ":fallen_for"]
 	sync.input_properties = ["Input:move", "Input:jump", "Input:crouch", "Input:act"]
 	add_child(sync)
-	var smooth: TickInterpolator = TickInterpolator.new()
-	smooth.root = self
-	smooth.properties = [":pos"]
-	add_child(smooth)
+	_smooth.root = self
+	_smooth.properties = [":pos"]
+	add_child(_smooth)
+
+
+func _ready() -> void:
+	NetworkTime.after_tick_loop.connect(skip_smoothing_on_respawn)
+
+
+## Sem isso, quem volta seria desenhado subindo do abismo até a ponte.
+func skip_smoothing_on_respawn() -> void:
+	if _was_below and pos.y >= 0.0:
+		_smooth.teleport()
+	_was_below = pos.y < 0.0
 
 
 func _rollback_tick(delta: float, _tick: int, is_fresh: bool) -> void:

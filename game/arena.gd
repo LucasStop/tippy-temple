@@ -67,6 +67,9 @@ func step(delta: float) -> void:
 
 ## Atende os toques de pegar e soltar de um jogador.
 func _attend(player: Player) -> void:
+	if player.place() == Walker.Place.FALLEN:
+		_drop_what_fell(player)
+		return
 	for pressed: bool in player.acts:
 		var held: Item = held_by(player.id)
 		if held != null:
@@ -75,6 +78,15 @@ func _attend(player: Player) -> void:
 		elif pressed and player.place() == Walker.Place.DISC:
 			_grab_nearest(player)
 	player.acts.clear()
+
+
+## Quem cai solta a estátua. A relíquia cai junto e se perde em `_step_item`,
+## mesmo que o jogador tente soltá-la no ar.
+func _drop_what_fell(player: Player) -> void:
+	player.acts.clear()
+	var held: Item = held_by(player.id)
+	if held != null and held.cargo.is_statue():
+		held.let_go()
 
 
 func _grab_nearest(player: Player) -> void:

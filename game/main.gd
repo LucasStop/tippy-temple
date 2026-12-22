@@ -9,6 +9,7 @@ var arena: Arena
 
 func _ready() -> void:
 	Controls.register()
+	add_child(UsbPad.new())
 	add_child(view)
 	arena = Arena.new([multiplayer.get_unique_id()])
 	arena.name = "Arena"

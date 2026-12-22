@@ -43,3 +43,10 @@ func test_reach_picks_the_nearest_loose_item() -> void:
 	var all: Array[Cargo] = [far, near, held]
 	assert_object(Cargo.nearest(all, Vector3.ZERO, _b)).is_same(near)
 	assert_object(Cargo.nearest(all, Vector3(-5, 0, 0), _b)).is_null()
+
+
+func test_relic_sliding_sideways_through_the_door_is_delivered() -> void:
+	var b: Balance = Balance.new()
+	var relic: Cargo = Cargo.new(Balance.Kind.SMALL, Vector3(9.88, 0, 1.48))
+	relic.step(1.0 / 60.0, Vector2(15, 15), 18.0, b)
+	assert_int(relic.state).is_equal(Cargo.State.DELIVERED)

@@ -32,21 +32,32 @@ static func place_at(at: Vector3, balance: Balance) -> Place:
 	return Place.FALLEN
 
 
+## Quem sai do disco pelo arco da porta entra na ponte, mesmo em diagonal: o
+## corrimão segura o lado. Devolve o destino corrigido.
+static func through_door(from: Vector3, to: Vector3, balance: Balance) -> Vector3:
+	var half: float = balance.door_half_width
+	var inside: bool = place_at(from, balance) == Place.DISC
+	var outside: bool = Vector2(to.x, to.z).length() > balance.disc_radius
+	if inside and outside and from.x > 0.0 and absf(from.z) <= half:
+		to.z = clampf(to.z, -half, half)
+	return to
+
+
 func place(balance: Balance) -> Place:
 	return place_at(pos, balance)
 
 
 func step(delta: float, tilt: Vector2, slip: float, balance: Balance) -> void:
-	if pos.y < 0.0:
+	var from: Place = place(balance)
+	if from == Place.FALLEN:
 		_fall(delta, balance)
 		return
-	var from: Place = place(balance)
 	var wish: Vector2 = move.limit_length(1.0) if move.is_finite() else Vector2.ZERO
 	var velocity: Vector2 = wish * balance.speed_with(load_kind)
 	var braced: bool = crouch and wish.is_zero_approx() and pos.y == 0.0
 	if from == Place.DISC and not braced:
 		velocity += balance.slide_velocity(tilt, slip)
-	pos += Vector3(velocity.x, 0, velocity.y) * delta
+	pos = through_door(pos, pos + Vector3(velocity.x, 0, velocity.y) * delta, balance)
 	if from == Place.BRIDGE:
 		_stay_on_bridge(balance)
 	_jump_or_land(delta, balance)

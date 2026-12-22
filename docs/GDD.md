@@ -63,7 +63,7 @@ Decidido pelo Lucas em 2026-12-22: **Templo Torto** em português, **Tippy Templ
 6. Quem cruza a borda dentro do arco da porta chega à ponte em qualquer inclinação, sem precisar pular. A 8 graus a borda já desce 1,4 m, mais que a altura do pulo; sem essa regra, o bom plano da tabela da seção 4 não teria saída.
 
 ### Cair e voltar
-Quem cai do disco volta na ponte depois de 8 segundos, sem o que carregava. O peso dele some na queda e só volta quando ele entra de novo no disco.
+Quem cai do disco volta na ponte depois de 8 segundos, sem o que carregava. Passou da borda no ar, caiu: não dá para voltar no meio do pulo. O peso dele some na queda e só volta quando ele entra de novo no disco.
 
 ### Fim da partida
 A saída só é avaliada depois que todos os jogadores conectados entraram no disco ao menos uma vez. Ela vale quando todos ficam juntos na ponte por 3 segundos. Quem caiu e ainda não voltou não conta como fora, então a partida espera.

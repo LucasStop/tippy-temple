@@ -28,7 +28,7 @@ func weight(balance: Balance) -> float:
 func step(delta: float, tilt: Vector2, slip: float, balance: Balance) -> void:
 	if state == State.LOOSE:
 		var slide: Vector2 = balance.slide_velocity(tilt, slip) * delta
-		pos += Vector3(slide.x, 0, slide.y)
+		pos = Walker.through_door(pos, pos + Vector3(slide.x, 0, slide.y), balance)
 	settle(balance)
 
 

@@ -109,3 +109,26 @@ func test_sixty_seconds_at_the_limit_never_goes_through_the_floor() -> void:
 		w.step(DT, Vector2.from_angle(i * 0.01) * 25.0, 18.0, _b)
 		assert_float(w.pos.y).is_greater_equal(0.0)
 		assert_int(w.place(_b)).is_equal(Walker.Place.DISC)
+
+
+func test_jumping_past_the_edge_cannot_be_steered_back() -> void:
+	var b: Balance = Balance.new()
+	var w: Walker = Walker.new(Vector3(0, 0, 9.5))
+	w.move = Vector2(0, 1)
+	w.jump = true
+	while w.place(b) == Walker.Place.DISC:
+		w.step(1.0 / 30.0, Vector2.ZERO, 18.0, b)
+	assert_float(w.pos.y).is_greater(0.0)
+	w.jump = false
+	w.move = Vector2(0, -1)
+	for i: int in 60:
+		w.step(1.0 / 30.0, Vector2.ZERO, 18.0, b)
+		assert_int(w.place(b)).is_equal(Walker.Place.FALLEN)
+
+
+func test_sliding_sideways_through_the_door_reaches_the_bridge() -> void:
+	var b: Balance = Balance.new()
+	var w: Walker = Walker.new(Vector3(9.85, 0, 1.48))
+	w.move = Vector2(1, 0)
+	w.step(1.0 / 60.0, Vector2(15, 15), 18.0, b)
+	assert_int(w.place(b)).is_equal(Walker.Place.BRIDGE)

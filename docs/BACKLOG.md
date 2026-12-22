@@ -4,7 +4,7 @@ Fonte das issues iniciais. `~/.claude/templates/criar-issues.sh` lê este arquiv
 
 Formato do bloco: `## título`, linhas de metadado (`id:` nome curto, `labels: a, b`, `pai: id` vira sub-issue do pai, `depende: id1, id2` vira "bloqueada por"), corpo em Markdown. Id que não existe (bloco removido no perfil) é ignorado. Uma issue por história do [PRD](PRD.md) (título `US-01: ...`, critério de aceite copiado) mais as de fundação abaixo. Issue grande demais para um PR vira duas.
 
-Status: Aprovado em 2026-12-22
+Status: Aprovado em 2026-12-22; escopo do lançamento alterado em 2026-12-22
 
 ## epic: Fundação
 id: fundacao
@@ -64,7 +64,7 @@ depende: design, playtest
 
 Fazer depois do protótipo cinza aprovado. Um protótipo por tela do inventário em `design/telas.md`, usando os tokens do `DESIGN.md`. Tela só vira issue de implementação depois de aprovada.
 
-Aceite: toda tela do MVP com protótipo e data de aprovação em `design/telas.md`.
+Aceite: toda tela do MVP com protótipo e data de aprovação em `design/telas.md`. A T06 fica para depois do lançamento.
 
 
 ## docs(assets): direção de arte e teste de arte aprovados
@@ -215,7 +215,7 @@ depende: us-10
 
 Como jogador, quero usar teclado ou controle, para jogar como prefiro.
 
-Aceite: Dado um controle ligado no meio da partida, quando o uso, então ele funciona e os ícones de botão mudam.
+Aceite: Dado um controle ligado no meio da partida, quando o uso, então ele funciona e os ícones de botão mudam. O suporte é o mais amplo possível: controles de Xbox, PlayStation e Switch e, no Mac, também os controles com fio do protocolo do Xbox 360.
 
 ## US-12: progresso salvo
 id: us-12
@@ -223,19 +223,20 @@ labels: feature, lancamento
 pai: mvp
 depende: us-10
 
-Como jogador, quero guardar meu ouro e minhas ferramentas, para progredir.
+Como jogador, quero guardar meu ouro, para progredir.
 
-Aceite: Dado progresso salvo, quando o jogo fecha no meio da gravação ou abre um arquivo de versão antiga, então o progresso anterior continua legível.
+Aceite: Dado progresso salvo, quando o jogo fecha no meio da gravação ou abre um arquivo de versão antiga, então o progresso anterior continua legível. O arquivo guarda o número da versão e, no primeiro lançamento, só o ouro.
 
 ## US-13: três templos e três ferramentas
 id: us-13
-labels: feature, lancamento
-pai: mvp
+labels: feature
 depende: us-12, us-09
 
 Como jogador, quero mais templos e ferramentas, para continuar jogando.
 
-Aceite: Dado o lançamento, quando venço um templo, então libero o próximo; há três templos e três ferramentas.
+Atualização depois do lançamento.
+
+Aceite: Dado a atualização depois do lançamento, quando venço um templo, então libero o próximo; há três templos e três ferramentas.
 
 ## US-14: abrir nos três sistemas
 id: us-14
@@ -246,3 +247,33 @@ depende: us-08
 Como jogador de Mac, Windows ou Linux, quero baixar e abrir sem ajuda, para jogar com qualquer amigo.
 
 Aceite: Dado um computador limpo de cada sistema, quando sigo as instruções da página, então o jogo abre e entra na mesma sala que os outros dois.
+
+## US-15: pausa
+id: us-15
+labels: feature, fatia-vertical
+pai: mvp
+depende: playtest, telas
+
+Como jogador, quero pausar, com Esc ou Start.
+
+Aceite: Dado uma partida, quando aperto Esc ou Start no controle, então a pausa é acionada; a tecla pode ser trocada.
+
+## US-16: apontar um lugar
+id: us-16
+labels: feature, fatia-vertical
+pai: mvp
+depende: playtest, telas
+
+Como jogador, quero apontar um lugar para todos, porque não há voz na primeira versão.
+
+Aceite: Dado uma partida, quando aponto um lugar (botão do meio ou F, direcional para cima no controle), então todos veem o lugar apontado; a tecla pode ser trocada.
+
+## US-17: coroa, a relíquia média
+id: us-17
+labels: feature, fatia-vertical
+pai: mvp
+depende: playtest, arte
+
+Como jogador, quero carregar a coroa, relíquia média, para levar ouro e fazer contrapeso.
+
+Aceite: Dado uma coroa ao alcance, quando a pego, então ela soma 1,5 ao meu peso, ando a 3,5 m/s e não posso pegar outra relíquia; solta, pesa onde estiver e, ao chegar à ponte, conta como relíquia entregue.

@@ -58,9 +58,12 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-09 | Aviso sonoro e visual juntos | tests/game/warning_test.gd e playtest | integração e manual |
 | US-10 | Opções persistem; todo texto tem as duas línguas | `tests/ui/options_test.gd` | componente |
 | US-11 | Qualquer controle ligado funciona; trocar para ele no meio da partida | `tests/game/controls_test.gd` e roteiro manual | integração e manual |
-| US-12 | Gravação interrompida e versão antiga | `tests/game/save_test.gd` | integração e migração |
-| US-13 | Vencer libera o próximo templo | `tests/core/progress_test.gd` | unitário |
+| US-12 | Gravação interrompida e versão antiga; arquivo com versão e só o ouro | `tests/game/save_test.gd` | integração e migração |
+| US-13 | Vencer libera o próximo templo (depois do lançamento) | `tests/core/progress_test.gd` | unitário |
 | US-14 | Abrir em computador limpo dos três sistemas | roteiro manual | manual |
+| US-15 | Esc e Start acionam a pausa | `tests/ui/pause_test.gd` | componente |
+| US-16 | Lugar apontado aparece para todos | `tests/game/ping_test.gd` e roteiro manual | integração e manual |
+| US-17 | Coroa pesa 1,5, anda a 3,5 m/s e conta como entregue | `tests/game/carry_test.gd` | integração |
 
 ## 6. Comandos
 

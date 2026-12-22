@@ -20,6 +20,7 @@ var _title: String = ""
 
 func _ready() -> void:
 	Controls.register()
+	add_child(UsbPad.new())
 	add_child(view)
 	start_round([multiplayer.get_unique_id()], 1)
 	NetworkTime.start()

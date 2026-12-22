@@ -1,0 +1,8 @@
+[configuration]
+
+entry_symbol = "xpad_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+
+macos = "res://native/xpad/xpad.dylib"

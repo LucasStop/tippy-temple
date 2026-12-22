@@ -30,12 +30,19 @@ Godot fica na 4.7.2, e não na 4.8, porque o gdUnit4 declara suporte só até a 
 - Exportação para os três sistemas a partir do Mac. O build do Mac abre; os de Windows e Linux só foram gerados.
 
 ## Addons instalados
-Lidos antes de instalar, em 2026-12-22. Nenhum traz código nativo.
+Lidos antes de instalar, em 2026-12-22. Nenhum destes traz código nativo.
 
 | Addon | Versão | O que a leitura mostrou |
 |---|---|---|
 | netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Descarta dado de quem não é dono do objeto e não aceita objeto vindo da rede |
 | gdUnit4 | 6.2.3 (commit `f2e4f86`) | Abre conexão local para o executor de testes, consulta atualização só dentro do editor e pode chamar `dotnet`. Plugin do editor desligado e pasta fora dos builds |
+
+## Código nativo próprio
+`native/xpad/` é uma extensão em C, só para Mac, de 2026-12-22. O macOS não mostra como controle os aparelhos com fio do protocolo do Xbox 360, como o Acer NGR200, e a Godot 4.7.2 não traz a parte do SDL que os leria. A extensão lê o USB sem driver, sem permissão extra e sem tomar o aparelho de outro programa.
+
+- `native/xpad/build.sh` gera a biblioteca para Apple Silicon e Intel. O binário é commitado porque o CI exporta no Linux, que não compila para Mac.
+- Lê um controle por vez, sem vibração e sem receptor sem fio.
+- Pode ser removida se uma versão futura da Godot ler esses controles sozinha.
 
 ## O que ainda não foi testado
 - Netfox com EOSG, EOSG no Mac Apple Silicon, builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.

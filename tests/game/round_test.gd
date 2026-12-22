@@ -1,0 +1,128 @@
+extends GdUnitTestSuite
+
+## US-04 dentro da cena: as regras de fim estão em `tests/core/match_test.gd`.
+
+const DT: float = 1.0 / 30.0
+const LARGE: int = 0
+const SMALL: int = 1
+const OTHER_SMALL: int = 2
+const STATUE: int = 3
+const DOOR: Vector3 = Vector3(10.5, 0, 0)
+
+var _arena: Arena
+
+
+func before_test() -> void:
+	_arena = auto_free(Arena.new([1, 2]))
+	add_child(_arena)
+
+
+func _run(seconds: float) -> void:
+	for i: int in roundi(seconds / DT):
+		for player: Player in _arena.players:
+			player.simulate(DT)
+			player.note_act()
+		_arena.step(DT)
+
+
+func _everyone_at(at: Vector3) -> void:
+	for player: Player in _arena.players:
+		player.pos = at
+
+
+func test_leaving_together_with_a_relic_wins_all_the_gold() -> void:
+	_everyone_at(Vector3.ZERO)
+	_run(DT)
+	_arena.items[SMALL].pos = DOOR
+	_arena.items[LARGE].pos = DOOR
+	_everyone_at(Vector3(13, 0, 0))
+	_run(2.9)
+	assert_int(_arena.result).is_equal(MatchRules.Result.NONE)
+	_run(0.2)
+	assert_int(_arena.result).is_equal(MatchRules.Result.VICTORY)
+	assert_int(_arena.payout()).is_equal(350)
+
+
+func test_leaving_empty_handed_is_an_escape_even_if_a_statue_went_out() -> void:
+	_everyone_at(Vector3.ZERO)
+	_run(DT)
+	_arena.items[STATUE].pos = DOOR
+	_everyone_at(Vector3(13, 0, 0))
+	_run(3.1)
+	assert_int(_arena.result).is_equal(MatchRules.Result.ESCAPE)
+	assert_int(_arena.payout()).is_equal(0)
+
+
+func test_too_much_weight_on_one_side_flips_the_temple() -> void:
+	_arena.items[SMALL].pos = DOOR
+	for order: int in 2:
+		var player: Player = _arena.players[order]
+		var relic: Item = _arena.items[[LARGE, OTHER_SMALL][order]]
+		player.pos = Vector3(-9, 0, 0)
+		player.input.crouch = true
+		relic.pos = player.pos
+		relic.grab(player)
+	_run(2.0)
+	assert_int(_arena.result).is_equal(MatchRules.Result.NONE)
+	_run(4.0)
+	assert_int(_arena.result).is_equal(MatchRules.Result.DEFEAT)
+	assert_int(_arena.payout()).is_equal(50)
+	_everyone_at(Vector3(13, 0, 0))
+	_run(4.0)
+	assert_float(_arena.tilt.length()).is_equal_approx(_arena.balance.max_tilt, 0.01)
+
+
+func test_the_group_waits_for_who_fell() -> void:
+	_everyone_at(Vector3.ZERO)
+	_run(DT)
+	_arena.items[SMALL].pos = DOOR
+	_arena.players[0].pos = Vector3(13, 0, 0)
+	_arena.players[1].pos = Vector3(0, -0.1, 11)
+	_run(7.5)
+	assert_int(_arena.result).is_equal(MatchRules.Result.NONE)
+	_run(4.0)
+	assert_int(_arena.result).is_equal(MatchRules.Result.VICTORY)
+
+
+func test_a_delivered_relic_counts_once() -> void:
+	_arena.items[SMALL].pos = DOOR
+	_run(1.0)
+	assert_int(_arena.gold).is_equal(100)
+
+
+func test_the_clients_receive_the_result_and_the_gold() -> void:
+	var synced: Array[String] = []
+	for child: Node in _arena.get_children():
+		if child is StateSynchronizer:
+			synced = child.properties
+	assert_array(synced).contains([":result", ":gold"])
+
+
+func test_the_arena_follows_the_clock_of_the_rules() -> void:
+	_run(2.0)
+	assert_float(_arena.elapsed).is_equal_approx(2.0, DT)
+
+
+func test_a_new_round_starts_five_seconds_after_the_end() -> void:
+	var main: Main = auto_free(preload("res://game/main.tscn").instantiate())
+	add_child(main)
+	assert_int(main.arena.players[0].id).is_equal(main.multiplayer.get_unique_id())
+	# Dois jogadores: a rodada nova precisa manter todos.
+	main.start_round([1, 2], 1)
+	var first: Arena = main.arena
+	var first_name: StringName = first.name
+	first.result = MatchRules.Result.DEFEAT
+	main._process(4.9)
+	assert_object(main.arena).is_same(first)
+	assert_str(get_window().title).is_equal("Templo Torto | O templo virou: 0 de ouro")
+	main._process(0.2)
+	assert_object(main.arena).is_not_same(first)
+	assert_bool(is_instance_valid(first)).is_false()
+	assert_str(main.arena.name).is_not_equal(first_name)
+	var ids: Array = main.arena.players.map(func(player: Player) -> int: return player.id)
+	assert_array(ids).contains_exactly([1, 2])
+	assert_int(main.arena.result).is_equal(MatchRules.Result.NONE)
+	var second: Arena = main.arena
+	second.result = MatchRules.Result.DEFEAT
+	main._process(4.9)
+	assert_object(main.arena).is_same(second)

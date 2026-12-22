@@ -75,7 +75,7 @@ A saída só é avaliada depois que todos os jogadores conectados entraram no di
 | Templo vira | Derrota: metade do ouro das relíquias já entregues, arredondada para baixo |
 
 ### Casos de borda
-- **Jogador desconecta:** o peso dele sai do templo e o que carregava cai no lugar. A partida segue.
+- **Jogador desconecta:** o peso dele sai do templo e o que carregava cai no lugar. A partida segue. Desconectar não muda o destino da carga: quem já tinha caído perde a relíquia, e quem já tinha cruzado a porta a entrega.
 - **Quem hospeda sai:** a partida acaba para todos com aviso claro; o ouro das relíquias entregues é gravado como derrota. Trocar de host no meio fica fora da primeira versão.
 - **Entrar no meio:** não é permitido; o jogador espera no lobby a próxima partida.
 - **Todos caídos ao mesmo tempo:** a partida continua, porque todos voltam. Só o templo virar encerra com derrota.

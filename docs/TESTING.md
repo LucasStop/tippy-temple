@@ -53,7 +53,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-04 | Vitória, fuga e derrota com ouro certo; nova partida 5 s depois do fim | `tests/core/match_test.gd`, `tests/game/round_test.gd` | unitário e integração |
 | US-05 | Volta em 8 s sem carga; relíquia se perde, estátua fica | `tests/game/respawn_test.gd` | integração |
 | US-06 | Cinco partidas a 100 ms; duas redes | tests/e2e/two_players.sh e roteiro manual | E2E e manual |
-| US-07 | Queda de convidado e de host | `tests/e2e/disconnect.sh` | E2E |
+| US-07 | Queda de convidado e de host | `tests/game/leave_test.gd` (convidado, no templo), `tests/e2e/disconnect.sh` (host e rede) | integração e E2E |
 | US-08 | Código, sala cheia, código errado | `tests/ui/lobby_test.gd` | componente |
 | US-09 | Aviso sonoro e visual juntos | tests/game/warning_test.gd e playtest | integração e manual |
 | US-10 | Opções persistem; todo texto tem as duas línguas | `tests/ui/options_test.gd` | componente |

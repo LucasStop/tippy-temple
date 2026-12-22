@@ -45,6 +45,7 @@ func after_test() -> void:
 	_arena.free()
 	InterpolationServer.set_server_enabled(false)
 	OS.remove_logger(_errors)
+	assert_array(_errors.seen).is_empty()
 
 
 func _new_arena(ids: Array[int]) -> Arena:
@@ -288,9 +289,9 @@ func test_leaving_right_after_crossing_the_door_delivers_once() -> void:
 	Input.action_press("right")
 	while carrier in _arena.players:
 		await get_tree().process_frame
+	NetworkTime.after_tick_loop.disconnect(leave_outside)
 	Input.action_release("right")
 	await _ticks(10)
-	NetworkTime.after_tick_loop.disconnect(leave_outside)
 	assert_int(_arena.items[SMALL].state).is_equal(Cargo.State.DELIVERED)
 	assert_int(_arena.items[SMALL].holder).is_equal(0)
 	assert_int(_arena.gold).is_equal(100)
@@ -299,7 +300,9 @@ func test_leaving_right_after_crossing_the_door_delivers_once() -> void:
 func test_a_guest_also_drops_the_node_with_the_clock_running() -> void:
 	await _start_carrying(Vector3(2, 0, 3))
 	_arena.set_multiplayer_authority(3, false)
-	var gone: Player = _arena.player_with(2)
-	_arena.remove_player(2)
-	await _ticks(2)
-	assert_bool(is_instance_valid(gone)).is_false()
+	var carrier: Player = _arena.player_with(1)
+	_arena.remove_player(1)
+	await _ticks(10)
+	assert_bool(is_instance_valid(carrier)).is_false()
+	# O destino da carga só muda quando o host mandar.
+	assert_int(_arena.items[SMALL].state).is_equal(Cargo.State.HELD)

@@ -46,6 +46,7 @@ enabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://add
 [netfox]
 
 general/clear_settings=false
+time/suppress_offline_peer_warning=true
 
 [physics]
 

@@ -15,7 +15,7 @@ Status: aprovada em 2026-12-22
 | Parte | Responsabilidade | Tecnologia | Pasta | Depende de | Dado sensível? |
 |---|---|---|---|---|---|
 | Regras | Peso, inclinação, fim de partida, ouro, formato do progresso | GDScript puro, sem nó de cena | `core/` | nada | não |
-| Partida | Templo, personagem, relíquias, câmera, efeitos | Cenas da Godot, Jolt | `game/` | Regras, Rede | não |
+| Partida | Templo, personagem, relíquias, câmera, efeitos | Cenas da Godot | `game/` | Regras, Rede | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
 | Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
 | Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON | `game/save/` | Regras | não |
@@ -45,13 +45,17 @@ O computador que hospeda é a autoridade. Os outros enviam intenção (andar, pe
 
 | Dado | Quem calcula | O que trafega |
 |---|---|---|
-| Inclinação | Host, com `core/` | Dois ângulos e a velocidade deles |
+| Inclinação | Host, com `core/` | Dois ângulos |
 | Movimento do próprio jogador | Cada um prevê o seu; host corrige | Comandos e posição **relativa ao chão** |
 | Outros jogadores | Host | Posição relativa ao chão, suavizada na chegada |
-| Relíquias e estátuas soltas | Física só no host | Posição relativa ao chão, suavizada na chegada |
+| Relíquias e estátuas soltas | Host, com `core/` | Posição relativa ao chão, suavizada na chegada |
 | Poeira, cacos, tremor, som | Cada computador | Nada |
 
 Posição relativa ao chão evita que o personagem trema quando o disco gira: se o ângulo chega um pouco atrasado, todos giram juntos.
+
+O protótipo não usa a física da engine: andar, cair e deslizar são contas de `core/`, que a rede pode repetir. Jogadores e estátuas não colidem entre si. Jolt segue configurado para efeitos da fatia vertical.
+
+Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeiros 2 m da ponte a posição passa de um referencial ao outro aos poucos (`Tilt.frame`), para ninguém saltar ao cruzar a porta. Isso só muda o desenho.
 
 ### Partida (US-01 a US-05)
 1. O host soma pesos e posições a cada passo fixo e pede a `core/` o novo ângulo.

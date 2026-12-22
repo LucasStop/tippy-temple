@@ -1,0 +1,78 @@
+# Estratégia de testes — Templo Torto (Tippy Temple)
+
+Decisão de quais testes valem para cada parte do projeto. Catálogo de tipos e matriz default: `~/.claude/TESTES.md`. Partes definidas em [ARCHITECTURE.md](ARCHITECTURE.md). Estratégia aprovada pelo Lucas antes da implementação.
+
+Status: aprovada em 2026-12-22
+
+## 1. Formato da suíte
+- Formato: Pirâmide com protótipo jogável
+- Por quê: Regras puras concentram o cálculo e são baratas de testar; física e rede pedem teste de cena e de duas instâncias; diversão e sensação de controle só gente jogando valida.
+
+## 2. Testes por parte
+
+Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unitário, componente, integração, API, contrato, E2E, aceitação, visual, desempenho, segurança, acessibilidade, migração.
+
+| Parte | Risco principal | Tipos aplicados | Ferramenta | Roda em | Fora de escopo e motivo |
+|---|---|---|---|---|---|
+| Regras do jogo | Cálculo, pontuação ou condição de fim errada | estático, unitário | gdUnit4 | local, PR | |
+| Cenas, personagem e física | Atravessar o chão, controle quebrado | componente, integração | gdUnit4 scene runner | PR | Sensação de controle é validada em playtest |
+| Rede e salas | Dessincronia, queda, sala que não abre | integração, E2E com duas instâncias | duas instâncias da Godot com latência simulada | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
+| Progresso salvo | Perda ou corrupção do arquivo, versão antiga | unitário, integração, migração | gdUnit4 com cena e arquivo temporário; gdUnit4 abrindo saves de versões antigas | local, PR | |
+| Interface (menu, HUD, lobby) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; captura de tela comparada à mão com o aprovado; checagem manual: contraste, remapear teclas, reduzir movimento | PR, passada manual antes de release | |
+| Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | captura de tela comparada à mão com o aprovado | PR, manual | |
+| Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual em máquina real | CI não tem placa de vídeo |
+| Exportação | Build não abre em um dos sistemas | smoke | duas instâncias da Godot com latência simulada | PR (exporta), release (abre em máquina real) | |
+| Diversão | Jogo correto e chato | aceitação, exploratório | playtest com roteiro | fim de cada marco | Não automatizável |
+
+"Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).
+
+## 3. Testes do projeto inteiro
+- Estático: gdlint + gdformat + avisos de tipagem da Godot + gitleaks, no `lefthook.yml` e no CI.
+- Smoke: o projeto importa sem erro e a cena principal abre em modo headless, no CI. Antes de cada lançamento, o build abre em máquina real nos três sistemas.
+- Regressão: a suíte completa roda em todo PR. Bug corrigido entra com teste que falha antes da correção, no mesmo PR.
+- Aceitação: cada história do `PRD.md` tem ao menos um teste (ou checagem manual descrita) ligado ao critério de aceite. Mapa em [Rastreabilidade](#5-rastreabilidade).
+- Exploratório: sessão de 30 a 60 minutos com testadores no fim de cada marco, usando as perguntas da seção 13 do [GDD](GDD.md).
+- Não funcionais: desempenho (monitores da Godot em máquina real; meta de 60 quadros por segundo no Mac M4 Pro e no Nitro), segurança (gitleaks + versão fixa e leitura de todo addon), acessibilidade (checagem manual: contraste, remapear teclas, reduzir movimento), compatibilidade (macOS Apple Silicon, Windows 11 e Linux x86_64).
+
+## 4. Regras
+- Cada teste no nível mais baixo que pega o defeito; sem repetir caso de borda entre níveis.
+- Teste de regra de negócio nasce antes ou junto do código (TDD, `/tdd`).
+- Dependência externa nunca é real nos testes automatizados de PR: usar fake, stub ou servidor de teste. Produção nunca.
+- Dados de teste: arquivos fixos em `tests/fixtures/`, sem dado pessoal real.
+- Flaky: corrigir ou quarentenar com issue em até 1 semana; nunca reexecutar até passar.
+- Cobertura: gate de 100% dos arquivos com teste próprio sobre `core/` (a Godot não mede linhas cobertas nesta stack, então a regra é por arquivo). Cobertura é alarme, não meta.
+- Teste visual/E2E de tela referencia o protótipo aprovado em `design/telas.md`.
+
+## 5. Rastreabilidade
+
+| História (PRD) | Critério de aceite | Teste(s) | Nível |
+|---|---|---|---|
+| US-01 | Inclinação bate com a tabela do GDD | `tests/core/tilt_test.gd` | unitário |
+| US-02 | 60 s no chão inclinado sem atravessar; escorrega e firma | `tests/game/player_test.gd` | integração |
+| US-03 | Uma relíquia por vez; estátua só empurra | `tests/game/carry_test.gd` | integração |
+| US-04 | Vitória, fuga e derrota com ouro certo | `tests/core/match_test.gd` | unitário |
+| US-05 | Volta em 8 s sem carga | `tests/game/respawn_test.gd` | integração |
+| US-06 | Cinco partidas a 100 ms; duas redes | tests/e2e/two_players.sh e roteiro manual | E2E e manual |
+| US-07 | Queda de convidado e de host | `tests/e2e/disconnect.sh` | E2E |
+| US-08 | Código, sala cheia, código errado | `tests/ui/lobby_test.gd` | componente |
+| US-09 | Aviso sonoro e visual juntos | tests/game/warning_test.gd e playtest | integração e manual |
+| US-10 | Opções persistem; todo texto tem as duas línguas | `tests/ui/options_test.gd` | componente |
+| US-11 | Trocar para controle no meio da partida | roteiro manual | manual |
+| US-12 | Gravação interrompida e versão antiga | `tests/game/save_test.gd` | integração e migração |
+| US-13 | Vencer libera o próximo templo | `tests/core/progress_test.gd` | unitário |
+| US-14 | Abrir em computador limpo dos três sistemas | roteiro manual | manual |
+
+## 6. Comandos
+
+```bash
+godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests    # unitário + componente + integração
+tests/e2e/two_players.sh     # E2E
+gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
+```
+
+## 7. Pronto (Definition of Done) para PR
+- [ ] Testes novos ou alterados cobrem a mudança no nível certo
+- [ ] Suíte completa verde no CI
+- [ ] Bug corrigido tem teste de regressão
+- [ ] Tela nova ou alterada tem protótipo aprovado e teste (E2E/visual/a11y) conforme a tabela da seção 2
+- [ ] Este arquivo atualizado se a estratégia mudou

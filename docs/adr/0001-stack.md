@@ -31,7 +31,7 @@ Godot fica na 4.7.2, e não na 4.8, porque o gdUnit4 declara suporte só até a 
 - EOSG no Mac Apple Silicon: as classes nativas carregam no projeto e no app exportado, e cada pacote leva só a biblioteca do próprio sistema.
 
 ## Addons instalados
-Lidos antes de instalar, em 2026-12-22. Só o EOSG traz código nativo.
+Lidos antes de instalar, em 2026-12-22. Destes, só o EOSG traz código nativo.
 
 | Addon | Versão | O que a leitura mostrou |
 |---|---|---|
@@ -44,6 +44,13 @@ Lidos antes de instalar, em 2026-12-22. Só o EOSG traz código nativo.
 - **Plugin desligado:** ligá-lo registra 15 autoloads e cria os campos `eosg/credentials/*` em Project Settings. Valor preenchido ali iria para o `project.godot`; o CI falha se isso acontecer. As credenciais entram por código, na #16.
 - **Sem o download:** o autoload `EosgCheck` avisa e o resto segue. Se o addon for apagado de um projeto já importado, a primeira abertura mostra erro de biblioteca ausente; depois de `--import` some.
 - **Licença do SDK** ([acordo da Epic](https://onlineservices.epicgames.com/services/terms/agreements), seção 3.1): o binário só pode ser distribuído dentro do jogo, para quem aceita uma licença de usuário final que isente a Epic de garantias e responsabilidade. A seção 6.5 pede as atribuições de terceiros da pasta `ThirdPartyNotices` do SDK, que os pacotes do EOSG não trazem. Antes de distribuir qualquer build faltam esse texto de licença, os avisos do SDK 1.20.1.2 e o aviso MIT do EOSG.
+
+## Código nativo próprio
+`native/xpad/` é uma extensão em C, só para Mac, de 2026-12-22. O macOS não mostra como controle os aparelhos com fio do protocolo do Xbox 360, como o Acer NGR200, e a Godot 4.7.2 não traz a parte do SDL que os leria. A extensão lê o USB sem driver, sem permissão extra e sem tomar o aparelho de outro programa.
+
+- `native/xpad/build.sh` gera a biblioteca para Apple Silicon e Intel. O binário é commitado porque o CI exporta no Linux, que não compila para Mac.
+- Lê um controle por vez, sem vibração e sem receptor sem fio.
+- Pode ser removida se uma versão futura da Godot ler esses controles sozinha.
 
 ## O que ainda não foi testado
 - Netfox com EOSG, conexão pela EOS, builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.

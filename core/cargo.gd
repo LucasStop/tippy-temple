@@ -43,6 +43,21 @@ func settle(balance: Balance) -> void:
 			state = State.LOST
 
 
+## Relíquia vai com quem carrega; estátua mantém a distância de quando foi
+## agarrada, então anda junto ao empurrar e ao puxar.
+func follow(carrier: Vector3, grip: Vector3) -> void:
+	pos = carrier
+	if is_statue():
+		pos = Vector3(carrier.x + grip.x, 0, carrier.z + grip.z)
+
+
+## No chão, onde estiver.
+func release() -> void:
+	if state == State.HELD:
+		state = State.LOOSE
+		pos.y = 0.0
+
+
 static func nearest(items: Array[Cargo], from: Vector3, balance: Balance) -> Cargo:
 	var best: Cargo = null
 	var best_distance: float = balance.reach

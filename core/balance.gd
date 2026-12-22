@@ -43,6 +43,14 @@ enum Kind { NONE, SMALL, LARGE, STATUE }
 @export var weights: Dictionary[Kind, float] = {Kind.SMALL: 1.0, Kind.LARGE: 2.0, Kind.STATUE: 2.0}
 @export var gold: Dictionary[Kind, int] = {Kind.SMALL: 100, Kind.LARGE: 250}
 @export var speeds: Dictionary[Kind, float] = {Kind.SMALL: 3.5, Kind.LARGE: 2.0, Kind.STATUE: 2.0}
+## O que há no templo: x, z e o tipo.
+@export var layout: Array[Vector3] = [
+	Vector3(0, 6, Kind.LARGE),
+	Vector3(5, -6, Kind.SMALL),
+	Vector3(-5, -6, Kind.SMALL),
+	Vector3(3, 0, Kind.STATUE),
+	Vector3(-3, 0, Kind.STATUE),
+]
 
 
 func stiffness_for(players: int) -> float:

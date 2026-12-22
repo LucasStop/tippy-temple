@@ -58,7 +58,7 @@ Decidido pelo Lucas em 2026-12-22: **Templo Torto** em português, **Tippy Templ
 1. Cada jogador carrega uma relíquia por vez. Carregando, anda mais devagar e soma o peso dela ao seu.
 2. Relíquia grande pode ser carregada por uma pessoa, mas devagar.
 3. Relíquia solta pesa onde estiver. Se cair do disco, está perdida.
-4. Estátuas não são carregadas, só empurradas ou puxadas. Servem de contrapeso. Abaixo do ângulo de escorregão ficam onde estão; acima, deslizam como tudo que está solto. Estátua que sai do disco está perdida, inclusive pela porta.
+4. Estátuas não são carregadas, só empurradas ou puxadas. Servem de contrapeso. Abaixo do ângulo de escorregão ficam onde estão; acima, escapam da mão e deslizam como tudo que está solto. Estátua que sai do disco está perdida, inclusive pela porta.
 5. A porta fica na borda do disco e dá numa ponte fixa. A relíquia conta quando chega à ponte. Nesse instante, o peso dela e o de quem a carrega saem do templo, e o contrapeso que sobrou puxa para o outro lado. Relíquia solta que desliza pela porta também conta.
 6. Quem cruza a borda dentro do arco da porta chega à ponte em qualquer inclinação, sem precisar pular. A 8 graus a borda já desce 1,4 m, mais que a altura do pulo; sem essa regra, o bom plano da tabela da seção 4 não teria saída.
 

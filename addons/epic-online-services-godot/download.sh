@@ -12,6 +12,8 @@ packages=(
 	"linux 34954f30b6eade4c021f19e702ceb1589a134becdb8f80bba68dd1857c5c526c"
 )
 
+command -v shasum >/dev/null || { echo "Falta o comando shasum." >&2; exit 1; }
+
 dest="$(cd "$(dirname "$0")" && pwd)"
 cache="$dest/../../.export/eosg-$version"
 mkdir -p "$cache"
@@ -37,8 +39,8 @@ for package in "${packages[@]}"; do
 	unzip -qo "$zip" -d "$stage"
 done
 
-# Sai tudo menos o que é nosso (este script e o aviso).
-find "$dest" -mindepth 1 -maxdepth 1 ! -name download.sh ! -name 'eosg_check.gd*' \
+# Sai tudo menos este script.
+find "$dest" -mindepth 1 -maxdepth 1 ! -name download.sh \
 	-exec rm -rf {} +
 cp -R "$stage/epic-online-services-godot/addons/epic-online-services-godot/." "$dest/"
 echo "EOSG $version instalado em $dest"

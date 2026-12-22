@@ -41,7 +41,7 @@ Lidos antes de instalar, em 2026-12-22. Destes, só o EOSG traz código nativo.
 
 ### EOSG
 - **Fora do git:** `addons/epic-online-services-godot/download.sh` baixa os pacotes de macOS, Windows e Linux da release, confere o SHA-256 fixo e instala. O CI guarda os zips em cache pela soma do script.
-- **Plugin desligado:** ligá-lo registra 15 autoloads e cria os campos `eosg/credentials/*` em Project Settings. Valor preenchido ali iria para o `project.godot`; o CI falha se isso acontecer. As credenciais entram por código, na #16.
+- **Plugin desligado:** ligá-lo registra 15 autoloads e cria os campos `eosg/credentials/*` em Project Settings. Valor preenchido ali iria para o `project.godot`; o commit local e o CI falham se isso acontecer. As credenciais entram por código, na #16.
 - **Sem o download:** o autoload `EosgCheck` avisa e o resto segue. Se o addon for apagado de um projeto já importado, a primeira abertura mostra erro de biblioteca ausente; depois de `--import` some.
 - **Licença do SDK** ([acordo da Epic](https://onlineservices.epicgames.com/services/terms/agreements), seção 3.1): o binário só pode ser distribuído dentro do jogo, para quem aceita uma licença de usuário final que isente a Epic de garantias e responsabilidade. A seção 6.5 pede as atribuições de terceiros da pasta `ThirdPartyNotices` do SDK, que os pacotes do EOSG não trazem. Antes de distribuir qualquer build faltam esse texto de licença, os avisos do SDK 1.20.1.2 e o aviso MIT do EOSG.
 

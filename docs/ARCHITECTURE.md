@@ -16,6 +16,7 @@ Status: aprovada em 2026-12-22
 |---|---|---|---|---|---|
 | Regras | Peso, inclinação, fim de partida, ouro, formato do progresso | GDScript puro, sem nó de cena | `core/` | nada | não |
 | Partida | Templo, personagem, relíquias, câmera, efeitos | Cenas da Godot | `game/` | Regras, Rede | não |
+| Controle USB no Mac | Ler controles com fio do protocolo do Xbox 360, que o macOS não mostra à Godot | Extensão em C com IOKit; os bytes viram eventos em `game/usb_pad.gd` | `native/xpad/` | macOS | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
 | Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
 | Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON | `game/save/` | Regras | não |

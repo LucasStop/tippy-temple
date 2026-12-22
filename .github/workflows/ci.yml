@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev, 'release/**']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Segredos · Lint · Testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Segredos
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+      # Os passos da Godot só rodam quando o projeto existir (a fase de docs vem antes).
+      - uses: actions/setup-python@v5
+        if: hashFiles('project.godot') != ''
+        with:
+          python-version: '3.11'
+
+      - name: Lint e formato
+        if: hashFiles('project.godot') != ''
+        run: |
+          pip install gdtoolkit==4.8.0
+          gdlint core net game ui tests
+          gdformat --check core net game ui tests
+
+      - uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
+        if: hashFiles('project.godot') != ''
+        with:
+          version: 4.7.2
+          use-dotnet: false
+
+      - name: Testes
+        if: hashFiles('project.godot') != ''
+        run: |
+          godot --headless --path . --import
+          godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
+      # Exportação para os três sistemas entra na fase do protótipo, junto com export_presets.cfg.

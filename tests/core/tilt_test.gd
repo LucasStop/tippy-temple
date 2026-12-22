@@ -55,3 +55,15 @@ func test_low_side_goes_down() -> void:
 func test_speed_is_limited() -> void:
 	var t: Vector2 = Tilt.step(Vector2.ZERO, Vector2(30, 0), 0.5, _b)
 	assert_float(t.length()).is_equal_approx(6.0, 0.001)
+
+
+func test_crossing_the_door_never_jumps_on_screen() -> void:
+	var b: Balance = Balance.new()
+	for angle: float in [8.0, 25.0]:
+		var tilt: Vector2 = Vector2(angle, 0)
+		var last: Vector3 = Tilt.frame(Vector3(9, 0, 1), tilt, b).origin
+		for i: int in 40:
+			var now: Vector3 = Tilt.frame(Vector3(9 + i * 5.0 / 30.0, 0, 1), tilt, b).origin
+			assert_float(now.distance_to(last)).is_less(0.5)
+			last = now
+		assert_vector(last).is_equal(Vector3(9 + 39 * 5.0 / 30.0, 0, 1))

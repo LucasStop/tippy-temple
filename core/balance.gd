@@ -21,6 +21,8 @@ enum Kind { NONE, SMALL, LARGE, STATUE }
 @export_group("Ponte")
 @export var door_half_width: float = 1.5
 @export var bridge_end: float = 16.0
+## Trecho da ponte que liga o chão girado ao fixo. Só muda o desenho.
+@export var ramp_length: float = 2.0
 @export var exit_after: float = 3.0
 
 @export_group("Jogador")

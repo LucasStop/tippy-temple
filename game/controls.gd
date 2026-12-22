@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Teclas e botões da seção 5 do GDD que o protótipo usa.
 
+## Qualquer controle: o número que o sistema dá a cada um varia.
+const ANY_GAMEPAD: int = -1
 const KEYS: Dictionary[StringName, Array] = {
 	&"left": [KEY_A],
 	&"right": [KEY_D],
@@ -40,10 +42,12 @@ static func register() -> void:
 			InputMap.action_add_event(action, event)
 		if BUTTONS.has(action):
 			var button: InputEventJoypadButton = InputEventJoypadButton.new()
+			button.device = ANY_GAMEPAD
 			button.button_index = BUTTONS[action]
 			InputMap.action_add_event(action, button)
 		if STICK.has(action):
 			var stick: InputEventJoypadMotion = InputEventJoypadMotion.new()
+			stick.device = ANY_GAMEPAD
 			stick.axis = STICK[action][0]
 			stick.axis_value = STICK[action][1]
 			InputMap.action_add_event(action, stick)

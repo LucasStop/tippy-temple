@@ -16,7 +16,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 |---|---|---|---|---|---|
 | Regras do jogo | Cálculo, pontuação ou condição de fim errada | estático, unitário | gdUnit4 | local, PR | |
 | Cenas, personagem e física | Atravessar o chão, controle quebrado | componente, integração | gdUnit4 scene runner | PR | Sensação de controle é validada em playtest |
-| Rede e salas | Dessincronia, queda, sala que não abre | integração, E2E com duas instâncias | duas instâncias da Godot com latência simulada | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
+| Rede e salas | Dessincronia, queda, sala que não abre | integração, E2E com duas instâncias | gdUnit4 (sala ENet e outro transporte; sala da Epic com serviço de mentira); duas instâncias da Godot com latência simulada | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso salvo | Perda ou corrupção do arquivo, versão antiga | unitário, integração, migração | gdUnit4 com cena e arquivo temporário; gdUnit4 abrindo saves de versões antigas | local, PR | |
 | Interface (menu, HUD, lobby) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; captura de tela comparada à mão com o aprovado; checagem manual: contraste, remapear teclas, reduzir movimento | PR, passada manual antes de release | |
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | captura de tela comparada à mão com o aprovado | PR, manual | |

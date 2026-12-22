@@ -11,6 +11,9 @@ const COLORS: Array[Color] = [
 var walker: Walker = Walker.new()
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
+var id: int
+## Toques de pegar e soltar que o templo ainda não atendeu: true é apertar.
+var acts: Array[bool] = []
 
 ## Estado enviado pela rede, guardado no `walker`.
 var pos: Vector3:
@@ -32,10 +35,12 @@ var fallen_for: float:
 var _body: Node3D = Node3D.new()
 var _yaw: float = 0.0
 var _drawn: Vector3
+var _acting: bool = false
 
 
-func _init(in_arena: Arena, id: int, order: int) -> void:
+func _init(in_arena: Arena, peer: int, order: int) -> void:
 	arena = in_arena
+	id = peer
 	name = str(id)
 	pos = Vector3(13.0 + floorf(order / 2.0), 0, 0.8 if order % 2 == 0 else -0.8)
 	_drawn = pos
@@ -54,7 +59,7 @@ func _add_netfox() -> void:
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	sync.state_properties = [":pos", ":fall_speed", ":fallen_for"]
-	sync.input_properties = ["Input:move", "Input:jump", "Input:crouch"]
+	sync.input_properties = ["Input:move", "Input:jump", "Input:crouch", "Input:act"]
 	add_child(sync)
 	var smooth: TickInterpolator = TickInterpolator.new()
 	smooth.root = self
@@ -62,15 +67,25 @@ func _add_netfox() -> void:
 	add_child(smooth)
 
 
-func _rollback_tick(delta: float, _tick: int, _is_fresh: bool) -> void:
+func _rollback_tick(delta: float, _tick: int, is_fresh: bool) -> void:
 	simulate(delta)
+	if is_fresh and is_multiplayer_authority():
+		note_act()
 
 
 func simulate(delta: float) -> void:
 	walker.move = input.move
 	walker.jump = input.jump
 	walker.crouch = input.crouch
+	walker.load_kind = arena.load_of(id)
 	walker.step(delta, arena.tilt, arena.slip(), arena.balance)
+
+
+## Fora de `simulate` porque a rede repete passos e cada toque vale uma vez.
+func note_act() -> void:
+	if input.act != _acting:
+		_acting = input.act
+		acts.append(_acting)
 
 
 func place() -> Walker.Place:

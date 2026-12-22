@@ -53,7 +53,7 @@ O computador que hospeda é a autoridade. Os outros enviam intenção (andar, pe
 
 Posição relativa ao chão evita que o personagem trema quando o disco gira: se o ângulo chega um pouco atrasado, todos giram juntos.
 
-O protótipo não usa a física da engine: andar, cair e deslizar são contas de `core/`, que a rede pode repetir. Jogadores e estátuas não colidem entre si. Jolt segue configurado para efeitos da fatia vertical.
+O protótipo não usa a física da engine: andar, cair e deslizar são contas de `core/`, que a rede pode repetir. Jogadores e estátuas não colidem entre si. Quem segura cada peça é decidido só no host, em ordem fixa, então dois jogadores nunca pegam a mesma. Jolt segue configurado para efeitos da fatia vertical.
 
 Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeiros 2 m da ponte a posição passa de um referencial ao outro aos poucos (`Tilt.frame`), para ninguém saltar ao cruzar a porta. Isso só muda o desenho.
 

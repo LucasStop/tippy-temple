@@ -6,6 +6,7 @@ extends Node3D
 
 var balance: Balance = Balance.new()
 var players: Array[Player] = []
+var items: Array[Item] = []
 
 ## Estado enviado pela rede.
 var tilt: Vector2 = Vector2.ZERO
@@ -21,13 +22,27 @@ func _init(ids: Array[int]) -> void:
 		var player: Player = Player.new(self, ids[order], order)
 		players.append(player)
 		add_child(player)
+	for spot: Vector3 in balance.layout:
+		var item: Item = Item.new(self, int(spot.z) as Balance.Kind, Vector3(spot.x, 0, spot.y))
+		item.name = "Item%d" % items.size()
+		items.append(item)
+		add_child(item)
+	_add_netfox()
+
+
+func _add_netfox() -> void:
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
 	sync.properties = [":tilt", ":elapsed"]
+	var moving: Array[String] = [":tilt"]
+	for item: Item in items:
+		var path: String = String(item.name)
+		sync.properties.append_array([path + ":pos", path + ":state", path + ":holder"])
+		moving.append(path + ":pos")
 	add_child(sync)
 	var smooth: TickInterpolator = TickInterpolator.new()
 	smooth.root = self
-	smooth.properties = [":tilt"]
+	smooth.properties = moving
 	add_child(smooth)
 
 
@@ -42,8 +57,64 @@ func _on_tick(delta: float, _tick: int) -> void:
 
 func step(delta: float) -> void:
 	elapsed += delta
+	for player: Player in players:
+		_attend(player)
+	for item: Item in items:
+		_step_item(item, delta)
 	var goal: Vector2 = Tilt.target(_bodies(), players.size(), balance)
 	tilt = Tilt.step(tilt, goal, delta, balance)
+
+
+## Atende os toques de pegar e soltar de um jogador.
+func _attend(player: Player) -> void:
+	for pressed: bool in player.acts:
+		var held: Item = held_by(player.id)
+		if held != null:
+			if pressed != held.cargo.is_statue():
+				held.let_go()
+		elif pressed and player.place() == Walker.Place.DISC:
+			_grab_nearest(player)
+	player.acts.clear()
+
+
+func _grab_nearest(player: Player) -> void:
+	var loose: Array[Cargo] = []
+	for item: Item in items:
+		loose.append(item.cargo)
+	var found: Cargo = Cargo.nearest(loose, player.pos, balance)
+	if found != null:
+		items[loose.find(found)].grab(player)
+
+
+func _step_item(item: Item, delta: float) -> void:
+	# Acima do ângulo de escorregão ninguém segura uma estátua.
+	if item.cargo.is_statue() and tilt.length() > slip():
+		item.let_go()
+	var carrier: Player = player_with(item.holder)
+	if carrier != null:
+		item.cargo.follow(carrier.pos, item.grip)
+	item.cargo.step(delta, tilt, slip(), balance)
+	if item.state != Cargo.State.HELD:
+		item.holder = 0
+
+
+func player_with(id: int) -> Player:
+	for player: Player in players:
+		if player.id == id:
+			return player
+	return null
+
+
+func held_by(id: int) -> Item:
+	for item: Item in items:
+		if item.holder == id:
+			return item
+	return null
+
+
+func load_of(id: int) -> Balance.Kind:
+	var held: Item = held_by(id)
+	return held.cargo.kind if held != null else Balance.Kind.NONE
 
 
 func slip() -> float:
@@ -59,6 +130,8 @@ func _bodies() -> Array[Vector3]:
 	for player: Player in players:
 		if player.place() == Walker.Place.DISC:
 			bodies.append(Vector3(player.pos.x, player.pos.z, balance.player_weight))
+	for item: Item in items:
+		bodies.append(Vector3(item.pos.x, item.pos.z, item.cargo.weight(balance)))
 	return bodies
 
 

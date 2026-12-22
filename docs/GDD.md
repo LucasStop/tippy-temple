@@ -191,7 +191,7 @@ Em volta do disco há névoa e um horizonte sempre reto, que serve de referênci
 - Tamanho do texto ajustável, legendas para sons importantes.
 
 ## 12. Fora da primeira versão
-Voz por proximidade, modo versus, inimigos, contas, ranking, servidor dedicado, troca de host, celular, console, jogo solo.
+Voz por proximidade, modo versus, inimigos, contas, ranking, servidor dedicado, troca de host, celular, console, jogo solo. Também ficam para depois do lançamento: Templo Alagado, Templo de Dois Andares, ferramentas, roupas e loja.
 
 ## 13. Perguntas para o playtest
 1. As pessoas entendem a inclinação sem explicação em até um minuto?

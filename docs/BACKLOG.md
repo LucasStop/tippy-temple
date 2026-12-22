@@ -252,7 +252,7 @@ Aceite: Dado um computador limpo de cada sistema, quando sigo as instruções da
 id: us-15
 labels: feature, fatia-vertical
 pai: mvp
-depende: playtest, telas
+depende: playtest, telas, us-10
 
 Como jogador, quero pausar, com Esc ou Start.
 
@@ -262,7 +262,7 @@ Aceite: Dado uma partida, quando aperto Esc ou Start no controle, então a pausa
 id: us-16
 labels: feature, fatia-vertical
 pai: mvp
-depende: playtest, telas
+depende: playtest, telas, us-10
 
 Como jogador, quero apontar um lugar para todos, porque não há voz na primeira versão.
 

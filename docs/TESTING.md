@@ -20,6 +20,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | Progresso salvo | Perda ou corrupção do arquivo, versão antiga | unitário, integração, migração | gdUnit4 com cena e arquivo temporário; gdUnit4 abrindo saves de versões antigas | local, PR | |
 | Interface (menu, HUD, lobby) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; captura de tela comparada à mão com o aprovado; checagem manual: contraste, remapear teclas, reduzir movimento | PR, passada manual antes de release | |
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | captura de tela comparada à mão com o aprovado | PR, manual | |
+| Controle USB no Mac (`native/xpad/`) | Botão trocado, controle que some ao religar | integração, manual | `tests/game/usb_pad_test.gd`; aparelho real | PR, manual | O CI não tem aparelho; sem janela a leitura USB fica desligada |
 | Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual em máquina real | CI não tem placa de vídeo |
 | Exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` exporta e confere os arquivos; `tests/game/main_test.gd` abre a cena principal | PR (exporta), release (abre em máquina real) | |
 | Diversão | Jogo correto e chato | aceitação, exploratório | playtest com roteiro | fim de cada marco | Não automatizável |
@@ -57,12 +58,12 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-08 | Código, sala cheia, código errado | `tests/ui/lobby_test.gd` | componente |
 | US-09 | Aviso sonoro e visual juntos | tests/game/warning_test.gd e playtest | integração e manual |
 | US-10 | Opções persistem; todo texto tem as duas línguas | `tests/ui/options_test.gd` | componente |
-| US-11 | Qualquer controle ligado funciona; trocar para ele no meio da partida | `tests/game/controls_test.gd`, `tests/game/usb_pad_test.gd` e roteiro manual | integração e manual |
-| US-12 | Gravação interrompida e versão antiga; arquivo com versão e só o ouro | `tests/game/save_test.gd` | integração e migração |
+| US-11 | Qualquer controle ligado funciona; trocar para ele no meio da partida; ícones de botão mudam | `tests/game/controls_test.gd`, `tests/game/usb_pad_test.gd`, `tests/ui/button_icons_test.gd` e roteiro manual | integração, componente e manual |
+| US-12 | Gravação interrompida e versão antiga; versão mais nova não é sobrescrita; arquivo com versão e só o ouro | `tests/game/save_test.gd` | integração e migração |
 | US-13 | Vencer libera o próximo templo (depois do lançamento) | `tests/core/progress_test.gd` | unitário |
 | US-14 | Abrir em computador limpo dos três sistemas | roteiro manual | manual |
-| US-15 | Esc e Start acionam a pausa | `tests/ui/pause_test.gd` | componente |
-| US-16 | Lugar apontado aparece para todos | `tests/game/ping_test.gd` e roteiro manual | integração e manual |
+| US-15 | Esc e Start acionam a pausa; a tecla pode ser trocada | `tests/ui/pause_test.gd` | componente |
+| US-16 | Lugar apontado aparece para todos; o host confere o pedido; a tecla pode ser trocada | `tests/game/ping_test.gd`, E2E com duas instâncias | integração e E2E |
 | US-17 | Coroa pesa 1,5, anda a 3,5 m/s e conta como entregue | `tests/game/carry_test.gd` | integração |
 
 ## 6. Comandos

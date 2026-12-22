@@ -2,7 +2,7 @@
 
 Documento de design do jogo: regras, conteúdo e sensação. Histórias e aceite ficam no [PRD](PRD.md); visual no [DESIGN](../DESIGN.md); origem dos arquivos em [ASSETS](ASSETS.md).
 
-Status: aprovado em 2026-12-22
+Status: aprovado em 2026-12-22; escopo do lançamento alterado em 2026-12-22 (o primeiro lançamento leva só o Templo do Pino)
 
 ## 1. Resumo
 - **Em uma frase:** amigos saqueiam um templo equilibrado num pino, e cada passo ou relíquia muda a inclinação do chão.
@@ -38,7 +38,7 @@ Decidido pelo Lucas em 2026-12-22: **Templo Torto** em português, **Tippy Templ
 ## 2. Ciclo de jogo
 - **A cada segundo:** andar, olhar o nível de bolha, avisar os outros, carregar ou empurrar peso.
 - **A cada partida:** entrar, ler onde estão os pesos, preparar contrapesos, levar uma relíquia por vez até a porta, decidir se arrisca mais uma, sair.
-- **Entre partidas (depois da primeira versão jogável):** gastar ouro em ferramentas e escolher o próximo templo.
+- **Entre partidas:** o ouro fica guardado. Gastar em ferramentas e escolher o próximo templo vêm em atualização depois do lançamento.
 
 ## 3. Regras
 
@@ -158,17 +158,17 @@ Quatro exploradores com o mesmo esqueleto, a mesma altura e o mesmo peso. A dife
 
 | Ferramenta | Efeito | Quando |
 |---|---|---|
-| Bota pesada | Dobra o próprio peso enquanto ligada | Conteúdo do lançamento |
-| Corda | Prende dois jogadores; um segura o outro na borda | Conteúdo do lançamento |
-| Gancho | Puxa objeto leve de longe | Conteúdo do lançamento |
+| Bota pesada | Dobra o próprio peso enquanto ligada | Depois do lançamento |
+| Corda | Prende dois jogadores; um segura o outro na borda | Depois do lançamento |
+| Gancho | Puxa objeto leve de longe | Depois do lançamento |
 
 ## 8. Cenários e fases
 
 | Templo | Ideia nova | Quando |
 |---|---|---|
 | Templo do Pino | Regras básicas, disco vazio | Primeira versão |
-| Templo Alagado | Água escorre para o lado baixo e aumenta o peso dele | Lançamento |
-| Templo de Dois Andares | Peso em cima e embaixo, escada no centro | Lançamento |
+| Templo Alagado | Água escorre para o lado baixo e aumenta o peso dele | Depois do lançamento |
+| Templo de Dois Andares | Peso em cima e embaixo, escada no centro | Depois do lançamento |
 | Templo do Vento | Rajadas empurram o disco | Depois |
 
 Em volta do disco há névoa e um horizonte sempre reto, que serve de referência para ler a inclinação. A porta fica na borda do disco, em (10, 0), e dá numa ponte fixa que não inclina. Um nível de bolha no centro do templo mostra direção e força da inclinação.
@@ -182,7 +182,7 @@ Em volta do disco há névoa e um horizonte sempre reto, que serve de referênci
 - Ouro é de cada jogador e fica no computador dele.
 - Compra ferramentas e roupas. Ferramenta abre estratégia, não aumenta atributo.
 - Os templos são liberados em ordem, por partida vencida. Se um jogador do grupo tem o templo, todos podem jogar.
-- Fora da primeira versão jogável.
+- No primeiro lançamento só o ouro é guardado. Compras, ferramentas, roupas e liberação de templos ficam para depois do lançamento.
 
 ## 11. Acessibilidade
 - Teclas e botões configuráveis; segurar ou alternar para agachar e empurrar.
@@ -191,7 +191,7 @@ Em volta do disco há névoa e um horizonte sempre reto, que serve de referênci
 - Tamanho do texto ajustável, legendas para sons importantes.
 
 ## 12. Fora da primeira versão
-Voz por proximidade, modo versus, inimigos, contas, ranking, servidor dedicado, troca de host, celular, console, jogo solo.
+Voz por proximidade, modo versus, inimigos, contas, ranking, servidor dedicado, troca de host, celular, console, jogo solo. Também ficam para depois do lançamento: Templo Alagado, Templo de Dois Andares, ferramentas, roupas e loja.
 
 ## 13. Perguntas para o playtest
 1. As pessoas entendem a inclinação sem explicação em até um minuto?

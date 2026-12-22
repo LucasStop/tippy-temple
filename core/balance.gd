@@ -24,6 +24,7 @@ enum Kind { NONE, SMALL, LARGE, STATUE }
 ## Trecho da ponte que liga o chão girado ao fixo. Só muda o desenho.
 @export var ramp_length: float = 2.0
 @export var exit_after: float = 3.0
+@export var restart_after: float = 5.0
 
 @export_group("Jogador")
 @export var player_weight: float = 1.0

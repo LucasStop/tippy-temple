@@ -7,10 +7,13 @@ extends Node3D
 var balance: Balance = Balance.new()
 var players: Array[Player] = []
 var items: Array[Item] = []
+var rules: MatchRules = MatchRules.new(balance)
 
 ## Estado enviado pela rede.
 var tilt: Vector2 = Vector2.ZERO
 var elapsed: float = 0.0
+var result: MatchRules.Result = MatchRules.Result.NONE
+var gold: int = 0
 
 var _disc: Node3D = Node3D.new()
 var _ramp: Array[MeshInstance3D] = []
@@ -33,7 +36,7 @@ func _init(ids: Array[int]) -> void:
 func _add_netfox() -> void:
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
-	sync.properties = [":tilt", ":elapsed"]
+	sync.properties = [":tilt", ":elapsed", ":result", ":gold"]
 	var moving: Array[String] = [":tilt"]
 	for item: Item in items:
 		var path: String = String(item.name)
@@ -56,13 +59,30 @@ func _on_tick(delta: float, _tick: int) -> void:
 
 
 func step(delta: float) -> void:
-	elapsed += delta
 	for player: Player in players:
 		_attend(player)
 	for item: Item in items:
 		_step_item(item, delta)
 	var goal: Vector2 = Tilt.target(_bodies(), players.size(), balance)
+	# Na derrota o disco termina de virar.
+	if result == MatchRules.Result.DEFEAT:
+		goal = tilt.normalized() * balance.max_tilt
 	tilt = Tilt.step(tilt, goal, delta, balance)
+	_judge(delta)
+
+
+func payout() -> int:
+	return MatchRules.payout_of(result, gold)
+
+
+func _judge(delta: float) -> void:
+	var places: Dictionary[int, Walker.Place] = {}
+	for player: Player in players:
+		places[player.id] = player.place()
+	rules.step(delta, tilt.length(), places)
+	elapsed = rules.elapsed
+	result = rules.result
+	gold = rules.delivered_gold
 
 
 ## Atende os toques de pegar e soltar de um jogador.
@@ -105,7 +125,10 @@ func _step_item(item: Item, delta: float) -> void:
 	var carrier: Player = player_with(item.holder)
 	if carrier != null:
 		item.cargo.follow(carrier.pos, item.grip)
+	var before: Cargo.State = item.state
 	item.cargo.step(delta, tilt, slip(), balance)
+	if item.state == Cargo.State.DELIVERED and before != Cargo.State.DELIVERED:
+		rules.deliver(item.cargo.kind)
 	if item.state != Cargo.State.HELD:
 		item.holder = 0
 

@@ -1,0 +1,75 @@
+class_name Balance
+extends Resource
+
+## Números do jogo, seção 4 do GDD. Único lugar onde eles existem.
+## Ângulos em graus, distâncias em metros, tempo em segundos.
+
+enum Kind { NONE, SMALL, LARGE, STATUE }
+
+@export_group("Templo")
+@export var disc_radius: float = 10.0
+## Dividida pelo número de jogadores do início da partida.
+@export var stiffness: float = 1.6
+@export var tilt_speed: float = 12.0
+@export var max_tilt: float = 45.0
+@export var limit_start: float = 25.0
+@export var limit_min: float = 15.0
+@export var limit_drop_every: float = 30.0
+@export var slip_margin: float = 7.0
+@export var flip_after: float = 1.5
+
+@export_group("Ponte")
+@export var door_half_width: float = 1.5
+@export var bridge_end: float = 16.0
+@export var exit_after: float = 3.0
+
+@export_group("Jogador")
+@export var player_weight: float = 1.0
+@export var walk_speed: float = 5.0
+@export var jump_height: float = 1.2
+@export var gravity: float = 20.0
+@export var respawn_after: float = 8.0
+@export var reach: float = 1.6
+
+@export_group("Escorregar")
+## Velocidade ao passar do ângulo de escorregão, mais um tanto por grau acima.
+@export var slide_base: float = 1.0
+@export var slide_per_degree: float = 0.5
+@export var slide_max: float = 8.0
+
+@export_group("Carga")
+@export var weights: Dictionary[Kind, float] = {Kind.SMALL: 1.0, Kind.LARGE: 2.0, Kind.STATUE: 2.0}
+@export var gold: Dictionary[Kind, int] = {Kind.SMALL: 100, Kind.LARGE: 250}
+@export var speeds: Dictionary[Kind, float] = {Kind.SMALL: 3.5, Kind.LARGE: 2.0, Kind.STATUE: 2.0}
+
+
+func stiffness_for(players: int) -> float:
+	return stiffness / maxi(1, players)
+
+
+func weight_of(kind: Kind) -> float:
+	return weights.get(kind, 0.0)
+
+
+func gold_of(kind: Kind) -> int:
+	return gold.get(kind, 0)
+
+
+func speed_with(kind: Kind) -> float:
+	return speeds.get(kind, walk_speed)
+
+
+func limit_at(elapsed: float) -> float:
+	return maxf(limit_min, limit_start - elapsed / limit_drop_every)
+
+
+func slip_at(elapsed: float) -> float:
+	return limit_at(elapsed) - slip_margin
+
+
+## Deslocamento por segundo de quem escorrega, na direção do lado baixo.
+func slide_velocity(tilt: Vector2, slip: float) -> Vector2:
+	var over: float = tilt.length() - slip
+	if over <= 0.0:
+		return Vector2.ZERO
+	return tilt.normalized() * minf(slide_max, slide_base + slide_per_degree * over)

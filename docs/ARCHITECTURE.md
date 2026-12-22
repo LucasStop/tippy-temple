@@ -75,7 +75,7 @@ Não há banco de dados.
 | Dado | Onde | Observação |
 |---|---|---|
 | Partida em andamento | Memória do host | Some ao fim |
-| Progresso (ouro, ferramentas, templos) | `user://progress.json` | Entra no lançamento |
+| Progresso (ouro no lançamento; ferramentas e templos depois) | `user://progress.json` | Arquivo com número de versão |
 | Opções | `user://options.cfg` | Entra na fatia vertical |
 | Salas | EOS | Somem quando esvaziam |
 

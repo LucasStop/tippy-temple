@@ -51,7 +51,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-01 | Inclinação bate com a tabela do GDD | `tests/core/tilt_test.gd` | unitário |
 | US-02 | 60 s no chão inclinado sem atravessar; escorrega e firma | `tests/game/player_test.gd` | integração |
 | US-03 | Uma relíquia por vez; estátua só anda empurrada ou puxada e escapa acima do escorregão | `tests/game/carry_test.gd` | integração |
-| US-04 | Vitória, fuga e derrota com ouro certo | `tests/core/match_test.gd` | unitário |
+| US-04 | Vitória, fuga e derrota com ouro certo; nova partida 5 s depois do fim | `tests/core/match_test.gd`, `tests/game/round_test.gd` | unitário e integração |
 | US-05 | Volta em 8 s sem carga; relíquia se perde, estátua fica | `tests/game/respawn_test.gd` | integração |
 | US-06 | Cinco partidas a 100 ms; duas redes | tests/e2e/two_players.sh e roteiro manual | E2E e manual |
 | US-07 | Queda de convidado e de host | `tests/e2e/disconnect.sh` | E2E |

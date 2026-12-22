@@ -26,9 +26,11 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado)
 ```bash
 uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install
 cp .env.example .env   # preencher valores; nunca commitar .env
-godot --headless --path . --import   # só na primeira vez
+addons/epic-online-services-godot/download.sh   # EOSG e SDK da Epic (~100 MB)
+godot --headless --path . --import   # na primeira vez e depois de baixar o EOSG
 godot --path .
 ```
+Sem o download o jogo abre e os testes passam, com um aviso; só não há sala online. No Windows, rodar o script pelo Git Bash.
 
 ## Testes
 ```bash

@@ -27,6 +27,12 @@ test-results/
 # Override pessoal da CLI de IA
 CLAUDE.local.md
 
+# EOSG: baixado por download.sh; só o script e o aviso ficam no git
+addons/epic-online-services-godot/*
+!addons/epic-online-services-godot/download.sh
+!addons/epic-online-services-godot/eosg_check.gd
+!addons/epic-online-services-godot/eosg_check.gd.uid
+
 # Godot
 .godot/
 .export/

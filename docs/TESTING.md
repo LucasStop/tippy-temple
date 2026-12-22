@@ -21,7 +21,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | Interface (menu, HUD, lobby) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; captura de tela comparada à mão com o aprovado; checagem manual: contraste, remapear teclas, reduzir movimento | PR, passada manual antes de release | |
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | captura de tela comparada à mão com o aprovado | PR, manual | |
 | Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual em máquina real | CI não tem placa de vídeo |
-| Exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` exporta e confere os arquivos; `tests/game/main_test.gd` abre a cena principal | PR (exporta), release (abre em máquina real) | |
+| Exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` exporta e confere os arquivos; o CI confere o SDK da Epic em cada pacote; `tests/game/main_test.gd` abre a cena principal | PR (exporta), release (abre em máquina real) | |
 | Diversão | Jogo correto e chato | aceitação, exploratório | playtest com roteiro | fim de cada marco | Não automatizável |
 
 "Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).

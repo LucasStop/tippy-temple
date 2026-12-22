@@ -24,6 +24,9 @@ jobs:
       - name: Segredos
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
+      - name: Credenciais da Epic fora do project.godot
+        run: "! grep -q '^credentials/' project.godot"
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -54,5 +57,19 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .export/eosg-3.1.0
+          key: eosg-${{ hashFiles('addons/epic-online-services-godot/download.sh') }}
+
+      - name: Baixar o EOSG
+        run: addons/epic-online-services-godot/download.sh
+
       - name: Exportar para os três sistemas
         run: for s in macOS Windows Linux; do tests/export.sh "$s"; done
+
+      - name: SDK da Epic em cada pacote
+        run: |
+          test -s build/windows/EOSSDK-Win64-Shipping.dll
+          test -s build/linux/libEOSSDK-Linux-Shipping.so
+          unzip -l build/tippy-temple-macos.zip | grep libEOSSDK-Mac-Shipping.dylib

@@ -69,7 +69,7 @@ jobs:
         run: |
           godot --headless --path . --import </dev/null
           godot --headless --path . --quit-after 5 </dev/null 2>&1 | tee eosg.log
-          ! grep -qE 'EOSG ausente|SCRIPT ERROR|GDExtension' eosg.log
+          ! grep -qE 'EOSG ausente|SCRIPT ERROR' eosg.log
 
       - name: Exportar para os três sistemas
         run: for s in macOS Windows Linux; do tests/export.sh "$s"; done

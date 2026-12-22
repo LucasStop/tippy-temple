@@ -21,7 +21,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | Interface (menu, HUD, lobby) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; captura de tela comparada à mão com o aprovado; checagem manual: contraste, remapear teclas, reduzir movimento | PR, passada manual antes de release | |
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | captura de tela comparada à mão com o aprovado | PR, manual | |
 | Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual em máquina real | CI não tem placa de vídeo |
-| Exportação | Build não abre em um dos sistemas | smoke | duas instâncias da Godot com latência simulada | PR (exporta), release (abre em máquina real) | |
+| Exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` exporta e confere os arquivos; `tests/game/main_test.gd` abre a cena principal | PR (exporta), release (abre em máquina real) | |
 | Diversão | Jogo correto e chato | aceitação, exploratório | playtest com roteiro | fim de cada marco | Não automatizável |
 
 "Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).
@@ -65,7 +65,8 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 ## 6. Comandos
 
 ```bash
-godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests    # unitário + componente + integração
+tests/run.sh    # unitário + componente + integração
+tests/export.sh macOS        # smoke de exportação (ou Windows, Linux)
 tests/e2e/two_players.sh     # E2E
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```

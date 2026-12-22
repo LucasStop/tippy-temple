@@ -27,8 +27,18 @@ Godot fica na 4.7.2, e não na 4.8, porque o gdUnit4 declara suporte só até a 
 - gdUnit4 6.2.3 roda na 4.7.2: teste que passa devolve código 0, teste que falha devolve 100.
 - Modelo com textura e animação vai do Blockbench 5.2.4 para a Godot 4.7.2 em `.glb`, e aparece pixelado com ampliação inteira em três tamanhos de janela, no Mac.
 
+- Exportação para os três sistemas a partir do Mac. O build do Mac abre; os de Windows e Linux só foram gerados.
+
+## Addons instalados
+Lidos antes de instalar, em 2026-12-22. Nenhum traz código nativo.
+
+| Addon | Versão | O que a leitura mostrou |
+|---|---|---|
+| netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Descarta dado de quem não é dono do objeto e não aceita objeto vindo da rede |
+| gdUnit4 | 6.2.3 (commit `f2e4f86`) | Abre conexão local para o executor de testes, consulta atualização só dentro do editor e pode chamar `dotnet`. Plugin do editor desligado e pasta fora dos builds |
+
 ## O que ainda não foi testado
-- Netfox com EOSG, EOSG no Mac Apple Silicon, exportação para Windows e Linux a partir do Mac. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
+- Netfox com EOSG, EOSG no Mac Apple Silicon, builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
 
 ## Alternativas consideradas
 - **Unity 6.7 LTS:** madura, muito material e retransmissão própria com cota grátis. Perde por ter código fechado, licença de US$ 2.310 por ano acima de US$ 200 mil e build de Windows feito no Mac limitado a Mono. É o plano B.

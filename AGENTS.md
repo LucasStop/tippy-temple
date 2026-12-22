@@ -25,8 +25,8 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 ## Comandos
 - Instalar: `uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install`
 - Dev: `godot --path .`
-- Build: `mkdir -p build && godot --headless --path . --export-release 'macOS' build/templo-torto.zip` (presets: `macOS`, `Windows`, `Linux`)
-- Testes: `godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests` · E2E: `tests/e2e/two_players.sh`
+- Build: `tests/export.sh macOS` (ou `Windows`, `Linux`); sai em `build/`
+- Testes: `tests/run.sh` · E2E: `tests/e2e/two_players.sh`
 - Lint/typecheck: `gdlint core net game ui tests && gdformat --check core net game ui tests`
 
 ## Convenções

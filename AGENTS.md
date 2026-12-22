@@ -31,7 +31,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 
 ## Convenções
 - Godot 4.7.2 fixa: não abrir o projeto em outra versão (a engine reescreve arquivos). GDScript com tipo em toda variável, parâmetro e retorno.
-- Pastas: `core/` (regras puras, sem nó de cena), `net/` (única que conhece o transporte), `game/` (cenas), `ui/`, `tests/`, `addons/` (terceiros, versão fixa, não editar).
+- Pastas: `core/` (regras puras, sem nó de cena), `net/` (única que conhece o transporte), `game/` (cenas), `native/` (código C, só onde a Godot não alcança; o binário gerado é commitado), `ui/`, `tests/`, `addons/` (terceiros, versão fixa, não editar).
 - Commitar `project.godot`, `.tscn`, `.tres`, `.import` e `.uid`; nunca `.godot/`. Rodar `godot --headless --path . --import` depois de clonar.
 - Addon roda código no editor: ler antes de instalar e registrar versão no ADR.
 - `export_presets.cfg` vai para o git sem credencial; senha de assinatura fica fora.

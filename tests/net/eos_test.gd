@@ -190,7 +190,7 @@ func test_new_codes_have_no_ambiguous_letters() -> void:
 
 
 func test_typed_code_is_forgiving_and_checked() -> void:
-	assert_str(EosRoom.normalize_code(" ab2-3 c ")).is_equal("AB23C")
+	assert_str(EosRoom.normalize_code(" ab2-3 c \n")).is_equal("AB23C")
 	for wrong: String in ["", "AB23", "AB23CD", "AB23O", "AB230", "AB23!"]:
 		assert_str(EosRoom.normalize_code(wrong)).is_empty()
 
@@ -220,6 +220,9 @@ func test_credentials_need_every_key_and_the_environment_wins() -> void:
 		return "outro" if key == "EOS_CLIENT_ID" else ""
 	assert_str(EosRoom.load_credentials(other, path).EOS_CLIENT_ID).is_equal("outro")
 	DirAccess.remove_absolute(path)
+	var pasted: Callable = func(key: String) -> String:
+		return " %s\n" % FAKE_ENV[key] if FAKE_ENV.has(key) else " "
+	assert_dict(EosRoom.load_credentials(pasted, missing)).is_equal(FAKE_ENV)
 	var partial: Callable = func(key: String) -> String:
 		return "" if key == "EOS_CLIENT_SECRET" else FAKE_ENV.get(key, "")
 	assert_dict(EosRoom.load_credentials(partial, missing)).is_empty()

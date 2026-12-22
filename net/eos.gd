@@ -90,11 +90,16 @@ static func load_credentials(
 	if ResourceLoader.exists(path):
 		values = (load(path).VALUES as Dictionary).duplicate()
 	for key: String in REQUIRED + PackedStringArray(["EOS_ENCRYPTION_KEY"]):
-		var value: String = env.call(key)
+		# Chave colada costuma trazer espaço ou quebra de linha.
+		var value: String = str(env.call(key)).strip_edges()
+		if value == "":
+			value = str(values.get(key, "")).strip_edges()
 		if value != "":
 			values[key] = value
+		else:
+			values.erase(key)
 	for key: String in REQUIRED:
-		if str(values.get(key, "")) == "":
+		if not values.has(key):
 			return {}
 	return values
 
@@ -108,7 +113,7 @@ static func new_code() -> String:
 
 ## O código como a sala o guarda, ou vazio se o digitado não puder ser um.
 static func normalize_code(text: String) -> String:
-	var result: String = text.to_upper().replace(" ", "").replace("-", "")
+	var result: String = text.strip_edges().to_upper().replace(" ", "").replace("-", "")
 	if result.length() != CODE_LENGTH:
 		return ""
 	for letter: String in result:

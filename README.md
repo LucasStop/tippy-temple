@@ -2,7 +2,7 @@
 
 Jogo 3D cooperativo online em que o templo inclina com o peso de quem está nele. Para Mac, Windows e Linux.
 
-Estado: documentação e direção de arte. Ainda não há jogo para rodar.
+Estado: regras do jogo prontas e testadas. O projeto abre e exporta nos três sistemas, mas ainda não há partida para jogar.
 
 ## Documentação
 | Documento | Para quê |
@@ -26,12 +26,13 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado)
 ```bash
 uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install
 cp .env.example .env   # preencher valores; nunca commitar .env
+godot --headless --path . --import   # só na primeira vez
 godot --path .
 ```
 
 ## Testes
 ```bash
-godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
+tests/run.sh
 gdlint core net game ui tests && gdformat --check core net game ui tests
 ```
 Detalhes em [docs/TESTING.md](docs/TESTING.md).

@@ -24,28 +24,35 @@ jobs:
       - name: Segredos
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
-      # Os passos da Godot só rodam quando o projeto existir (a fase de docs vem antes).
-      - uses: actions/setup-python@v5
-        if: hashFiles('project.godot') != ''
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
       - name: Lint e formato
-        if: hashFiles('project.godot') != ''
         run: |
           pip install gdtoolkit==4.8.0
           gdlint core net game ui tests
           gdformat --check core net game ui tests
 
       - uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
-        if: hashFiles('project.godot') != ''
         with:
           version: 4.7.2
           use-dotnet: false
 
       - name: Testes
-        if: hashFiles('project.godot') != ''
-        run: |
-          godot --headless --path . --import
-          godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
-      # Exportação para os três sistemas entra na fase do protótipo, junto com export_presets.cfg.
+        run: tests/run.sh
+
+  export:
+    name: Exportação
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      - name: Exportar para os três sistemas
+        run: for s in macOS Windows Linux; do tests/export.sh "$s"; done

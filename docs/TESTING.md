@@ -57,7 +57,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-08 | Código, sala cheia, código errado | `tests/ui/lobby_test.gd` | componente |
 | US-09 | Aviso sonoro e visual juntos | tests/game/warning_test.gd e playtest | integração e manual |
 | US-10 | Opções persistem; todo texto tem as duas línguas | `tests/ui/options_test.gd` | componente |
-| US-11 | Trocar para controle no meio da partida | roteiro manual | manual |
+| US-11 | Qualquer controle ligado funciona; trocar para ele no meio da partida | `tests/game/controls_test.gd` e roteiro manual | integração e manual |
 | US-12 | Gravação interrompida e versão antiga | `tests/game/save_test.gd` | integração e migração |
 | US-13 | Vencer libera o próximo templo | `tests/core/progress_test.gd` | unitário |
 | US-14 | Abrir em computador limpo dos três sistemas | roteiro manual | manual |

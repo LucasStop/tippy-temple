@@ -72,6 +72,12 @@ A direção foi escolhida com 270 linhas. O teste de arte passou para 360 porque
 
 Contraste medido contra `floor_b`. Vaso, máscara e coroa (2,96) ficam abaixo de 3, então dependem do contorno. A máscara também precisa de brilho animado e de base escura.
 
+### 3.5 Fundo e efeitos
+- Fundo em faixas chapadas, com horizonte reto a 36% da altura: céu `#6CB7D4`, névoa `#C4E3E4`, fundo `#5E97AE`. As colunas levam 75% de névoa e não projetam sombra.
+- Partículas em cubos sem luz e sem contorno: poeira ao pousar e escorregar, brilho na máscara, pó quando o pino racha, estouro na entrega.
+- Reduzir movimento desliga todas, menos a entrega, que fica menor.
+- Na ponte, tábuas, corrimãos e porta abrem 0,65 m além de `door_half_width` de cada lado; a regra não muda.
+
 ## 4. Tokens da interface
 
 Na fase 4 os valores vivem em `ui/theme.tres`, o tema da Godot. Nenhum componente usa valor literal.

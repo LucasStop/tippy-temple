@@ -4,10 +4,6 @@ extends Node3D
 ## Um jogador na cena: junta as regras de `Walker`, os comandos e o netfox.
 ## O estado só muda em `simulate`; o resto é desenho.
 
-const COLORS: Array[Color] = [
-	Color("#2C6A3A"), Color("#2C1A44"), Color("#7A2E22"), Color("#1B5796")
-]
-
 var walker: Walker = Walker.new()
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
@@ -16,6 +12,7 @@ var id: int
 var look: int
 ## Toques de pegar e soltar que o templo ainda não atendeu: true é apertar.
 var acts: Array[bool] = []
+var avatar: Avatar
 
 ## Estado enviado pela rede, guardado no `walker`.
 var pos: Vector3:
@@ -33,10 +30,13 @@ var fallen_for: float:
 		return walker.fallen_for
 	set(value):
 		walker.fallen_for = value
+## Vai no estado porque os comandos de um convidado não chegam aos outros.
+var crouching: bool:
+	get:
+		return walker.crouch
+	set(value):
+		walker.crouch = value
 
-var _body: Node3D = Node3D.new()
-var _yaw: float = 0.0
-var _drawn: Vector3
 var _acting: bool = false
 var _was_below: bool = false
 var _smooth: TickInterpolator = TickInterpolator.new()
@@ -45,18 +45,14 @@ var _smooth: TickInterpolator = TickInterpolator.new()
 func _init(in_arena: Arena, peer: int, order: int, in_look: int) -> void:
 	arena = in_arena
 	id = peer
-	look = posmod(in_look, COLORS.size())
+	look = posmod(in_look, Avatar.MODELS.size())
 	name = str(id)
 	pos = Vector3(13.0 + floorf(order / 2.0), 0, 0.8 if order % 2 == 0 else -0.8)
-	_drawn = pos
 	input.name = "Input"
 	input.set_multiplayer_authority(id)
 	add_child(input)
-	add_child(_body)
-	var color: Color = COLORS[look]
-	Blocks.add(_body, Vector3(0.7, 1.0, 0.5), Vector3(0, 0.5, 0), color, true)
-	Blocks.add(_body, Vector3(0.75, 0.75, 0.75), Vector3(0, 1.375, 0), Color("#E9A978"), true)
-	Blocks.add(_body, Vector3(0.5, 0.12, 0.1), Vector3(0, 1.45, -0.4), Color("#140F18"), true)
+	avatar = Avatar.new(self, look)
+	add_child(avatar)
 	_add_netfox()
 
 
@@ -64,7 +60,7 @@ func _add_netfox() -> void:
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	arena.only_for_players(sync.visibility_filter)
-	sync.state_properties = [":pos", ":fall_speed", ":fallen_for"]
+	sync.state_properties = [":pos", ":fall_speed", ":fallen_for", ":crouching"]
 	sync.input_properties = [
 		"Input:move", "Input:jump", "Input:crouch", "Input:act", "Input:toggle_push"
 	]
@@ -111,10 +107,4 @@ func place() -> Walker.Place:
 
 
 func _process(_delta: float) -> void:
-	var walked: Vector2 = Vector2(pos.x - _drawn.x, pos.z - _drawn.z)
-	if walked.length() > 0.01:
-		_yaw = atan2(-walked.x, -walked.y)
-		_drawn = pos
 	transform = arena.frame(pos)
-	_body.rotation.y = _yaw
-	_body.scale.y = 0.6 if input.crouch else 1.0

@@ -123,6 +123,9 @@ def match(name, players, rounds=2, jump=False):
             failures.append(f"{name}/{role}: resultados {got}, esperado vitória com 100 em cada")
         if not values(process, rf"round {rounds} (Arena{rounds}) players={players}"):
             failures.append(f"{name}/{role}: a rodada {rounds} não começou")
+        seen = values(process, r"(pinged .*)")
+        if seen != [f"pinged {players - 1} at (-4.0, 0.0, 3.0)"] * rounds:
+            failures.append(f"{name}/{role}: lugares apontados {seen}")
         if not values(process, r"(last round ok)"):
             failures.append(f"{name}/{role}: a última rodada não foi conferida")
         if role != "host":

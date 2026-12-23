@@ -3,7 +3,7 @@ extends CPUParticles3D
 
 ## Efeitos de partículas, um disparo por vez. Só desenho.
 
-enum Kind { LAND, SLIDE, SPARKLE, CRACK, DELIVER }
+enum Kind { LAND, SLIDE, SPARKLE, CRACK, DELIVER, DUST }
 
 ## Cor, quantidade, velocidade, gravidade, duração e lado do grão em metros.
 const LOOKS: Dictionary[Kind, Array] = {
@@ -11,6 +11,7 @@ const LOOKS: Dictionary[Kind, Array] = {
 	Kind.SLIDE: [Color("#F1E2BE"), 4, 1.0, -2.0, 0.35, 0.14],
 	Kind.SPARKLE: [Color("#FFF9C8"), 2, 0.4, 0.0, 0.5, 0.12],
 	Kind.CRACK: [Color("#A6BCAE"), 24, 2.5, -9.0, 0.9, 0.22],
+	Kind.DUST: [Color("#F1E2BE"), 6, 1.2, -3.0, 0.8, 0.2],
 	Kind.DELIVER: [Color("#FFD81A"), 30, 4.5, -8.0, 0.9, 0.18],
 }
 

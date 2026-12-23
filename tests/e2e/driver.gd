@@ -29,6 +29,8 @@ var _round: int = 0
 var _rounds: int = 2
 var _present: int = 0
 var _worst: float = 0.0
+## O último da lista aponta o lado contrário ao da porta, uma vez por rodada.
+var _pointed: bool = false
 var _jumps: int = 0
 var _failed: bool = false
 var _age: float = 0.0
@@ -78,7 +80,13 @@ func _ready() -> void:
 		_open_from_menu.call_deferred()
 	_main.round_started.connect(func(number: int) -> void: print("E2E started ", number))
 	_main.round_ended.connect(_on_round_ended)
+	_main.pings.pinged.connect(_on_pinged)
 	print("E2E up")
+
+
+func _on_pinged(id: int) -> void:
+	var order: int = _main.arena.players.find(_main.arena.player_with(id))
+	print("E2E pinged %d at %s" % [order, _main.pings.spots[id].round()])
 
 
 func _open_from_menu() -> void:
@@ -170,6 +178,7 @@ func _enter(arena: Arena) -> void:
 	_round_age = 0.0
 	_ended_for = 0.0
 	_carrying = false
+	_pointed = false
 	_present = arena.players.size()
 	_meter = JumpMeter.new()
 	_walked.assign(arena.players.map(func(_player: Player) -> float: return 0.0))
@@ -197,6 +206,10 @@ func _watch(delta: float) -> void:
 	# Um só busca a relíquia; os outros entram e esperam na ponte. Se ele cair, o
 	# seguinte da lista assume.
 	_bot.fetch = _arena.players.size() > 1 and _arena.players[1].id == _bot.me
+	if not _pointed and _round_age > 1.0:
+		_pointed = true
+		if _arena.players[-1].id == _bot.me:
+			_main.pings.point(Vector3(-4, 0, 3))
 	if not _carrying and _arena.held_by(_bot.me) != null:
 		_carrying = true
 		print("E2E carrying")

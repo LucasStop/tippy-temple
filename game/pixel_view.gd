@@ -9,11 +9,16 @@ const HEIGHT_IN_METERS: float = 21.0
 const FIRST_YAW: float = 20.0
 const YAW_STEP: float = 45.0
 const PITCH: float = -35.0
+const SHAKES_PER_SECOND: float = 16.0
 
 var world: SubViewport = SubViewport.new()
 var turns: int = 0
 
+## O templo está virando: a imagem treme, menos com "reduzir movimento".
+var shaking: bool = false
+
 var _camera: Camera3D = Camera3D.new()
+var _shaken_for: float = 0.0
 
 
 func _init() -> void:
@@ -31,7 +36,8 @@ func _ready() -> void:
 	_fit()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_shake(delta)
 	if PlayerInput.blocked:
 		return
 	var turn: int = 0
@@ -54,6 +60,36 @@ static func yaw_at(turn: int) -> float:
 
 func yaw() -> float:
 	return yaw_at(turns)
+
+
+## O ponto do disco ou da ponte sob um pixel da janela; fora deles, a borda.
+func floor_at(pixel: Vector2, arena: Arena) -> Vector3:
+	var at: Vector2 = pixel / stretch_shrink
+	var from: Vector3 = _camera.project_ray_origin(at)
+	var along: Vector3 = _camera.project_ray_normal(at)
+	var turned: Basis = Tilt.basis_of(arena.tilt)
+	var on_disc: Variant = Plane(turned.y, 0.0).intersects_ray(from, along)
+	var hit: Vector3 = turned.inverse() * on_disc if on_disc != null else Vector3.ZERO
+	if Walker.place_at(Vector3(hit.x, 0, hit.z), arena.balance) != Walker.Place.DISC:
+		# A ponte não inclina.
+		var on_bridge: Variant = Plane(Vector3.UP, 0.0).intersects_ray(from, along)
+		if on_bridge != null and Walker.place_at(on_bridge, arena.balance) == Walker.Place.BRIDGE:
+			hit = on_bridge
+	return Pings.on_floor(hit, arena.balance)
+
+
+## O pixel da janela onde aparece um ponto do mundo.
+func on_screen(at: Vector3) -> Vector2:
+	return _camera.unproject_position(at) * stretch_shrink
+
+
+## Um pixel da imagem para cada lado, em passos: metade disso borraria o contorno.
+func _shake(delta: float) -> void:
+	_shaken_for = _shaken_for + delta if shaking and not Options.current.reduce_motion else 0.0
+	var step: int = int(_shaken_for * SHAKES_PER_SECOND) % 4
+	var pixel: float = HEIGHT_IN_METERS / LINES
+	_camera.h_offset = [0.0, pixel, 0.0, -pixel][step]
+	_camera.v_offset = [0.0, 0.0, pixel, 0.0][step]
 
 
 ## A última coluna e a última linha podem passar da janela: melhor que esticar.

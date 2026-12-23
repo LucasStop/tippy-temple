@@ -77,6 +77,10 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Som sem direção | Todos ouvem tudo no mesmo volume, menos os passos dos outros, 6 dB abaixo | A câmera mostra o templo inteiro | `OTHERS_DB` em `game/temple_sound.gd` |
 | Quando o perigo volta atrás | 1 grau abaixo do ponto em que entrou | Perto do limite, aviso e música piscariam | `SLACK` em `core/danger.gd` |
 | Volume da música | 6 dB abaixo do arquivo; a camada de perigo entra em 1 s | O rangido é o aviso principal | `LEVEL_DB` e `FADE_SECONDS` em `game/music.gd` |
+| Apontar com controle | Um ponto 3 m à frente do personagem | Sem mouse não há cursor, e uma mira a mais complicaria o controle | `ping_distance` em `core/balance.gd` |
+| Tela da derrota | Abre 1,5 s depois de o templo virar | Antes disso o painel cobriria a queda | `FLIP_SECONDS` em `ui/interface.gd` |
+| Tremor no perigo | Um pixel da imagem, só em "Virando", e nunca com "reduzir movimento" | Mais do que isso borra o contorno | `_shake` em `game/pixel_view.gd` |
+| Fechar a sala com gente dentro | Pede confirmação ao anfitrião | Esc apertado sem querer tirava todos da sala | `LobbyScreen.back` |
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.

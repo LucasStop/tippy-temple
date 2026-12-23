@@ -42,7 +42,7 @@ func build() -> void:
 	inside.add_child(line)
 	start_button = UiKit.button("ROOM_START", _start, &"PrimaryButton")
 	line.add_child(start_button)
-	leave_button = UiKit.button("ROOM_LEAVE_ROOM", leave)
+	leave_button = UiKit.button("ROOM_LEAVE_ROOM", ask_to_leave)
 	line.add_child(leave_button)
 	_lobby.changed.connect(refresh)
 	refresh()
@@ -62,8 +62,20 @@ func main_focus() -> Control:
 
 
 func back() -> bool:
-	leave()
+	ask_to_leave()
 	return true
+
+
+## Sair fecha a sala do anfitrião: com gente dentro, confirma antes.
+func ask_to_leave() -> void:
+	if not _hosting() or _lobby.members.size() < 2:
+		leave()
+		return
+	var body: String = "ROOM_CLOSE_TEXT"
+	var box: UiDialog = UiDialog.new("ROOM_CLOSE_ASK", body, [], Notice.Kind.WARNING)
+	box.add_action("ROOM_STAY", Callable(), &"PrimaryButton")
+	box.add_action("ROOM_CLOSE_ROOM", leave, &"DangerButton")
+	ui.show_dialog(box)
 
 
 func leave() -> void:

@@ -15,7 +15,7 @@ const VARIATIONS: Dictionary[Kind, StringName] = {
 var label: UiLabel
 
 
-func _init(kind: Kind, key: String, args: Array = []) -> void:
+func _init(kind: Kind, key: String, args: Array = [], quiet: bool = false) -> void:
 	theme_type_variation = VARIATIONS[kind]
 	var line: HBoxContainer = HBoxContainer.new()
 	add_child(line)
@@ -24,5 +24,5 @@ func _init(kind: Kind, key: String, args: Array = []) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(label)
-	if kind == Kind.ERROR:
+	if kind == Kind.ERROR and not quiet:
 		ready.connect(UiSound.ring.bind(&"error"))

@@ -38,6 +38,9 @@ ROOM_YOU_HOST,Você · Anfitrião,You · Host
 ROOM_START,Começar partida,Start match
 ROOM_CLOSE_ROOM,Fechar sala,Close room
 ROOM_LEAVE_ROOM,Sair da sala,Leave room
+ROOM_CLOSE_ASK,Fechar a sala?,Close the room?
+ROOM_CLOSE_TEXT,Quem está nela volta ao menu.,Everyone in it goes back to the menu.
+ROOM_STAY,Ficar na sala,Stay in the room
 ROOM_NEED_MORE,Espere pelo menos mais uma pessoa ficar pronta.,Wait for at least one more person to be ready.
 ROOM_CAN_START,Tudo pronto para começar.,Ready to start.
 ROOM_WAIT_HOST,Esperando o anfitrião começar.,Waiting for the host to start.

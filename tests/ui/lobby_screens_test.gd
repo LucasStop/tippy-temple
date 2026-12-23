@@ -137,7 +137,20 @@ func test_host_starts_only_with_two_ready_and_focus_follows() -> void:
 	await _tap(JOY_BUTTON_A)
 	assert_array(_main.calls).contains([[&"start_match", null]])
 	_main.round_started.emit(1)
-	assert_object(_ui.screen).is_null()
+	assert_str(_ui.screen_id).is_equal(&"hud")
+
+
+func test_closing_a_room_with_people_in_it_asks_first() -> void:
+	var lobby: LobbyScreen = await _host_lobby()
+	_main.lobby.put(7, "Bruno", 1)
+	lobby.back()
+	assert_str(_ui.dialog.title.key).is_equal("ROOM_CLOSE_ASK")
+	assert_int(_main.menus_opened).is_equal(0)
+	_ui.dialog.back()
+	assert_str(_ui.screen_id).is_equal(&"lobby")
+	_main.lobby.members.remove_at(1)
+	lobby.back()
+	assert_int(_main.menus_opened).is_equal(1)
 
 
 func test_who_drops_stays_as_disconnected_until_the_seat_is_taken() -> void:

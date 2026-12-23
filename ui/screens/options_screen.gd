@@ -102,7 +102,7 @@ func back() -> bool:
 
 
 func leave() -> void:
-	if not ui.go(data.get("from", &"menu")):
+	if not ui.go(data.get("from", &"menu"), data.get("from_data", {})):
 		ui.close()
 
 

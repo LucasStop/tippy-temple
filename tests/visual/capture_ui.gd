@@ -11,6 +11,7 @@ const SETTLE_SECONDS: float = 1.0
 const NAMES: Array[String] = ["Lia", "Bruno", "Cacá", "Maximiliano Neto"]
 
 var _fake: FAKE_MAIN = FAKE_MAIN.new()
+var _game: Main
 var _ui: Interface
 var _gold: int = SAVED_GOLD
 
@@ -78,6 +79,10 @@ func _states() -> Dictionary[String, Callable]:
 			_room(1, ["ready", "ready", "ready"])
 			_fake.lobby.members.remove_at(2)
 			_fake.lobby.changed.emit(),
+		"t02-fechar-sala":
+		func() -> void:
+			_room(1, ["ready", "ready"])
+			_ui.screen.back(),
 		"t02-codigo-copiado":
 		func() -> void:
 			_room(1, ["ready"])
@@ -85,7 +90,81 @@ func _states() -> Dictionary[String, Callable]:
 			(_ui.screen as LobbyScreen).show_copied(),
 		"t02-lobby-convidado": _room.bind(2, ["ready", "ready", "joining"]),
 		"t02-partida-em-andamento": _room.bind(2, ["playing", "ready", "playing"]),
+		"t03-seguro": _match.bind(Vector2(3, 2), Danger.Level.SAFE),
+		"t03-escorregando": _match.bind(Vector2(10, 8), Danger.Level.SLIPPING),
+		"t03-virando": _match.bind(Vector2(14, 12), Danger.Level.TIPPING),
+		"t03-apontado":
+		func() -> void:
+			_match(Vector2(3, 2), Danger.Level.SAFE)
+			_fake.pings.spots = {2: Vector3(3, 0, 4), 1: Vector3(-5, 0, -2)}
+			for id: int in _fake.pings.spots:
+				var ring: MeshInstance3D = Pings._ring(Pings.COLORS[id - 1])
+				_game.arena.add_child(ring)
+				var at: Transform3D = _game.arena.frame(_fake.pings.spots[id])
+				ring.transform = at.translated_local(Vector3.UP * Pings.RING_LIFT)
+			_fake.pings.pinged.emit(2),
+		"t03-vaga":
+		func() -> void:
+			_match(Vector2(3, 2), Danger.Level.SAFE)
+			_fake.lobby.members.pop_back()
+			_game.arena.remove_player(4),
+		"t03-queda":
+		func() -> void:
+			_match(Vector2(3, 2), Danger.Level.SAFE)
+			_game.arena.players[0].pos = Vector3(14, -3, 6)
+			_game.arena.players[0].fallen_for = 0.5,
+		"t03-pausa":
+		func() -> void:
+			_match(Vector2(3, 2), Danger.Level.SAFE)
+			(_ui.screen as HudScreen).pause(),
+		"t03-sair":
+		func() -> void:
+			_match(Vector2(3, 2), Danger.Level.SAFE)
+			LeaveDialog.open(_ui),
+		"t03-sair-convidado":
+		func() -> void:
+			_match(Vector2(3, 2), Danger.Level.SAFE)
+			_fake.lobby.my_id = 2
+			LeaveDialog.open(_ui),
+		"t04-vitoria": _end.bind(MatchRules.Result.VICTORY, 500),
+		"t04-fuga": _end.bind(MatchRules.Result.ESCAPE, 0),
+		"t04-derrota": _end.bind(MatchRules.Result.DEFEAT, 150),
 	}
+
+
+## O templo de verdade, com quatro jogadores e a inclinação pedida.
+func _match(tilt: Vector2, danger: Danger.Level) -> void:
+	_room(1, ["playing", "playing", "playing", "playing"])
+	_game.start_round([1, 2, 3, 4], 1)
+	# Parado: a captura não pode depender de quanto a simulação andou.
+	_game.set_process(false)
+	_game.arena.tilt = tilt
+	_game.arena.gold = 150
+	_game.arena.items[1].state = Cargo.State.DELIVERED
+	var places: Array[Vector3] = [
+		Vector3(4, 0, 3), Vector3(-3, 0, 5), Vector3(-6, 0, -1), Vector3(1, 0, -5)
+	]
+	for index: int in 4:
+		_game.arena.players[index].pos = places[index]
+	_game.sound.danger = danger
+	_game.sound.set_process(false)
+	_fake.arena = _game.arena
+	_fake.sound = _game.sound
+	_fake.view = _game.view
+	_ui.go(&"hud")
+	if danger != Danger.Level.SAFE:
+		Options.current.captions = true
+		(_ui.screen as HudScreen).show_caption(&"HUD_C_CREAK")
+
+
+func _end(result: MatchRules.Result, gold: int) -> void:
+	_match(Vector2(3, 2), Danger.Level.SAFE)
+	_game.arena.result = result
+	if result == MatchRules.Result.DEFEAT:
+		_game.arena.tilt = Vector2(32, 32).limit_length(45.0)
+	elif result == MatchRules.Result.ESCAPE:
+		_game.arena.items[1].state = Cargo.State.LOOSE
+	_ui.go(&"result", {"result": result, "gold": gold, "seconds": 5.0})
 
 
 func _waiting(screen: StringName) -> void:
@@ -230,10 +309,10 @@ func _ready() -> void:
 	# Nunca ler nem gravar as opções de quem joga.
 	Options.path = "user://capture_options.cfg"
 	DirAccess.remove_absolute(Options.path)
-	var game: Main = (load("res://game/main.tscn") as PackedScene).instantiate()
-	add_child(game)
+	_game = (load("res://game/main.tscn") as PackedScene).instantiate()
+	add_child(_game)
 	# A interface daqui é a do dublê, sobre o templo do menu.
-	game.ui.free()
+	_game.ui.free()
 	Options.current.language = args["lang"]
 	Options.current.text_scale = args["text"].to_float() / 100.0
 	Options.current.apply()

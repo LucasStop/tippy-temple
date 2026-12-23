@@ -1,8 +1,8 @@
 class_name Main
 extends Node
 
-## Junta o templo, a sala e a `Interface`. Sem HUD ainda, o estado da partida
-## aparece no título da janela.
+## Junta o templo, a sala e a `Interface`. Com a sala aberta por argumento, o
+## estado aparece também no título da janela, para os testes entre máquinas.
 ##
 ## Abre no menu. Em rede, depois de `--`: `--host [--players=N]` ou
 ## `--join=ENDEREÇO`, os dois com `--port=` opcional. Pela Epic: `--online
@@ -62,6 +62,7 @@ var lobby: GameLobby = GameLobby.new()
 var ui: Interface
 var arena: Arena
 var music: Music = Music.new()
+var pings: Pings = Pings.new(self)
 ## Os sons da rodada. Nulo fora dela.
 var sound: TempleSound
 ## Nulo quando se joga sozinho.
@@ -91,6 +92,7 @@ var _warmed: bool = false
 ## Templo sem ninguém, atrás do menu e da sala de espera.
 var _backdrop: Arena
 var _title: String = ""
+var _direct: bool = false
 
 
 func _ready() -> void:
@@ -104,6 +106,7 @@ func _ready() -> void:
 	add_child(view)
 	add_child(lobby)
 	add_child(music)
+	add_child(pings)
 	var options: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
@@ -114,6 +117,7 @@ func _ready() -> void:
 		_enet_address = options["--enet"] if options["--enet"] != "" else "127.0.0.1"
 		_port = options.get("--port", str(Session.PORT)).to_int()
 	var direct: bool = options.has("--host") or options.has("--join") or options.has("--online")
+	_direct = direct
 	if not direct:
 		open_menu()
 	# Antes da sala, para ouvir também a falha que sai na hora.
@@ -339,6 +343,7 @@ func start_round(ids: Array[int], round_number: int, looks: Array[int] = []) -> 
 func _warm_up(attempt: int) -> void:
 	_warming = Arena.new([1, 2])
 	view.world.add_child(_warming)
+	_warming.add_child(Pings._ring(Pings.COLORS[0]))
 	for frame: int in 3:
 		await get_tree().process_frame
 		if attempt != _attempt:
@@ -530,6 +535,7 @@ func _on_ended(reason: Session.Reason, detail: String = "") -> void:
 func _process(delta: float) -> void:
 	music.play(&"menu" if arena == null else &"temple")
 	music.danger = sound != null and sound.danger != Danger.Level.SAFE
+	view.shaking = sound != null and sound.danger == Danger.Level.TIPPING
 	if closed >= 0 or (session == null and arena == null):
 		return
 	if arena == null:
@@ -585,4 +591,5 @@ func status() -> String:
 func _show(text: String) -> void:
 	if text != _title:
 		_title = text
-		get_window().title = "Templo Torto | " + text
+		if _direct:
+			get_window().title = "Templo Torto | " + text

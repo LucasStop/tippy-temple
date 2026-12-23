@@ -35,6 +35,13 @@ enum Kind { NONE, SMALL, LARGE, STATUE, MEDIUM }
 @export var respawn_after: float = 8.0
 @export var reach: float = 1.6
 
+@export_group("Apontar")
+@export var ping_seconds: float = 4.0
+## Intervalo mínimo entre dois lugares do mesmo jogador.
+@export var ping_every: float = 0.5
+## À frente do personagem, para quem usa controle.
+@export var ping_distance: float = 3.0
+
 @export_group("Escorregar")
 ## Velocidade ao passar do ângulo de escorregão, mais um tanto por grau acima.
 @export var slide_base: float = 1.0

@@ -81,7 +81,7 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
 | F01 | Poeira de passo e de escorregão | fatia | pouso e escorregão: feito, revisão final pendente (`game/fx.gd`); passo a fazer |
-| F02 | Poeira e tremor de perigo | fatia | a fazer |
+| F02 | Poeira e tremor de perigo | fatia | feito, revisão final pendente (`game/temple.gd`, `game/pixel_view.gd`) |
 | F03 | Lascas do pino e do templo virando | fatia | pó da rachadura do pino: feito, revisão final pendente; templo virando a fazer |
 | F04 | Brilho de relíquia e de entrega | fatia | máscara e entrega: feito, revisão final pendente (`game/fx.gd`) |
 | U01 | Logo final em português e inglês, ícone do aplicativo | fatia | feito, revisão final pendente |

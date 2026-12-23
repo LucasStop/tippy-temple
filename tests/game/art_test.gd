@@ -113,6 +113,22 @@ func test_the_pin_shows_the_crack_of_the_moment() -> void:
 	assert_int(temple.stage).is_equal(3)
 
 
+func test_dust_falls_only_while_the_temple_is_in_danger() -> void:
+	var temple: Temple = auto_free(Temple.new(_arena))
+	add_child(temple)
+	var bursts: Callable = func() -> int:
+		return temple.get_children().filter(func(node: Node) -> bool: return node is Fx).size()
+	var before: int = bursts.call()
+	temple._dust(1.0)
+	assert_int(bursts.call()).is_equal(before)
+	_arena.tilt = Vector2(_arena.slip() + 1.0, 0)
+	temple._dust(1.0)
+	assert_int(bursts.call()).is_equal(before + 1)
+	_arena.result = MatchRules.Result.DEFEAT
+	temple._dust(1.0)
+	assert_int(bursts.call()).is_equal(before + 1)
+
+
 func test_nobody_in_the_doorway_touches_a_post() -> void:
 	var inner: float = _arena.balance.door_half_width + 0.5
 	for post: String in ["batente_n", "batente_s"]:
@@ -124,7 +140,9 @@ func test_nobody_in_the_doorway_touches_a_post() -> void:
 func test_reduced_motion_keeps_only_a_small_delivery() -> void:
 	var full: Fx = Fx.burst(_arena, Fx.Kind.DELIVER, Vector3.ZERO)
 	Options.current.reduce_motion = true
-	for kind: Fx.Kind in [Fx.Kind.LAND, Fx.Kind.SLIDE, Fx.Kind.SPARKLE, Fx.Kind.CRACK]:
+	for kind: Fx.Kind in [
+		Fx.Kind.LAND, Fx.Kind.SLIDE, Fx.Kind.SPARKLE, Fx.Kind.CRACK, Fx.Kind.DUST
+	]:
 		assert_object(Fx.burst(_arena, kind, Vector3.ZERO)).is_null()
 	var small: Fx = Fx.burst(_arena, Fx.Kind.DELIVER, Vector3.ZERO)
 	assert_int(small.amount).is_less(full.amount)

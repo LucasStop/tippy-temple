@@ -13,14 +13,18 @@ const THEME: Theme = preload("res://ui/theme.tres")
 const DESIGN_HEIGHT: float = 1080.0
 ## Largura mínima que o desenho precisa: janela estreita encolhe tudo.
 const DESIGN_WIDTH: float = 1600.0
-## Uma linha por tela. As que ainda não existem não abrem nada.
+## Uma linha por tela.
 const SCREENS: Dictionary[StringName, String] = {
 	&"menu": "res://ui/screens/menu_screen.gd",
 	&"create": "res://ui/screens/create_screen.gd",
 	&"join": "res://ui/screens/join_screen.gd",
 	&"lobby": "res://ui/screens/lobby_screen.gd",
 	&"options": "res://ui/screens/options_screen.gd",
+	&"hud": "res://ui/screens/hud_screen.gd",
+	&"result": "res://ui/screens/result_screen.gd",
 }
+## Na derrota, o templo termina de virar antes de o painel o cobrir.
+const FLIP_SECONDS: float = 1.5
 const ENTER_SECONDS: float = 0.2
 const ENTER_OFFSET: float = 24.0
 
@@ -37,6 +41,8 @@ var _options: Options = Options.current
 var _scale: float = 0.0
 var _failure: EosRoom.Failure = EosRoom.Failure.NONE
 var _return_focus: Control
+## O fim da rodada já foi anunciado, e o ouro dela, gravado.
+var _round_over: bool = false
 
 
 func _init(game: Node, menu: bool) -> void:
@@ -275,18 +281,28 @@ func _open_menu() -> void:
 func _abandoned_gold() -> int:
 	var arena: Object = main.get(&"arena")
 	# O fim anunciado pode chegar antes do estado que o confirma.
-	var over: bool = screen_id == &"result"
-	if arena == null or over or arena.get(&"result") != MatchRules.Result.NONE:
+	if arena == null or _round_over or arena.get(&"result") != MatchRules.Result.NONE:
 		return -1
 	var gold: int = MatchRules.payout_of(MatchRules.Result.DEFEAT, arena.get(&"gold"))
 	return gold if gold > 0 else -1
 
 
 func _on_round_started(_round: int) -> void:
+	_round_over = false
 	# O menu não abre partida: ali o templo é só o fundo.
-	if screen_id != &"menu" and not go(&"hud"):
-		close()
+	if screen_id != &"menu":
+		go(&"hud")
 
 
 func _on_round_ended(result: MatchRules.Result, gold: int) -> void:
-	go(&"result", {"result": result, "gold": gold})
+	_round_over = true
+	var arena: Object = main.get(&"arena")
+	var seconds: float = Balance.new().restart_after
+	if result == MatchRules.Result.DEFEAT:
+		await get_tree().create_timer(FLIP_SECONDS).timeout
+		seconds -= FLIP_SECONDS
+		# Quem saiu nesse meio-tempo, ou já joga a próxima, não vê mais este fim.
+		var gone: bool = not is_instance_valid(arena) or main.get(&"arena") != arena
+		if gone or not _round_over or screen_id == &"menu":
+			return
+	go(&"result", {"result": result, "gold": gold, "seconds": seconds})

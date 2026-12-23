@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fluxo de T01 e T02 com dois processos em janela pequena, por ENet: menu, criar,
-# entrar, apelido, começar a partida e o anfitrião sair. Uso:
+# O jogo inteiro com dois processos em janela pequena, por ENet: menu, criar,
+# entrar, apelido, partida, apontar, fim, pausa, sair e outra sala. Uso:
 #   tests/visual/flow_ui.sh [pasta-das-capturas]
 # Sai com 1 se algum passo não acontecer.
 set -euo pipefail

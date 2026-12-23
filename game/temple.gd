@@ -28,6 +28,7 @@ const BEAM_MODEL_WIDTH: float = 4.6
 const PIN_AT: float = -33.1
 ## Altura, no mundo, das rachaduras que a câmera alcança.
 const CRACK_AT: float = -8.0
+const DUST_EVERY: float = 0.25
 ## Ângulo em graus, distância do centro e altura do topo de cada coluna. O topo
 ## baixo deixa a da frente sempre abaixo do disco, em qualquer giro da câmera.
 const COLUMNS: Array[Vector3] = [
@@ -41,6 +42,7 @@ const COLUMNS: Array[Vector3] = [
 const BUBBLE_TRAVEL: float = 0.45
 
 var stage: int = 0
+var danger: Danger.Level = Danger.Level.SAFE
 
 var _arena: Arena
 var _disc: Node3D = Node3D.new()
@@ -51,6 +53,7 @@ var _ramp_spans: Array[Vector3] = []
 var _pins: Array[Node3D] = []
 var _bubble: Node3D
 var _bubble_rest: Vector3
+var _dust_in: float = 0.0
 
 
 func _init(arena: Arena) -> void:
@@ -71,7 +74,7 @@ func _ready() -> void:
 	_process(0.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var tilt: Vector2 = _arena.tilt
 	var balance: Balance = _arena.balance
 	_disc.basis = Tilt.basis_of(tilt)
@@ -88,12 +91,26 @@ func _process(_delta: float) -> void:
 	var lean: Vector2 = tilt / balance.limit_at(_arena.elapsed)
 	var off: Vector2 = -lean.limit_length(1.0) * BUBBLE_TRAVEL
 	_bubble.position = _bubble_rest + Vector3(off.x, 0, off.y)
+	_dust(delta)
 	var now: int = balance.pin_stage_at(_arena.elapsed)
 	if now != stage:
 		if now > stage:
 			Fx.burst(self, Fx.Kind.CRACK, Vector3(0, CRACK_AT, 0))
 		stage = now
 		_show_stage()
+
+
+## Com o templo em perigo, cai pó do alto do pino.
+func _dust(delta: float) -> void:
+	var over: bool = _arena.result != MatchRules.Result.NONE
+	var lean: float = 0.0 if over else _arena.tilt.length()
+	danger = Danger.next(danger, lean, _arena.elapsed, _arena.balance)
+	_dust_in = maxf(0.0, _dust_in - delta)
+	if danger == Danger.Level.SAFE or _dust_in > 0.0:
+		return
+	_dust_in = DUST_EVERY
+	var side: Vector2 = Vector2.RIGHT.rotated(randf() * TAU) * randf_range(1.0, 5.0)
+	Fx.burst(self, Fx.Kind.DUST, Vector3(side.x, -1.2, side.y))
 
 
 func _show_stage() -> void:

@@ -2,7 +2,7 @@
 
 Jogo 3D cooperativo online em que o templo inclina com o peso de quem está nele. Para Mac, Windows e Linux.
 
-Estado: protótipo cinza jogável por duas a quatro pessoas, com menu, criar sala, entrar por código e lobby. Sem HUD, tela de fim nem opções.
+Estado: jogável por duas a quatro pessoas do menu ao fim da partida, com arte, som, opções e ouro guardado. Ainda não publicado.
 
 ## Documentação
 | Documento | Para quê |

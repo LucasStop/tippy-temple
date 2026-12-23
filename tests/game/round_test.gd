@@ -135,7 +135,7 @@ func test_a_new_round_starts_five_seconds_after_the_end() -> void:
 	first.result = MatchRules.Result.DEFEAT
 	main._process(4.9)
 	assert_object(main.arena).is_same(first)
-	assert_str(get_window().title).is_equal("Templo Torto | O templo virou: 0 de ouro")
+	assert_str(main._title).is_equal("O templo virou: 0 de ouro")
 	main._process(0.2)
 	assert_object(main.arena).is_not_same(first)
 	assert_bool(is_instance_valid(first)).is_false()

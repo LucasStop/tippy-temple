@@ -1,9 +1,11 @@
 extends Node
 
-## Um dos dois jogadores do `flow_ui.sh`: joga o fluxo de T01 e T02 pela
-## interface de verdade, só com teclado, sobre ENet. Grava um PNG por passo e sai
+## Um dos dois jogadores do `flow_ui.sh`: vai do menu a uma segunda sala pela
+## interface de verdade, só com teclado, sobre ENet. A partida quem joga é o robô
+## do E2E. Grava um PNG por passo e sai
 ## com 1 no primeiro passo que não acontecer.
 
+const Bot: GDScript = preload("res://tests/e2e/bot.gd")
 const SIZE: Vector2i = Vector2i(960, 540)
 const STEP_SECONDS: float = 25.0
 ## Tempo para a entrada do painel terminar antes da captura.
@@ -61,12 +63,29 @@ func _host() -> void:
 	await _shot("lobby")
 	await _walk_to(lobby.start_button, KEY_DOWN)
 	await _key(KEY_ENTER)
-	await _until("a partida sem lobby", _in_match)
-	await _shot("partida")
-	# O convidado captura a partida antes de o anfitrião sair.
-	await get_tree().create_timer(4.0).timeout
-	_main.open_menu()
-	await get_tree().create_timer(2.0).timeout
+	await _until("a partida com o HUD", _in_match)
+	await _until("o lugar apontado", func() -> bool: return not _main.pings.spots.is_empty())
+	await _shot("apontado")
+	await _play_to_victory()
+	await _key(KEY_ESCAPE)
+	await _until("a pausa", func() -> bool: return _ui.dialog != null)
+	await _shot("pausa")
+	# Sair da partida é a última das três ações.
+	await _key(KEY_RIGHT)
+	await _key(KEY_RIGHT)
+	await _key(KEY_ENTER)
+	await _until("a pergunta", func() -> bool: return _title() == "HUD_LEAVE_ASK")
+	await _shot("sair")
+	await _key(KEY_RIGHT)
+	await _key(KEY_ENTER)
+	await _until("o menu", func() -> bool: return _ui.screen_id == &"menu")
+	# A porta da sala anterior só fica livre no quadro seguinte.
+	await get_tree().create_timer(1.0).timeout
+	await _key(KEY_ENTER)
+	await _until("criar de novo", func() -> bool: return _ui.screen_id == &"create")
+	await _key(KEY_ENTER)
+	await _until("a sala nova", func() -> bool: return _ui.screen_id == &"lobby")
+	await _shot("nova-sala")
 
 
 func _guest() -> void:
@@ -90,15 +109,37 @@ func _guest() -> void:
 	await _key(KEY_ENTER)
 	await _until("o anfitrião, com apelido", _both_ready)
 	await _shot("lobby")
-	await _until("a partida sem lobby", _in_match)
-	await _shot("partida")
-	await _until(
-		"o diálogo de queda",
-		func() -> bool: return _ui.dialog != null and _ui.dialog.title.key == "DLG_HOST_LEFT"
-	)
+	await _until("a partida com o HUD", _in_match)
+	await get_tree().create_timer(1.0).timeout
+	await _key(KEY_F)
+	await _shot("apontado")
+	await _play_to_victory()
+	await _until("o diálogo de queda", func() -> bool: return _title() == "DLG_HOST_LEFT")
 	await _shot("anfitriao-saiu")
 	await _key(KEY_ENTER)
 	await _until("o menu", func() -> bool: return _ui.dialog == null and _ui.screen_id == &"menu")
+
+
+## Uma partida inteira, a tela de fim e o começo da seguinte.
+func _play_to_victory() -> void:
+	var first: Arena = _main.arena
+	var bot: Node = Bot.new()
+	bot.arena = first
+	bot.me = multiplayer.get_unique_id()
+	bot.fetch = _role == "guest"
+	first.add_child(bot)
+	await _until("o fim da partida", func() -> bool: return _ui.screen_id == &"result")
+	bot.queue_free()
+	for action: StringName in [&"left", &"right", &"up", &"down", &"act"]:
+		Input.action_release(action)
+	if (_ui.screen as ResultScreen).title.key != "END_VICTORY":
+		await _fail("vitória")
+	await _shot("fim")
+	await _until("a partida seguinte", func() -> bool: return _in_match() and _main._round == 2)
+
+
+func _title() -> String:
+	return _ui.dialog.title.key if _ui.dialog != null else ""
 
 
 func _both_ready() -> bool:
@@ -113,7 +154,7 @@ func _both_ready() -> bool:
 
 
 func _in_match() -> bool:
-	return _ui.screen == null and _main.arena != null and _main.arena.players.size() == 2
+	return _ui.screen_id == &"hud" and _main.arena != null and _main.arena.players.size() == 2
 
 
 func _until(what: String, condition: Callable) -> void:

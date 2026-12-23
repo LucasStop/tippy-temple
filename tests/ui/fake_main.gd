@@ -8,7 +8,11 @@ signal ended(reason: Session.Reason)
 signal round_started(round_number: int)
 signal round_ended(result: MatchRules.Result, gold: int)
 
-var arena: FakeArena
+## Um `FakeArena` ou um templo de verdade.
+var arena: Object
+var sound: TempleSound
+var pings: FakePings = FakePings.new()
+var view: PixelView
 var menus_opened: int = 0
 var lobby: FakeLobby = FakeLobby.new()
 ## As chamadas que as telas fizeram, como `[método, argumento]`.
@@ -40,6 +44,12 @@ class FakeArena:
 	extends RefCounted
 	var result: MatchRules.Result = MatchRules.Result.NONE
 	var gold: int = 0
+
+
+class FakePings:
+	extends RefCounted
+	signal pinged(id: int)
+	var spots: Dictionary[int, Vector3] = {}
 
 
 func _ready() -> void:

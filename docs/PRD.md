@@ -67,9 +67,5 @@ Se a história envolve tela, ela aparece em [../design/telas.md](../design/telas
 - Checar marca registrada de "Templo Torto" e "Tippy Temple" antes da página pública.
 
 ### Pendências em aberto
-- Onde o jogador digita o apelido.
-- Qual tela mostra o aviso de queda do host (US-07).
-- Se a pausa (US-15) para a partida para todos ou só abre um menu para quem apertou.
-- Como o lugar apontado aparece e por quanto tempo (US-16).
-- Em qual tela o jogador vê o ouro guardado (US-12).
+Apelido, queda do host, pausa, lugar apontado e ouro guardado foram decididos em [DECISOES-FINAIS.md](DECISOES-FINAIS.md).
 - Ouro da coroa e lugar dela no Templo do Pino (US-17): escolha em [DECISOES-FINAIS.md](DECISOES-FINAIS.md), a confirmar.

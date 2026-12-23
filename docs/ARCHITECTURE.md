@@ -27,6 +27,10 @@ Status: aprovada em 2026-12-22
 
 `Main` cria a `Interface` e abre no menu. Com `--host`, `--join` ou `--online` a sala abre direto, com a interface escondida enquanto se joga; com `--e2e` não há interface. Criar e entrar (`RoomFormScreen`) mostram o erro no próprio formulário; o que tira a pessoa da sala abre diálogo sobre o menu. `LobbyScreen` só lê `main.lobby` e guarda, por vaga, quem saiu, para mostrar "desconectado". Campo de texto vem de `UiKit.text_field()`: escreve assim que ganha o foco, e cima, baixo e Esc saem dele.
 
+HUD (`ui/screens/hud_screen.gd`): só lê o templo, a sala e `Main.sound.danger`, que todos os lados já têm. A pausa abre só para quem apertou; `PlayerInput.blocked` solta os controles e a partida segue. O fim (`ResultScreen`) abre no `round_ended`; na derrota espera 1,5 s para o templo terminar de virar.
+
+Lugar apontado: `Pings` (`game/pings.gd`), filho de `Main`. `PixelView.floor_at` leva o pixel do mouse ao chão inclinado; com controle, vale um ponto à frente do personagem. O convidado pede, o anfitrião confere (joga, ponto existente, meio segundo de intervalo) e repassa só a quem está na rodada.
+
 Opções (`ui/screens/options_screen.gd`) valem e são gravadas na hora. Abrem do menu ou, com `go(&"options", {"from": tela})`, voltam para a tela de origem. `ui/prompt.gd` (`Prompt.new(ação)`) é a dica de botão: segue `LastDevice.changed` e `Options.current.changed`, que também é o aviso de que uma tecla mudou. Enquanto ouve uma tecla, a tela consome em `_input` todo evento de teclado, mouse e controle.
 
 Som: `TempleSound` (`game/temple_sound.gd`) vive dentro da `Arena`, observa o estado replicado e toca os efeitos da rodada; nada novo trafega na rede. `core/danger.gd` diz em que nível de perigo o templo está, com 1 grau de folga para não piscar, e som, música e HUD leem o mesmo nível. `Music` (`game/music.gd`) toca as duas camadas do templo juntas e só muda o volume da de perigo. `UiSound` (`ui/ui_sound.gd`) toca foco, confirmar, voltar, erro e sala pronta; `UiKit.button`, `Notice` e `UiDialog` já o chamam.

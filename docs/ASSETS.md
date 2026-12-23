@@ -133,6 +133,8 @@ Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na 
 | `design/prototypes/telas.html`, `design/screenshots/prototipo/*` | Projeto | Direitos reservados | Sim: protótipo escrito pelo Claude; o fundo é a `b00-cena.png` embutida | |
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
 | `design/screenshots/jogo/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | Regerado por `tests/visual/game_shots.tscn` |
+| `design/screenshots/telas/*` | Projeto | Direitos reservados | Sim: tela do jogo escrita pelo Claude | Regerado por `tests/visual/capture_ui.sh` |
+| `design/itch/cover.png` | Projeto | Direitos reservados | Sim: montagem de `design/screenshots/jogo/tilted.png` com `assets/ui/logo_en.png` | Capa do itch.io, 630 × 500 |
 | `art/ui/icons.py`, `assets/ui/icons/*.png` | Projeto | Direitos reservados | Sim: desenho escrito pelo Claude em um script Python | |
 | `art/ui/render.py`, `assets/ui/logo_pt.png`, `assets/ui/logo_en.png`, `assets/ui/app_icon.png`, `design/screenshots/interface/*` | Projeto | Direitos reservados | Sim: SVG escrito pelo Claude e renderizado no Chrome | Letras em Fredoka |
 | `assets/fonts/Fredoka.ttf` | [The Fredoka Project Authors](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | [OFL 1.1](../assets/fonts/OFL-Fredoka.txt) | Não | Só o nome do arquivo. SHA-256 `2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8` |

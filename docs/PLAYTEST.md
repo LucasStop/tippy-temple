@@ -34,6 +34,21 @@ Não coberto:
 - Mais de dois jogadores pela Epic.
 - Atraso com a retransmissão obrigatória da Epic (`--relay`) comparado ao da conexão comum.
 
+### Versão 1.0.0, pelo menu
+Feito em 2026-12-23 pelo agente, com a versão exportada do código do PR #70, sem as chaves da Epic: Mac e Nitro por ENet, pela rede privada do Tailscale.
+
+| O que | Resultado |
+|---|---|
+| Licença, menu, criar sala no Mac e entrar pelo Nitro com o código | Funcionou; os dois se viram prontos |
+| Andar nos dois computadores | Mesma posição e mesma inclinação nas duas telas |
+| Pegar a máscara, escorregar, cair e virar o templo | Avisos, queda e derrota nos dois |
+| Fim da partida | "The temple flipped", 50 de ouro guardados em cada computador |
+| Segunda rodada | Começou sozinha nos dois |
+| Quadros por segundo no Nitro | 131 a 144, medidos a cada segundo com `--print-fps` |
+| Erros no registro | Nenhum nos dois |
+
+O ensaio achou um defeito: o nível de bolha dizia "Seguro" enquanto o templo virava. Corrigido com teste em `tests/ui/hud_test.gd`. A sala pelo menu com a Epic ainda não foi testada nesta versão, porque os pacotes com as chaves dependem do Lucas.
+
 ## Durante
 1. Dizer só isto: "Vocês são ladrões de relíquias. Levem o que conseguirem até a porta por onde entraram." **Não explicar a inclinação, o peso nem o contrapeso.**
 2. Passar os comandos. Um testador abre a sala e passa o código. Contar o tempo a partir do primeiro passo no templo.

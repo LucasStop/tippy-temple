@@ -20,7 +20,7 @@ Textos prontos para colar. Quem cria a conta e publica é o Lucas. **Nada foi pu
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
 | Capa | `design/itch/cover.png` (630 × 500) |
-| Capturas | `design/screenshots/telas/`: `t03-seguro-en`, `t03-escorregando-en`, `t03-virando-en`, `t02-lobby-pronto-en`, `t04-vitoria-en` |
+| Capturas | `design/screenshots/telas/`: `t03-seguro-en.png`, `t03-escorregando-en.png`, `t03-virando-en.png`, `t02-lobby-pronto-en.png`, `t04-vitoria-en.png` |
 
 Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
 

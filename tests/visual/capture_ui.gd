@@ -135,9 +135,9 @@ func _states() -> Dictionary[String, Callable]:
 			_match(Vector2(3, 2), Danger.Level.SAFE)
 			_fake.lobby.my_id = 2
 			LeaveDialog.open(_ui),
-		"t04-vitoria": _end.bind(MatchRules.Result.VICTORY, 500),
+		"t04-vitoria": _end.bind(MatchRules.Result.VICTORY, 600),
 		"t04-fuga": _end.bind(MatchRules.Result.ESCAPE, 0),
-		"t04-derrota": _end.bind(MatchRules.Result.DEFEAT, 150),
+		"t04-derrota": _end.bind(MatchRules.Result.DEFEAT, 50),
 	}
 
 
@@ -148,7 +148,7 @@ func _match(tilt: Vector2, danger: Danger.Level) -> void:
 	# Parado: a captura não pode depender de quanto a simulação andou.
 	_game.set_process(false)
 	_game.arena.tilt = tilt
-	_game.arena.gold = 150
+	_game.arena.gold = 100
 	_game.arena.items[1].state = Cargo.State.DELIVERED
 	var places: Array[Vector3] = [
 		Vector3(4, 0, 3), Vector3(-3, 0, 5), Vector3(-6, 0, -1), Vector3(1, 0, -5)
@@ -173,6 +173,10 @@ func _end(result: MatchRules.Result, gold: int) -> void:
 		_game.arena.tilt = Vector2(32, 32).limit_length(45.0)
 	elif result == MatchRules.Result.ESCAPE:
 		_game.arena.items[1].state = Cargo.State.LOOSE
+	else:
+		for item: Item in _game.arena.items:
+			if item.cargo.kind != Balance.Kind.STATUE:
+				item.state = Cargo.State.DELIVERED
 	_ui.go(&"result", {"result": result, "gold": gold, "seconds": 5.0})
 
 

@@ -10,9 +10,9 @@ const LEFT_SECONDS: float = 5.0
 const CAPTION_SECONDS: float = 3.0
 const NOTICES_WIDTH: float = 820.0
 const MARGIN: float = 48.0
-## Os avisos ficam abaixo dos painéis do alto.
-const NOTICES_TOP: float = 176.0
+const NOTICES_GAP: float = 16.0
 
+var score: PanelContainer
 var relics: UiLabel
 var gold: UiLabel
 var level: BubbleLevel = BubbleLevel.new()
@@ -42,7 +42,6 @@ func build() -> void:
 	_list.custom_minimum_size.x = NOTICES_WIDTH
 	add_child(_list)
 	_list.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_list.offset_top = NOTICES_TOP
 	_list.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	ui.main.pings.pinged.connect(_on_pinged)
 	if ui.main.sound != null:
@@ -98,13 +97,17 @@ func _process(delta: float) -> void:
 	if ui.main.sound != null:
 		danger = ui.main.sound.danger
 	var limit: float = arena.balance.limit_at(arena.elapsed)
-	level.show_tilt(arena.tilt, limit, ui.main.view.yaw(), danger)
+	# O som se cala com o resultado, mas o templo ainda está virando na tela.
+	var lost: bool = arena.result == MatchRules.Result.DEFEAT
+	level.show_tilt(arena.tilt, limit, ui.main.view.yaw(), Danger.Level.TIPPING if lost else danger)
 	_toggle(&"slip", danger == Danger.Level.SLIPPING, Notice.Kind.WARNING, "HUD_W_SLIP")
 	_toggle(&"tip", danger == Danger.Level.TIPPING, Notice.Kind.ERROR, "HUD_W_TIP")
 	_watch_players(arena)
 	_watch_vacancy()
 	_place_pins(arena)
 	_expire(delta)
+	# Os painéis do alto crescem com o tamanho do texto; os avisos ficam abaixo deles.
+	_list.offset_top = maxf(score.get_rect().end.y, vacancy.get_rect().end.y) + NOTICES_GAP
 
 
 func _watch_players(arena: Arena) -> void:
@@ -210,9 +213,9 @@ func _let_clicks_through(box: Control) -> void:
 
 
 func _build_score() -> void:
-	var box: PanelContainer = _panel()
+	score = _panel()
 	var inside: VBoxContainer = UiKit.column(&"TightColumn")
-	box.add_child(inside)
+	score.add_child(inside)
 	var line: HBoxContainer = HBoxContainer.new()
 	inside.add_child(line)
 	line.add_child(PixelIcon.new("vase", UiKit.ICON_LARGE))
@@ -220,7 +223,7 @@ func _build_score() -> void:
 	line.add_child(relics)
 	gold = _one_line("HUD_GOLD", [0])
 	inside.add_child(gold)
-	_corner(box, Control.PRESET_TOP_LEFT)
+	_corner(score, Control.PRESET_TOP_LEFT)
 
 
 func _build_vacancy() -> void:

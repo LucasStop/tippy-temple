@@ -46,6 +46,11 @@ window/size/viewport_height=720
 
 enabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox/plugin.cfg")
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://ui/texts.en.translation", "res://ui/texts.pt_BR.translation")
+locale/fallback="en"
+
 [netfox]
 
 general/clear_settings=false

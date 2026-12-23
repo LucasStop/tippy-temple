@@ -23,7 +23,7 @@ func test_every_interface_image_has_the_expected_size() -> void:
 	for file: String in DirAccess.get_files_at("res://assets/ui/icons"):
 		if file.ends_with(".png"):
 			sizes["icons/" + file] = Vector2i(16, 16)
-	assert_int(sizes.size()).is_equal(57)
+	assert_int(sizes.size()).is_equal(59)
 	for file: String in sizes:
 		var image: Texture2D = load("res://assets/ui/" + file) as Texture2D
 		var size: Vector2i = Vector2i(image.get_size()) if image != null else Vector2i.ZERO

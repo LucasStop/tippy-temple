@@ -1,0 +1,163 @@
+keys,pt_BR,en
+MENU_TITLE,Templo Torto,Tippy Temple
+MENU_CREATE,Criar sala,Create room
+MENU_JOIN_WITH_CODE,Entrar com código,Join with a code
+MENU_OPEN_OPTIONS,Abrir opções,Open options
+MENU_QUIT,Sair do jogo,Quit game
+MENU_SAVED_GOLD,Ouro guardado: {0},Saved gold: {0}
+MENU_NO_GOLD,Ainda sem ouro guardado,No saved gold yet
+COMMON_CANCEL,Cancelar,Cancel
+COMMON_BACK,Voltar,Back
+COMMON_ON,Ligado,On
+COMMON_OFF,Desligado,Off
+ROOM_CREATE_TITLE,Criar uma sala,Create a room
+ROOM_JOIN_TITLE,Entrar em uma sala,Join a room
+ROOM_HOW_MANY,Quantas pessoas vão jogar?,How many people are playing?
+ROOM_CREATE_HINT,Você recebe um código para mandar aos amigos.,You get a code to send to your friends.
+ROOM_CODE_LABEL,Código da sala,Room code
+ROOM_CODE_HINT,5 letras e números,5 letters and numbers
+ROOM_JOIN_BTN,Entrar na sala,Join room
+ROOM_WAIT_CREATE,Falando com a Epic,Talking to Epic
+ROOM_WAIT_CREATE_TEXT,Estamos abrindo a sua sala.,We are opening your room.
+ROOM_WAIT_JOIN,Procurando a sala,Looking for the room
+ROOM_WAIT_JOIN_TEXT,Isso costuma levar poucos segundos.,This usually takes a few seconds.
+ROOM_LOBBY,Sua sala,Your room
+ROOM_LOBBY_GUEST,Sala de {0},{0}'s room
+ROOM_COPY,Copiar código,Copy code
+ROOM_COPIED,Código copiado,Code copied
+ROOM_NICK,Seu apelido,Your nickname
+ROOM_NICK_HINT,Até 16 letras,Up to 16 letters
+ROOM_FREE,Vaga livre,Open slot
+ROOM_JOINING,Entrando,Joining
+ROOM_READY,Pronto,Ready
+ROOM_GONE,Desconectado,Disconnected
+ROOM_FREE_HINT,Mande o código,Send the code
+ROOM_YOU,Você,You
+ROOM_HOST,Anfitrião,Host
+ROOM_YOU_HOST,Você · Anfitrião,You · Host
+ROOM_START,Começar partida,Start match
+ROOM_CLOSE_ROOM,Fechar sala,Close room
+ROOM_LEAVE_ROOM,Sair da sala,Leave room
+ROOM_NEED_MORE,Espere pelo menos mais uma pessoa ficar pronta.,Wait for at least one more person to be ready.
+ROOM_CAN_START,Tudo pronto para começar.,Ready to start.
+ROOM_WAIT_HOST,Esperando o anfitrião começar.,Waiting for the host to start.
+ROOM_RUNNING,Partida em andamento,Match in progress
+ROOM_RUNNING_TEXT,Você entra na próxima partida. Fique na sala.,You join the next match. Stay in the room.
+ROOM_IN_MATCH,Jogando agora,Playing now
+ROOM_WAITING,Espera a próxima,Waiting for the next
+HUD_RELICS,Relíquias entregues: {0} de {1},Relics delivered: {0} of {1}
+HUD_GOLD,Ouro: {0},Gold: {0}
+HUD_LEVEL_NAME,Nível de bolha,Bubble level
+HUD_SAFE,Seguro,Safe
+HUD_SLIPPING,Escorregando,Slipping
+HUD_TIPPING,Virando,Tipping over
+HUD_LOW_SIDE,Seta: lado baixo,Arrow: low side
+HUD_W_SLIP,O chão está escorregando. Vá para o lado alto.,The floor is slippery. Move to the high side.
+HUD_W_TIP,O templo vai virar! Corra para o lado alto.,The temple is tipping! Run to the high side.
+HUD_C_CREAK,[Pedra rangendo alto],[Stone creaking loudly]
+HUD_C_CRACK,[Pino rachando],[Pin cracking]
+HUD_C_PING,[Aviso de lugar apontado],[Spot marker chime]
+HUD_PINGED,{0} apontou um lugar,{0} marked a spot
+HUD_LEFT,{0} caiu da sala. A partida segue.,{0} dropped out. The match goes on.
+HUD_FELL,Você caiu. Volta à ponte em {0} s.,You fell. Back on the bridge in {0} s.
+HUD_VACANCY,Vaga aberta na sala,Open slot in the room
+HUD_PAUSED,Menu de pausa,Pause menu
+HUD_PAUSED_TEXT,A partida continua enquanto você está aqui.,The match keeps going while you are here.
+HUD_RESUME,Voltar ao jogo,Back to the game
+HUD_LEAVE_MATCH,Sair da partida,Leave match
+HUD_LEAVE_ASK,Sair da partida?,Leave the match?
+HUD_LEAVE_GUEST,Os outros continuam jogando. O que você carrega cai no lugar.,The others keep playing. What you carry drops where you are.
+HUD_LEAVE_HOST,Você é o anfitrião: a partida acaba para todo mundo.,You are the host: the match ends for everyone.
+HUD_STAY,Continuar jogando,Keep playing
+END_VICTORY,Vitória!,Victory!
+END_ESCAPE,Fuga,Escape
+END_DEFEAT,O templo virou,The temple flipped
+END_VICTORY_TEXT,Todo mundo saiu com o saque.,Everyone got out with the loot.
+END_ESCAPE_TEXT,"Todo mundo saiu, mas sem relíquia não há ouro.","Everyone got out, but no relic means no gold."
+END_DEFEAT_TEXT,Fica metade do ouro das relíquias entregues.,You keep half the gold of the delivered relics.
+END_WON,Ouro ganho: {0},Gold earned: {0}
+END_NEXT,Próxima partida em {0} s,Next match in {0} s
+OPT_OPTIONS,Opções,Options
+OPT_TAB_SOUND,Som,Sound
+OPT_TAB_GAME,Jogo,Game
+OPT_TAB_KEYS,Teclas,Keys
+OPT_VOL_ALL,Volume geral,Master volume
+OPT_VOL_FX,Efeitos,Effects
+OPT_VOL_MUSIC,Música,Music
+OPT_LANGUAGE,Idioma,Language
+OPT_TEXT_SIZE,Tamanho do texto,Text size
+OPT_REDUCE,Reduzir movimento,Reduce motion
+OPT_FULL,Tela cheia,Full screen
+OPT_CAPTIONS,Legendas de sons,Sound captions
+OPT_CROUCH_MODE,Agachar,Crouch
+OPT_PUSH_MODE,Empurrar estátua,Push statue
+OPT_HOLD,Segurar,Hold
+OPT_TOGGLE,Alternar,Toggle
+OPT_LISTENING,Aperte uma tecla,Press a key
+OPT_LISTEN_HELP,Ouvindo: aperte a tecla nova. Esc cancela.,Listening: press the new key. Esc cancels.
+OPT_CONFLICT,A tecla {0} já está em “{1}”. Escolha outra ou troque as duas.,The {0} key is already used by “{1}”. Pick another or swap them.
+OPT_SWAP,Trocar as duas,Swap both
+OPT_RESTORE,Restaurar padrão,Restore defaults
+OPT_RESTORED,Padrão restaurado.,Defaults restored.
+INPUT_SPACE,Espaço,Space
+INPUT_MIDDLE,Botão do meio,Middle button
+INPUT_ARROW_UP,Seta para cima,Up arrow
+INPUT_ARROW_DOWN,Seta para baixo,Down arrow
+INPUT_ARROW_LEFT,Seta para a esquerda,Left arrow
+INPUT_ARROW_RIGHT,Seta para a direita,Right arrow
+INPUT_META,Tecla do sistema,System key
+INPUT_CAPS_LOCK,Fixa maiúsculas,Caps Lock
+INPUT_PAGE_UP,Página acima,Page up
+INPUT_PAGE_DOWN,Página abaixo,Page down
+DLG_BACK_MENU,Voltar ao menu,Back to menu
+DLG_RETRY,Tentar de novo,Try again
+DLG_OPEN_ANOTHER,Abrir outra sala,Open another room
+DLG_HOST_LEFT,O anfitrião saiu,The host left
+DLG_HOST_LEFT_TEXT,A partida acabou. Metade do ouro entregue foi guardada: {0}. Crie uma sala ou entre em outra.,The match is over. Half the delivered gold was saved: {0}. Create a room or join another one.
+DLG_CONNECT,Não foi possível conectar,Could not connect
+DLG_CONNECT_TEXT,Confira a internet e peça o código de novo a quem criou a sala.,Check your internet and ask the host for the code again.
+DLG_FULL,Sala cheia,Room is full
+DLG_FULL_TEXT,Não há vaga nesta sala. Peça uma vaga ao anfitrião ou crie outra sala.,There is no slot in this room. Ask the host for one or create another room.
+DLG_DROPPED,A sala caiu,The room went down
+DLG_DROPPED_TEXT,Ninguém mais consegue entrar com esse código. Abra outra sala.,Nobody can join with that code anymore. Open another room.
+DLG_ADDON,Jogo online indisponível,Online play unavailable
+DLG_ADDON_TEXT,Este jogo veio sem a biblioteca da Epic. Baixe o jogo de novo pela página oficial.,This copy came without the Epic library. Download the game again from the official page.
+DLG_KEYS_TEXT,Este jogo veio sem as chaves da Epic. Baixe o jogo de novo pela página oficial.,This copy came without the Epic keys. Download the game again from the official page.
+ERR_WRONG,Sala não encontrada. Confira o código com quem criou.,Room not found. Check the code with the host.
+ERR_FULL,A sala está cheia. Peça uma vaga a quem criou.,The room is full. Ask the host for a slot.
+ERR_NET,Sem internet. Confira a conexão e tente de novo.,No internet. Check your connection and try again.
+ERR_VERSION,As versões do jogo são diferentes. Atualizem o jogo nos dois computadores.,The game versions differ. Update the game on both computers.
+ERR_SERVICE,O serviço da Epic não respondeu. Espere um pouco e tente de novo.,Epic's service did not answer. Wait a moment and try again.
+ERR_SAME,Essa sala é deste computador. Entre por outro computador.,This room belongs to this computer. Join from another one.
+ERR_BUSY,Já existe uma sala aberta neste jogo. Saia dela e tente de novo.,This game already has a room open. Leave it and try again.
+CHAR_CARTOGRAPHER,Cartógrafa,Cartographer
+CHAR_DIVER,Mergulhador,Diver
+CHAR_COOK,Cozinheira,Cook
+CHAR_CARRIER,Carteiro,Mail carrier
+ACTION_UP,Andar para a frente,Walk forward
+ACTION_DOWN,Andar para trás,Walk back
+ACTION_LEFT,Andar à esquerda,Walk left
+ACTION_RIGHT,Andar à direita,Walk right
+ACTION_JUMP,Pular,Jump
+ACTION_ACT,Pegar e empurrar,Grab and push
+ACTION_CROUCH,Agachar,Crouch
+ACTION_TURN_LEFT,Girar câmera à esquerda,Turn camera left
+ACTION_TURN_RIGHT,Girar câmera à direita,Turn camera right
+ACTION_POINT,Apontar um lugar,Mark a spot
+ACTION_PAUSE,Pausar,Pause
+DLG_HOST_LEFT_NO_GOLD_TEXT,Crie uma sala ou entre em outra.,Create a room or join another one.
+REASON_LEFT,Você saiu,You left
+REASON_HOST_LEFT,O anfitrião saiu,The host left
+REASON_CONNECT_FAILED,Não foi possível conectar,Could not connect
+REASON_REFUSED,Sala cheia,Room is full
+ERR_NO_ADDON,Este jogo veio sem a biblioteca da Epic.,This copy came without the Epic library.
+ERR_NO_CREDENTIALS,Este jogo veio sem as chaves da Epic.,This copy came without the Epic keys.
+ERR_CANCELED,Cancelado.,Canceled.
+OPT_LISTENING_PAD,Aperte um botão,Press a button
+OPT_LISTEN_HELP_PAD,Ouvindo: aperte o botão novo. {0} cancela.,Listening: press the new button. {0} cancels.
+OPT_CONFLICT_PAD,Esse botão já está em “{0}”. Escolha outro ou troque as duas.,That button is already used by “{0}”. Pick another or swap them.
+OPT_STICK_MOVES,Andar: analógico esquerdo.,Walk: left stick.
+INPUT_MOUSE_LEFT,Botão esquerdo,Left button
+INPUT_MOUSE_RIGHT,Botão direito,Right button
+INPUT_MOUSE_BACK,Botão lateral 1,Side button 1
+INPUT_MOUSE_FORWARD,Botão lateral 2,Side button 2

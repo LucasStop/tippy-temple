@@ -13,6 +13,9 @@ const COLORS: Array[Color] = [
 ]
 const RING_LIFT: float = 0.06
 
+## Guardadas, como em `Fx`: soltas, o shader seria recompilado no meio da partida.
+static var _shapes: Dictionary[Color, TorusMesh] = {}
+
 ## Quem apontou e onde.
 var spots: Dictionary[int, Vector3] = {}
 
@@ -78,7 +81,7 @@ func _accept(id: int, at: Vector3) -> void:
 	var arena: Arena = _main.arena
 	if arena == null or arena.result != MatchRules.Result.NONE or not at.is_finite():
 		return
-	if not arena.players.has(arena.player_with(id)):
+	if not _plays(id):
 		return
 	at.y = 0.0
 	var now: int = Time.get_ticks_msec()
@@ -93,8 +96,8 @@ func _accept(id: int, at: Vector3) -> void:
 
 @rpc("authority", "reliable")
 func _show(id: int, at: Vector3) -> void:
-	# A rodada pode ter acabado no caminho.
-	if _main.arena == null or _main.arena.player_with(id) == null:
+	# A rodada pode ter acabado no caminho, ou quem apontou ter saído.
+	if not _plays(id):
 		return
 	_remove(id)
 	spots[id] = at
@@ -108,10 +111,14 @@ func _show(id: int, at: Vector3) -> void:
 func _process(delta: float) -> void:
 	for id: int in spots.keys():
 		_left[id] -= delta
-		if _left[id] <= 0.0 or _main.arena == null:
+		if _left[id] <= 0.0 or not _plays(id):
 			_remove(id)
 		else:
 			_place(id)
+
+
+func _plays(id: int) -> bool:
+	return _main.arena != null and _main.arena.players.has(_main.arena.player_with(id))
 
 
 func _place(id: int) -> void:
@@ -129,17 +136,19 @@ func _remove(id: int) -> void:
 
 
 static func _ring(color: Color) -> MeshInstance3D:
-	var shape: TorusMesh = TorusMesh.new()
-	shape.inner_radius = 0.55
-	shape.outer_radius = 0.8
-	shape.rings = 24
-	shape.ring_segments = 4
-	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.albedo_color = color
-	shape.material = paint
+	if not _shapes.has(color):
+		var shape: TorusMesh = TorusMesh.new()
+		shape.inner_radius = 0.55
+		shape.outer_radius = 0.8
+		shape.rings = 24
+		shape.ring_segments = 4
+		var paint: StandardMaterial3D = StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.albedo_color = color
+		shape.material = paint
+		_shapes[color] = shape
 	var ring: MeshInstance3D = MeshInstance3D.new()
-	ring.mesh = shape
+	ring.mesh = _shapes[color]
 	ring.scale.y = 0.3
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return ring

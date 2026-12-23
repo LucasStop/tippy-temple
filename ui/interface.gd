@@ -302,6 +302,7 @@ func _on_round_ended(result: MatchRules.Result, gold: int) -> void:
 		await get_tree().create_timer(FLIP_SECONDS).timeout
 		seconds -= FLIP_SECONDS
 		# Quem saiu nesse meio-tempo, ou já joga a próxima, não vê mais este fim.
-		if not _round_over or main.get(&"arena") != arena or screen_id == &"menu":
+		var gone: bool = not is_instance_valid(arena) or main.get(&"arena") != arena
+		if gone or not _round_over or screen_id == &"menu":
 			return
 	go(&"result", {"result": result, "gold": gold, "seconds": seconds})

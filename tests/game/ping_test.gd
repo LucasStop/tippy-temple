@@ -91,3 +91,48 @@ func test_the_controller_points_ahead_of_who_plays() -> void:
 	PlayerInput.blocked = false
 	_main.pings._unhandled_input(event)
 	assert_vector(_main.pings.spots[1]).is_equal_approx(Vector3(0, 0, -3), Vector3.ONE * 0.01)
+
+
+func test_a_pixel_of_the_bridge_leads_to_the_bridge_on_any_side() -> void:
+	var on_bridge: Vector3 = Vector3(12.5, 0, 0.5)
+	for turn: int in 8:
+		_main.view.turns = turn
+		_main.view._aim()
+		var found: Vector3 = _main.view.floor_at(_main.view.on_screen(on_bridge), _main.arena)
+		assert_float(found.distance_to(on_bridge)).is_less(0.2)
+
+
+## O clique passa pela interface inteira, até por cima de um aviso.
+func test_a_real_click_points_even_over_a_warning() -> void:
+	_main.ui.go(&"hud")
+	_main.sound.danger = Danger.Level.TIPPING
+	_main.sound.set_process(false)
+	var hud: HudScreen = _main.ui.screen
+	hud._process(0.0)
+	for frame: int in 3:
+		await get_tree().process_frame
+	var warning: Rect2 = hud.notices[&"tip"].get_global_rect()
+	for at: Vector2 in [hud.get_viewport_rect().size / 2.0, warning.get_center()]:
+		_main.pings.clear()
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_MIDDLE
+		click.pressed = true
+		click.position = hud.get_canvas_transform() * at
+		click.global_position = click.position
+		get_viewport().push_input(click)
+		assert_bool(_main.pings.spots.has(1)).is_true()
+
+
+func test_who_left_leaves_no_mark_behind() -> void:
+	_main.pings._show(2, SPOT)
+	_main.arena.remove_player(2)
+	_main.pings._process(0.0)
+	assert_bool(_main.pings.spots.has(2)).is_false()
+	_main.pings._show(2, SPOT)
+	assert_bool(_main.pings.spots.has(2)).is_false()
+
+
+func test_marks_reuse_the_warmed_material() -> void:
+	var first: MeshInstance3D = auto_free(Pings._ring(Pings.COLORS[0]))
+	var second: MeshInstance3D = auto_free(Pings._ring(Pings.COLORS[0]))
+	assert_object(first.mesh).is_same(second.mesh)

@@ -72,8 +72,10 @@ func floor_at(pixel: Vector2, arena: Arena) -> Vector3:
 	var hit: Vector3 = turned.inverse() * on_disc if on_disc != null else Vector3.ZERO
 	if Walker.place_at(Vector3(hit.x, 0, hit.z), arena.balance) != Walker.Place.DISC:
 		# A ponte não inclina.
-		var on_bridge: Variant = Plane(Vector3.UP, 0.0).intersects_ray(from, along)
-		if on_bridge != null and Walker.place_at(on_bridge, arena.balance) == Walker.Place.BRIDGE:
+		var flat: Variant = Plane(Vector3.UP, 0.0).intersects_ray(from, along)
+		# Um fio abaixo de zero já conta como queda.
+		var on_bridge: Vector3 = Vector3(flat.x, 0, flat.z) if flat != null else Vector3.INF
+		if Walker.place_at(on_bridge, arena.balance) == Walker.Place.BRIDGE:
 			hit = on_bridge
 	return Pings.on_floor(hit, arena.balance)
 

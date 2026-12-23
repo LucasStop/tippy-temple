@@ -193,6 +193,25 @@ func test_the_defeat_does_not_open_over_the_menu_or_the_next_match() -> void:
 	assert_str(_ui.screen_id).is_equal(&"hud")
 
 
+func test_the_defeat_of_a_match_already_left_does_not_open() -> void:
+	_main.round_ended.emit(MatchRules.Result.DEFEAT, 0)
+	_ui.go(&"join")
+	_arena.free()
+	_main.arena = null
+	await get_tree().create_timer(Interface.FLIP_SECONDS + 0.1).timeout
+	assert_str(_ui.screen_id).is_equal(&"join")
+
+
+func test_a_closed_hud_no_longer_listens() -> void:
+	var closed: HudScreen = _hud
+	_ui.go(&"options", {"from": &"hud"})
+	assert_bool(closed.is_inside_tree()).is_false()
+	_main.pings.pinged.emit(2)
+	_main.sound.captioned.emit(&"HUD_C_CREAK")
+	assert_int(closed.notices.size()).is_equal(0)
+	assert_bool(closed.caption.visible).is_false()
+
+
 func _press(action: StringName) -> void:
 	var event: InputEventAction = InputEventAction.new()
 	event.action = action

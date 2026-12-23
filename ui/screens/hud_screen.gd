@@ -48,6 +48,8 @@ func build() -> void:
 	if ui.main.sound != null:
 		ui.main.sound.captioned.connect(show_caption)
 	_process(0.0)
+	for box: Node in get_children():
+		_let_clicks_through(box as Control)
 	if data.get("paused", false):
 		pause()
 
@@ -75,7 +77,8 @@ func pause() -> void:
 
 
 func show_caption(key: StringName) -> void:
-	if not Options.current.captions:
+	# A tela trocada ainda ouve até o fim do quadro.
+	if not is_inside_tree() or not Options.current.captions:
 		return
 	caption_text.show_text(key)
 	caption.show()
@@ -136,6 +139,8 @@ func _watch_vacancy() -> void:
 
 
 func _on_pinged(id: int) -> void:
+	if not is_inside_tree():
+		return
 	UiSound.ring(&"ready")
 	show_caption(&"HUD_C_PING")
 	if id != multiplayer.get_unique_id():
@@ -171,6 +176,7 @@ func _toggle(id: StringName, on: bool, kind: Notice.Kind, key: String, args: Arr
 		# O perigo já tem o próprio alarme.
 		notices[id] = Notice.new(kind, key, args, true)
 		_list.add_child(notices[id])
+		_let_clicks_through(notices[id])
 	_write(notices[id].label, args)
 
 
@@ -194,6 +200,13 @@ func _expire(delta: float) -> void:
 func _write(label: UiLabel, args: Array) -> void:
 	if label.args != args:
 		label.show_text(label.key, args)
+
+
+## O mouse aponta lugares também por baixo do HUD.
+func _let_clicks_through(box: Control) -> void:
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for inside: Node in box.find_children("*", "Control", true, false):
+		(inside as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _build_score() -> void:

@@ -18,6 +18,9 @@ var _count: int = 0
 class FakeLobby:
 	extends RefCounted
 	signal left(reason: int)
+	signal go
+	## Segura `destroy_async` até `go`.
+	var wait: bool = false
 	var owner_product_user_id: String = "dono"
 	var open_slots: int = 3
 	var version: String = str(ProjectSettings.get_setting("application/config/version"))
@@ -32,6 +35,8 @@ class FakeLobby:
 
 	func destroy_async() -> bool:
 		calls.append("destroy")
+		if wait:
+			await go
 		return true
 
 	func leave_async() -> bool:
@@ -483,3 +488,23 @@ func _check_values(lobbies: Node) -> void:
 	var keys: Object = fake._platform_credentials(FAKE_ENV)
 	for key: String in FAKE_ENV:
 		assert_str(keys.get(key.trim_prefix("EOS_").to_lower())).is_equal(FAKE_ENV[key])
+
+
+func test_closing_the_window_waits_for_epic_to_delete_the_room() -> void:
+	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var main: Main = scene_runner(scene).scene() as Main
+	var room: FakeRoom = _room()
+	main.room = room
+	var quits: Array = []
+	var quit: Callable = func() -> void: quits.append(true)
+	# Sem sala não há o que esperar.
+	main._close_room(quit)
+	assert_array(quits).has_size(1)
+	assert_int(await room.host()).is_equal(EosRoom.Failure.NONE)
+	room.lobbies.lobby.wait = true
+	main._close_room(quit)
+	assert_array(room.lobbies.lobby.calls).is_equal(["destroy"])
+	assert_array(quits).has_size(1)
+	room.lobbies.lobby.go.emit()
+	assert_array(quits).has_size(2)
+	main.room = null

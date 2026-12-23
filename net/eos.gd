@@ -11,6 +11,9 @@ extends Node
 ## O nó precisa viver até `host` e `join` responderem: liberado no meio, a sala
 ## que a Epic ainda criar fica sem ninguém para apagar.
 
+## A Epic respondeu ao pedido de sair ou de apagar a sala.
+signal closed
+
 enum Failure {
 	NONE,
 	NO_ADDON,
@@ -326,6 +329,7 @@ func _close_lobby() -> void:
 		await lobby.destroy_async()
 	else:
 		await lobby.leave_async()
+	closed.emit()
 
 
 ## A sala pode avisar que o host saiu antes de a conexão P2P perceber. Perder só

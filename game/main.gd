@@ -19,6 +19,8 @@ const REASONS: Dictionary[Session.Reason, String] = {
 	Session.Reason.CONNECT_FAILED: "não foi possível conectar",
 	Session.Reason.REFUSED: "sala cheia ou em partida",
 }
+## Quanto a janela espera a Epic apagar a sala antes de fechar assim mesmo.
+const CLOSE_SECONDS: float = 3.0
 const FAILURES: Dictionary[EosRoom.Failure, String] = {
 	EosRoom.Failure.NO_ADDON: "este jogo veio sem a biblioteca da Epic",
 	EosRoom.Failure.NO_CREDENTIALS: "este jogo veio sem as chaves da Epic",
@@ -72,6 +74,21 @@ func _ready() -> void:
 		NetworkTime.start()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and room != null:
+		_close_room(get_tree().quit)
+
+
+## Sair direto deixaria na Epic uma sala sem ninguém, que o código ainda acha.
+func _close_room(then: Callable) -> void:
+	if room.code == "":
+		then.call()
+		return
+	room.closed.connect(then, CONNECT_ONE_SHOT)
+	get_tree().create_timer(CLOSE_SECONDS).timeout.connect(then)
+	room.leave()
+
+
 func _exit_tree() -> void:
 	NetworkTime.stop()
 
@@ -120,6 +137,7 @@ func _open_room(options: Dictionary[String, String]) -> void:
 func _open_online(code: String, relay_only: bool) -> void:
 	room = EosRoom.new(session)
 	add_child(room)
+	get_tree().auto_accept_quit = false
 	var failure: EosRoom.Failure
 	if code == "":
 		_gather()

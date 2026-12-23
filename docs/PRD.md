@@ -59,7 +59,7 @@ Se a história envolve tela, ela aparece em [../design/telas.md](../design/telas
 - Os jogos Coice e Correio de Balão, que terão repositórios próprios.
 
 ## Medidas de sucesso
-- **Protótipo:** cinco partidas seguidas em duas máquinas com 100 ms, e pelo menos dois de três testadores pedem outra partida. Se falhar, o design ou a rede muda antes de produzir arte.
+- **Protótipo:** cinco partidas seguidas em duas máquinas com 100 ms, e pelo menos dois de três testadores pedem outra partida. Se falhar, o design ou a rede muda antes de produzir arte. O teste com pessoas foi dispensado pelo Lucas em 2026-12-23, então esta medida não foi verificada; as cinco partidas seguidas foram feitas no [ensaio técnico](PLAYTEST.md#ensaio-técnico), sem os 100 ms.
 - **Lançamento grátis:** três pessoas de fora do grupo de teste completam uma partida no Templo do Pino nos três sistemas, sem ajuda.
 
 ## Further Notes

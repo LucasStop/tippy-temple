@@ -1,6 +1,6 @@
 # Inventário de telas — Templo Torto (Tippy Temple)
 
-Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com status `aprovada`, e nenhuma tela é prototipada antes da B00 (identidade visual) estar `aprovada`.
+Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com status `aprovada` (exceção abaixo), e nenhuma tela é prototipada antes da B00 (identidade visual) estar `aprovada`.
 
 | ID | Tela / fluxo | História (PRD) | Estados prototipados | Protótipo | Status | Aprovada em | Notas |
 |---|---|---|---|---|---|---|---|
@@ -14,6 +14,8 @@ Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com 
 
 Estados: padrão, vazio, carregando, erro (marcar os que se aplicam e foram prototipados).
 Status: rascunho, em revisão, aprovada, implementada.
+
+Exceção até o primeiro lançamento, autorizada pelo Lucas em 2026-12-23: telas, arte e som são feitos antes da aprovação e revisados juntos no fim. Nesse caso o status é `implementada, revisão final pendente`. Só o Lucas marca `aprovada`.
 
 ## Fluxos
 

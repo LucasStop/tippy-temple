@@ -1,6 +1,6 @@
 # Playtest do protótipo cinza
 
-Decide se o projeto segue para a arte final (#18). Quem conduz é o Lucas, com 2 ou 3 pessoas que nunca viram o jogo.
+Foi escrito para decidir se o projeto seguia para a arte final (#18). O Lucas o dispensou em 2026-12-23; ver [Resultado](#resultado). Quem conduz é o Lucas, com 2 ou 3 pessoas que nunca viram o jogo.
 
 ## Passa quando
 - cinco partidas seguidas terminam entre computadores em casas diferentes; e
@@ -66,4 +66,6 @@ Quem abre a sala joga: não há modo de assistir, e a partida só termina quando
 3. O que você tentou fazer e o jogo não deixou?
 
 ## Resultado
-Ainda não aplicado. Registrar aqui a data, as respostas sem nome de testador e a decisão: segue, ou o que muda.
+Não aplicado. Em 2026-12-23 o Lucas decidiu não chamar testadores e seguir para telas, arte e som.
+
+O que isso deixa em aberto: ninguém de fora jogou, então não se sabe se a inclinação é entendida sem explicação nem se as pessoas pedem outra partida. O equilíbrio dos números é conferido só por cálculo e pelos testes. O roteiro acima continua valendo se alguém for chamado depois; nesse caso, registrar aqui a data e as respostas, sem nome de testador.

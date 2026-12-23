@@ -11,6 +11,17 @@ const DOOR: Vector3 = Vector3(10.5, 0, 0)
 
 var _arena: Arena
 
+var _real_options: String = Options.path
+
+
+## A cena principal carrega as opções; as de quem joga não podem mudar o teste.
+func before() -> void:
+	Options.path = create_temp_dir("round") + "/options.cfg"
+
+
+func after() -> void:
+	Options.path = _real_options
+
 
 func before_test() -> void:
 	_arena = auto_free(Arena.new([1, 2]))

@@ -11,6 +11,10 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Ouro guardado | Menu (T01) e fim da partida (T04) | Os dois momentos em que ele importa | Tirar de uma das telas |
 | Personagem | Pela ordem de entrada na sala | Garante quatro diferentes sem tela de escolha | Criar escolha no lobby |
 | Conexão | Direta quando possível | Menor atraso; em troca, quem está na sala pode descobrir o IP dos outros | Ligar a retransmissão (`relay_only`) |
+| Padrão das opções | Volumes em 100%, idioma pelo sistema (português vira pt_BR, o resto en), texto em 100%, janela, segurar, legendas e redução de movimento desligadas | Não muda o jogo de quem nunca abriu as opções | `game/save/options.gd` |
+| Tecla já em uso | A troca é recusada e diz qual ação usa; com confirmação, a outra ação fica com a entrada antiga; se ela fosse ficar sem nenhuma, a troca é recusada. Restaurar o padrão de uma ação também restaura, naquele aparelho, quem estiver usando a entrada padrão dela | Nunca há duas ações na mesma tecla | `Controls.rebind` e `Controls.reset` |
+| O que dá para trocar | Teclas, botões do mouse (menos a roda) e botões do controle; analógico e gatilhos ficam fixos. Trocar o teclado de apontar substitui F e o botão do meio por uma só entrada | Uma entrada por ação é mais fácil de mostrar | `game/controls.gd` |
+| Alternar | Um toque agacha ou agarra a estátua e outro solta; relíquia continua pegando e largando com um toque | A escolha vai com o comando, e o anfitrião decide pelo que o jogador carrega na hora | `game/player_input.gd`, `game/arena.gd` |
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.

@@ -153,6 +153,18 @@ class SignInRoom:
 		return RefCounted.new()
 
 
+var _real_options: String = Options.path
+
+
+## A cena principal carrega as opções; as de quem joga não podem mudar o teste.
+func before() -> void:
+	Options.path = create_temp_dir("eos") + "/options.cfg"
+
+
+func after() -> void:
+	Options.path = _real_options
+
+
 func _session() -> Session:
 	var branch: Node = auto_free(Node.new())
 	_count += 1

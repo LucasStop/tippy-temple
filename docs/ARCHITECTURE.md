@@ -19,7 +19,7 @@ Status: aprovada em 2026-12-22
 | Controle USB no Mac | Ler controles com fio do protocolo do Xbox 360, que o macOS não mostra à Godot | Extensão em C com IOKit; os bytes viram eventos em `game/usb_pad.gd` | `native/xpad/` | macOS | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
 | Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
-| Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON | `game/save/` | Regras | não |
+| Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
 | Arte e áudio | Originais e arquivos prontos | Blockbench, Pixelorama, Earshot | `art/`, `assets/` | [ASSETS](ASSETS.md) | não |
 | CI e exportação | Verificar e gerar os três builds | GitHub Actions | `.github/` | Godot | credenciais em secrets |
 
@@ -97,11 +97,12 @@ Não há banco de dados.
 |---|---|---|
 | Partida em andamento | Memória do host | Some ao fim |
 | Progresso (ouro no lançamento; ferramentas e templos depois) | `user://progress.json` | Arquivo com número de versão |
-| Opções | `user://options.cfg` | Entra na fatia vertical |
+| Opções | `user://options.cfg` | `game/save/options.gd`: carregadas ao abrir; valor inválido ou arquivo corrompido volta ao padrão |
 | Salas | EOS | Somem quando esvaziam |
 
 - **Gravação segura:** escrever em arquivo temporário, copiar o atual para `.bak`, trocar pelo novo. Se o principal não abrir, usar o `.bak`.
-- **Versão:** o arquivo tem o campo `version`; cada mudança de formato leva uma função de conversão e um teste com arquivo antigo. Arquivo de versão mais nova não é sobrescrito.
+- **Opções:** gravadas em arquivo temporário e trocadas, sem `.bak` nem `version`: perder o arquivo só volta ao padrão. `Options.current` guarda volumes (barramentos `Music` e `Sfx` em `default_bus_layout.tres`), idioma, texto, movimento, tela cheia, alternar, legendas e apelido; `apply` e o sinal `changed` avisam quem usa. Teclas e botões trocados vivem no `InputMap` (`game/controls.gd`) e só o que difere do padrão vai para o arquivo. O autoload `LastDevice` (`game/input_device.gd`) diz qual aparelho foi usado por último.
+- **Versão:** o arquivo de progresso tem o campo `version`; cada mudança de formato leva uma função de conversão e um teste com arquivo antigo. Arquivo de versão mais nova não é sobrescrito.
 - **Trapaça:** dá para editar o arquivo. Aceito, porque não há ranking nem disputa.
 - **Quando um banco faria sentido:** progresso entre plataformas, ranking protegido ou loja. Nada disso está previsto.
 

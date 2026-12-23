@@ -72,7 +72,8 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 tests/run.sh    # unitário + componente + integração
 tests/export.sh macOS        # smoke de exportação (ou Windows, Linux)
 tests/e2e/two_players.sh     # E2E
-tests/playtest_build.sh .env # Windows e macOS com as chaves da Epic dentro; não distribuir
+tests/playtest_kit.sh        # aceite da licença no lançador do Mac e avisos da Godot
+tests/playtest_build.sh .env # pacotes de Windows e macOS para os testadores, com as chaves da Epic dentro; não publicar
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```
 

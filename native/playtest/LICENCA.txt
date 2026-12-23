@@ -1,0 +1,31 @@
+TEMPLO TORTO: LICENÇA DA VERSÃO DE TESTE
+
+Versão da licença: 23/12/2026
+Autor do jogo: Lucas Stopinski da Silva
+
+Leia antes de jogar. Se você não concordar, não abra o jogo e apague os arquivos.
+
+1. O que você pode fazer
+Você pode instalar e jogar esta versão de teste de graça, para uso pessoal, durante o teste. Não pode vender, publicar, repassar os arquivos a outras pessoas nem retirar deles as chaves de acesso ao serviço de salas. O código-fonte publicado do projeto segue a licença que o acompanha.
+
+2. Versão de teste
+O jogo está incompleto, pode travar, perder progresso ou deixar de funcionar a qualquer momento. O autor pode encerrar o teste quando quiser.
+
+3. Sem garantia
+O jogo é entregue "como está", com todos os defeitos e sem garantia de nenhum tipo, expressa ou implícita, na medida máxima permitida pela lei.
+
+4. Limite de responsabilidade
+Na medida máxima permitida pela lei, o autor não responde por perdas ou danos causados pelo uso do jogo ou pela impossibilidade de usá-lo. Nada nesta licença retira direitos que a lei garante ao consumidor.
+
+5. Serviços da Epic
+As salas online usam o Epic Online Services, da Epic Games, Inc. e de suas afiliadas ("Epic"). Este jogo não é feito, patrocinado nem apoiado pela Epic.
+Em relação ao código e aos serviços da Epic incluídos no jogo, a Epic, seus licenciantes e suas afiliadas:
+a) não fazem declarações e não dão garantias nem condições de nenhum tipo, expressas, implícitas ou legais;
+b) não têm nenhuma responsabilidade perante você, por perdas ou danos de qualquer natureza, na medida máxima permitida pela lei.
+Você só pode usar esse código como parte deste jogo.
+
+6. Seus dados
+O jogo não pede nome, e-mail nem conta. Para abrir a sala, a Epic cria um identificador anônimo para o seu computador e recebe dados técnicos da conexão, como o endereço IP e medidas de qualidade. O endereço IP também pode ficar visível para os computadores de quem joga na mesma sala. O autor não recebe nem guarda esses dados.
+
+7. Software de terceiros
+O jogo contém software de terceiros, com licenças próprias, reproduzidas em AVISOS-DE-TERCEIROS.txt.

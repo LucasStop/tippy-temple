@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Versão de teste para Windows e macOS com as chaves da Epic dentro. Não distribuir:
-# quem tem o arquivo consegue extrair as chaves.
+# Versão de teste para Windows e macOS com as chaves da Epic dentro. Só para os
+# testadores convidados: quem tem o arquivo consegue extrair as chaves.
 #   tests/playtest_build.sh [caminho do .env]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,8 +13,13 @@ git check-ignore -q "$keys" || { echo "$keys não está no .gitignore" >&2; exit
 [ -f addons/epic-online-services-godot/eosg.gdextension ] || {
 	echo "falta a biblioteca: addons/epic-online-services-godot/download.sh" >&2; exit 1
 }
+# Só vem no SDK baixado do portal da Epic (docs/adr/0001-stack.md, "EOSG").
+epic_notices=.export/eos-notices-1.20.1.2/ThirdPartySoftwareNotice.txt
+echo "e615048c03a53e625ff6879ebdb58fd8e77c3c76d78b7f710f10e224dc8f03e2  $epic_notices" |
+	shasum -a 256 -c - >/dev/null 2>&1 || { echo "falta ou não confere: $epic_notices" >&2; exit 1; }
 log="$(mktemp)"
-trap 'rm -f "$keys" "$keys.uid" "$log"' EXIT
+kit="$(mktemp -d)"
+trap 'rm -rf "$keys" "$keys.uid" "$log" "$kit"' EXIT
 (
 	umask 077
 	names=(EOS_PRODUCT_ID EOS_SANDBOX_ID EOS_DEPLOYMENT_ID EOS_CLIENT_ID EOS_CLIENT_SECRET EOS_ENCRYPTION_KEY)
@@ -35,11 +40,50 @@ for system in Windows macOS; do
 		echo "a exportação para $system falhou; rode tests/export.sh $system sem as chaves para ver o motivo" >&2; exit 1
 	}
 done
-rm -f build/templo-torto-windows.zip
-(cd build/windows && zip -qr ../templo-torto-windows.zip .)
-# Lista inteira antes: com pipefail, o grep -q que acha cedo derruba o unzip.
-packed="$(unzip -l build/templo-torto-windows.zip)"
-for file in EOSSDK-Win64-Shipping.dll libeosg.windows jogar-online.bat; do
-	grep -qF "$file" <<<"$packed" || { echo "faltou $file no pacote" >&2; exit 1; }
+# Licença, instruções e avisos: o acordo da Epic só deixa distribuir com eles.
+cp native/playtest/*.txt "$kit/"
+{
+	printf 'TEMPLO TORTO: AVISOS DE TERCEIROS\n'
+	for part in addons/netfox/LICENSE addons/epic-online-services-godot/LICENSE.md; do
+		printf '\n===== %s =====\n\n' "$part"
+		cat "$part"
+	done
+	printf '\n===== Godot Engine =====\n\n'
+	godot --headless --path . -s tests/notices.gd </dev/null 2>/dev/null |
+		sed -n '/^BEGIN NOTICES$/,/^END NOTICES$/p' | sed '1d;$d'
+	printf '\n===== Epic Online Services SDK 1.20.1.2 =====\n\n'
+	iconv -f WINDOWS-1252 -t UTF-8 "$epic_notices" | tr -d '\r'
+} >"$kit/AVISOS-DE-TERCEIROS.txt"
+for text in "GODOT ENGINE" "Mozilla Public License" "Delano Lourenco" "CityHash"; do
+	grep -qF "$text" "$kit/AVISOS-DE-TERCEIROS.txt" || { echo "avisos sem $text" >&2; exit 1; }
 done
-echo "pronto: build/templo-torto-windows.zip e build/tippy-temple-macos.zip"
+rm -f build/templo-torto-windows.zip build/templo-torto-mac.zip
+# O Bloco de Notas antigo só quebra linha com CRLF.
+for text in "$kit"/*.txt; do
+	awk '{ printf "%s\r\n", $0 }' "$text" >"build/windows/$(basename "$text")"
+done
+(cd build/windows && zip -qr ../templo-torto-windows.zip .)
+cp native/macos/jogar-online.command "$kit/"
+unzip -q build/tippy-temple-macos.zip -d "$kit"
+# A Godot reassina o framework da Epic e deixa o selo inválido; num app baixado, o
+# Mac pode chamar isso de "danificado" e não oferecer "Abrir Mesmo Assim".
+app="$kit/Templo Torto.app"
+codesign --force --options runtime --sign - \
+	"$app/Contents/Frameworks/libeosg.macos.template_release.framework"
+codesign --force --preserve-metadata=entitlements,flags --sign - "$app"
+codesign --verify --deep --strict "$app"
+(cd "$kit" && zip -qry "$root/build/templo-torto-mac.zip" .)
+rm build/tippy-temple-macos.zip
+texts=(LICENCA.txt LEIA-ME.txt AVISOS-DE-TERCEIROS.txt)
+check() {
+	# Lista inteira antes: com pipefail, o grep -q que acha cedo derruba o unzip.
+	local packed file
+	packed="$(unzip -l "build/$1")"
+	for file in "${@:2}" "${texts[@]}"; do
+		grep -qF "$file" <<<"$packed" || { echo "faltou $file em $1" >&2; exit 1; }
+	done
+}
+check templo-torto-windows.zip EOSSDK-Win64-Shipping.dll libeosg.windows jogar-online.bat
+check templo-torto-mac.zip "Templo Torto.app/Contents/MacOS/Templo Torto" \
+	libEOSSDK-Mac libeosg.macos jogar-online.command
+echo "pronto: build/templo-torto-windows.zip e build/templo-torto-mac.zip"

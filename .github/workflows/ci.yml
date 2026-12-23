@@ -43,7 +43,9 @@ jobs:
           use-dotnet: false
 
       - name: Testes
-        run: tests/run.sh
+        run: |
+          tests/run.sh
+          tests/playtest_kit.sh
 
       # Salto na tela só é relatado aqui: depende da carga da máquina (#10).
       - name: Rede entre instâncias

@@ -1,0 +1,48 @@
+TEMPLO TORTO: COMO JOGAR O TESTE
+
+Isto é um protótipo: blocos cinza, sem menu, sem som. As mensagens aparecem no
+título da janela. Combine uma chamada de voz com o grupo antes de começar.
+Todos precisam ter a mesma versão do jogo.
+
+ANTES DE TUDO
+Leia a LICENCA.txt. Abrir o jogo significa que você a aceita.
+
+PARA ABRIR NO WINDOWS
+1. Extraia o zip inteiro para uma pasta. Não abra de dentro do zip.
+2. Abra "jogar-online.bat".
+3. Se aparecer "O Windows protegeu o computador", é porque o jogo ainda não tem
+   assinatura paga. Clique em "Mais informações" e "Executar assim mesmo".
+4. Se o Firewall perguntar, permita o acesso em redes privadas.
+
+PARA ABRIR NO MAC
+1. Abra o zip e deixe os arquivos na mesma pasta.
+2. Abra "jogar-online.command". O Mac vai recusar, porque o jogo ainda não tem
+   assinatura paga. Clique em "OK" ou "Concluído", sem mover para o Lixo.
+3. Vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo
+   Assim". O Mac pode pedir a sua senha.
+4. Responda às perguntas. O Mac vai recusar de novo, agora o "Templo Torto":
+   repita o passo 3 para ele. O jogo abre fora da sala: feche-o.
+5. Abra "jogar-online.command" outra vez. Daqui em diante é só este passo.
+6. Se o Mac pedir acesso à rede local, permita.
+
+PARA ENTRAR NA SALA
+- Quem cria: aperte só Enter no código e diga quantos vão jogar. O código aparece
+  no título da janela do jogo. Mande para os outros.
+- Quem entra: digite o código.
+- A partida começa quando todos entrarem. Uma nova começa 5 segundos depois do fim.
+- Se cair, abra de novo com o mesmo código: você volta na partida seguinte.
+
+COMANDOS
+                      Teclado             Controle (Xbox / PlayStation)
+Andar                 W A S D             Analógico esquerdo
+Pular                 Espaço              A / Cruz
+Pegar e soltar        E                   X / Quadrado
+Empurrar              Segurar E           Segurar X / Quadrado
+Agachar               Ctrl                B / Círculo
+Girar a câmera        Q e R               LB e RB / L1 e R1
+
+SE ALGO DER ERRADO
+- Controle não responde: feche o navegador e outros jogos, que podem estar
+  usando o controle, e abra o jogo de novo.
+- "Sala encerrada": quem criou a sala saiu ou a conexão caiu. Criem outra.
+- Qualquer outra coisa: mande uma foto da janela para quem convidou você.

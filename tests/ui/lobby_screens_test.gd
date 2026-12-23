@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends GdUnitTestSuite
 
 ## Criar, entrar e a sala de espera (T02), com o dublê no lugar da `Main`.
@@ -23,6 +24,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	LastDevice.last_used = InputDevice.Kind.KEYBOARD
 	TranslationServer.set_locale(_locale)
 	Options.current.nickname = _nickname
 
@@ -66,6 +68,49 @@ func test_typing_works_at_once_and_the_pad_and_esc_leave_the_field() -> void:
 	await _frames()
 	await _key(KEY_ESCAPE)
 	assert_str(_ui.screen_id).is_equal(&"menu")
+
+
+## Quem só tem o controle escolhe as letras na tela.
+func test_the_pad_writes_the_code_with_the_letters_on_the_screen() -> void:
+	LastDevice.last_used = InputDevice.Kind.XBOX
+	_ui.go(&"join")
+	await _frames()
+	var join: JoinScreen = _ui.screen
+	assert_bool(join.letters.visible).is_true()
+	await _tap(JOY_BUTTON_A)
+	await _tap(JOY_BUTTON_DPAD_RIGHT)
+	await _tap(JOY_BUTTON_A)
+	assert_str(join.field.text).is_equal("23")
+	join.erase_button.pressed.emit()
+	assert_str(join.field.text).is_equal("2")
+	# O que veio colado com espaço conta só as letras.
+	join.field.text = "K7 M2"
+	join.field.text_changed.emit(join.field.text)
+	join._add_letter("Q")
+	assert_str(join.field.text).is_equal("K7M2Q")
+	join._set_code("2")
+	join.letters.get_child(1).grab_focus()
+	for letter: int in 4:
+		await _tap(JOY_BUTTON_A)
+	assert_object(_focused()).is_same(join.join_button)
+	await _tap(JOY_BUTTON_A)
+	assert_array(_main.calls).contains_exactly([[&"join_room", "23333"]])
+
+
+func test_the_letters_follow_the_last_device_used() -> void:
+	_ui.go(&"join")
+	await _frames()
+	var join: JoinScreen = _ui.screen
+	assert_bool(join.letters.visible).is_false()
+	await _tap(JOY_BUTTON_DPAD_DOWN)
+	assert_bool(join.letters.visible).is_true()
+	join.letters.get_child(0).grab_focus()
+	await _key(KEY_K, true)
+	assert_bool(join.letters.visible).is_false()
+	assert_object(_focused()).is_same(join.field)
+	# Trocar de aparelho no quadro em que a tela fecha não é erro.
+	_ui.go(&"menu")
+	LastDevice.changed.emit(InputDevice.Kind.XBOX)
 
 
 func test_enter_sends_the_code_in_capitals_without_spaces() -> void:

@@ -42,6 +42,7 @@ func _states() -> Dictionary[String, Callable]:
 			_use_pad(InputDevice.Kind.SWITCH)
 			_conflict(),
 		"t05-restaurado": func() -> void: _open_options("keys").restore(),
+		"t00-licenca": func() -> void: _ui.go(&"license"),
 		"t01-menu": func() -> void: pass,
 		"t01-menu-sem-ouro":
 		func() -> void:
@@ -63,6 +64,14 @@ func _states() -> Dictionary[String, Callable]:
 		"t02-criar-servico": _form_error.bind(&"create", EosRoom.Failure.SERVICE),
 		"t02-criar-ocupado": _form_error.bind(&"create", EosRoom.Failure.BUSY),
 		"t02-entrar": func() -> void: _ui.go(&"join"),
+		"t02-entrar-controle":
+		func() -> void:
+			_use_pad(InputDevice.Kind.XBOX)
+			_ui.go(&"join"),
+		"t02-erro-controle":
+		func() -> void:
+			_use_pad(InputDevice.Kind.XBOX)
+			_form_error(&"join", EosRoom.Failure.SAME_PLAYER),
 		"t02-codigo-errado": _form_error.bind(&"join", EosRoom.Failure.WRONG_CODE),
 		"t02-sala-cheia": _form_error.bind(&"join", EosRoom.Failure.ROOM_FULL),
 		"t02-sem-internet": _form_error.bind(&"join", EosRoom.Failure.NO_INTERNET),

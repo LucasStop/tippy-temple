@@ -1,0 +1,31 @@
+TIPPY TEMPLE: LICENSE AGREEMENT
+
+License version: 1, December 23, 2026
+Author of the game: Lucas Stopinski da Silva
+
+Read this before you play. If you do not agree, close the game and delete the files.
+
+1. What you may do
+You may install and play Tippy Temple for free, for personal use, and publish videos, images and streams of it. You may not sell the game, publish its files elsewhere, or extract from them the keys that give access to the room service. The published source code of the project follows the license that comes with it.
+
+2. Changes and end of service
+The game may have errors. Online rooms depend on a service run by another company, and may change or stop working.
+
+3. No warranty
+The game is provided "as is", with all faults and without warranty of any kind, express or implied, to the maximum extent permitted by law.
+
+4. Limit of liability
+To the maximum extent permitted by law, the author is not liable for losses or damages caused by the use of the game or by the inability to use it. Nothing in this license takes away rights that the law grants to consumers.
+
+5. Epic services
+Online rooms use Epic Online Services, by Epic Games, Inc. and its affiliates ("Epic"). This game is not made, sponsored or endorsed by Epic.
+Regarding the Epic code and services included in the game, Epic, its licensors and its affiliates:
+a) make no representations and give no warranties or conditions of any kind, express, implied or statutory;
+b) have no liability to you for losses or damages of any kind, to the maximum extent permitted by law.
+You may use that code only as part of this game.
+
+6. Your data
+The game does not ask for your name, e-mail or an account. The nickname is optional and is shown to the people in the same room. Gold, options and nickname are stored only on your computer. To open a room, Epic creates an anonymous identifier for your computer and receives the name of your system, the model of your computer and technical connection data, such as the IP address and quality measurements. The IP address may also be visible to the computers of the people in the same room. The author does not receive or store this data.
+
+7. Third-party software
+The game contains third-party software under its own licenses, reproduced in AVISOS-DE-TERCEIROS.txt.

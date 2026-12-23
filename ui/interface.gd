@@ -15,6 +15,7 @@ const DESIGN_HEIGHT: float = 1080.0
 const DESIGN_WIDTH: float = 1600.0
 ## Uma linha por tela.
 const SCREENS: Dictionary[StringName, String] = {
+	&"license": "res://ui/screens/license_screen.gd",
 	&"menu": "res://ui/screens/menu_screen.gd",
 	&"create": "res://ui/screens/create_screen.gd",
 	&"join": "res://ui/screens/join_screen.gd",
@@ -174,8 +175,9 @@ func _input(event: InputEvent) -> void:
 		return
 	for action: StringName in [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_accept"]:
 		if event.is_action_pressed(action):
-			_focus_main()
-			get_viewport().set_input_as_handled()
+			# No HUD não há o que focar, e a direção segue para o jogo.
+			if _focus_main():
+				get_viewport().set_input_as_handled()
 			return
 
 
@@ -241,7 +243,7 @@ func _block_screen(blocked: bool) -> void:
 	screen.focus_behavior_recursive = (Control.FOCUS_BEHAVIOR_DISABLED if blocked else inherit)
 
 
-func _focus_main() -> void:
+func _focus_main() -> bool:
 	var target: Control = null
 	if dialog != null:
 		target = dialog.main_focus()
@@ -249,6 +251,7 @@ func _focus_main() -> void:
 		target = screen.main_focus()
 	if target != null:
 		target.grab_focus()
+	return target != null
 
 
 func _on_failed(failure: EosRoom.Failure) -> void:

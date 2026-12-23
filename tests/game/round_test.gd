@@ -8,6 +8,7 @@ const SMALL: int = 1
 const OTHER_SMALL: int = 2
 const STATUE: int = 3
 const DOOR: Vector3 = Vector3(10.5, 0, 0)
+const MAIN: PackedScene = preload("res://game/main.tscn")
 
 var _arena: Arena
 
@@ -123,7 +124,7 @@ func test_the_arena_follows_the_clock_of_the_rules() -> void:
 
 
 func test_a_new_round_starts_five_seconds_after_the_end() -> void:
-	var main: Main = auto_free(preload("res://game/main.tscn").instantiate())
+	var main: Main = auto_free(MAIN.instantiate())
 	add_child(main)
 	main.play_alone()
 	assert_int(main.arena.players[0].id).is_equal(main.multiplayer.get_unique_id())
@@ -163,3 +164,37 @@ func test_the_temple_is_only_sent_to_who_plays_in_it() -> void:
 	for filter: PeerVisibilityFilter in filters:
 		assert_bool(filter.get_visibility_for(7)).is_true()
 		assert_bool(filter.get_visibility_for(8)).is_false()
+
+
+## A tela do fim conta as relíquias pelo estado: a que sai depois não vale.
+func test_a_relic_that_leaves_after_the_end_is_not_delivered() -> void:
+	_arena.rules.result = MatchRules.Result.DEFEAT
+	_arena.items[SMALL].pos = DOOR
+	_arena.step(DT)
+	assert_int(_arena.items[SMALL].state).is_equal(Cargo.State.LOST)
+	assert_int(_arena.rules.delivered).is_equal(0)
+
+
+func test_a_result_from_the_network_is_checked() -> void:
+	var main: Main = auto_free(MAIN.instantiate())
+	add_child(main)
+	var seen: Array = []
+	main.round_ended.connect(func(result: int, gold: int) -> void: seen.append([result, gold]))
+	main._on_result(99, 0)
+	main._on_result(MatchRules.Result.VICTORY, 1000000000)
+	main._on_result(MatchRules.Result.VICTORY, -5)
+	main._on_result(MatchRules.Result.VICTORY, 350)
+	main._on_result(MatchRules.Result.DEFEAT, 600)
+	main._on_result(MatchRules.Result.ESCAPE, 600)
+	var won: int = MatchRules.Result.VICTORY
+	var lost: int = MatchRules.Result.DEFEAT
+	var fled: int = MatchRules.Result.ESCAPE
+	assert_array(seen).contains_exactly([[won, 600], [won, 0], [won, 350], [lost, 300], [fled, 0]])
+
+
+## O anfitrião que cai também paga: o ouro do estado replicado tem o mesmo teto.
+func test_the_replicated_gold_is_checked() -> void:
+	_arena.gold = 1000000000
+	assert_int(_arena.gold).is_equal(600)
+	_arena.gold = -5
+	assert_int(_arena.gold).is_equal(0)

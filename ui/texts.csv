@@ -1,5 +1,7 @@
 keys,pt_BR,en
 MENU_TITLE,Templo Torto,Tippy Temple
+LICENSE_TITLE,Licença de uso,License agreement
+LICENSE_ACCEPT,Aceitar e jogar,Accept and play
 MENU_CREATE,Criar sala,Create room
 MENU_JOIN_WITH_CODE,Entrar com código,Join with a code
 MENU_OPEN_OPTIONS,Abrir opções,Open options
@@ -16,6 +18,7 @@ ROOM_HOW_MANY,Quantas pessoas vão jogar?,How many people are playing?
 ROOM_CREATE_HINT,Você recebe um código para mandar aos amigos.,You get a code to send to your friends.
 ROOM_CODE_LABEL,Código da sala,Room code
 ROOM_CODE_HINT,5 letras e números,5 letters and numbers
+ROOM_CODE_ERASE,Apagar,Erase
 ROOM_JOIN_BTN,Entrar na sala,Join room
 ROOM_WAIT_CREATE,Falando com a Epic,Talking to Epic
 ROOM_WAIT_CREATE_TEXT,Estamos abrindo a sua sala.,We are opening your room.

@@ -33,7 +33,7 @@ godot --path .                                        # abre no menu
 godot --path . -- --host --players=2                  # abre a sala
 godot --path . -- --join=127.0.0.1                    # entra nela
 ```
-Online, com a biblioteca da Epic e as chaves no ambiente: `--online` cria a sala e mostra o código no título da janela; `--online=CÓDIGO` entra. Nos pacotes de teste, `jogar-online.bat` (Windows) e `jogar-online.command` (Mac) pedem o aceite da licença e perguntam o código.
+Online, com a biblioteca da Epic e as chaves no ambiente: `--online` cria a sala e mostra o código no título da janela; `--online=CÓDIGO` entra. Pelo menu é o mesmo: "Criar sala" e "Entrar com código".
 
 `--port=` muda a porta (UDP 24565). A rodada começa quando entram os `--players` (2 a 4) e o resultado aparece no título da janela.
 

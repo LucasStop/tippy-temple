@@ -30,6 +30,7 @@ const NAMES: Array[StringName] = [
 	&"toggle_push",
 	&"captions",
 	&"nickname",
+	&"license",
 ]
 
 static var current: Options = Options.new()
@@ -56,6 +57,8 @@ var fullscreen: bool = false
 var toggle_crouch: bool = false
 var toggle_push: bool = false
 var captions: bool = false
+## Versão da licença que o jogador aceitou (`LicenseScreen`).
+var license: String = ""
 var nickname: String = "":
 	set(value):
 		nickname = clean_nickname(value)

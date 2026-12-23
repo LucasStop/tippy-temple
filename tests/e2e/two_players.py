@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Partidas entre instâncias da Godot por ENet, com o proxy de 100 ms no meio.
 
-  two_players.py         três salas em sequência (dois, quatro, host morto) e argumentos inválidos
+  two_players.py         quatro salas em sequência (dois, quatro, host morto, convidado morto) e argumentos inválidos
   two_players.py jump    salto proposital de 1 m: tem de FALHAR
   two_players.py report  salto só é relatado, não reprova (CI): depende da carga da máquina
 
@@ -163,6 +163,35 @@ def host_killed(name):
     return failures
 
 
+def guest_killed(name):
+    """Quem carrega a relíquia morre: os outros dois vencem e seguem jogando."""
+    proxy, (host, *guests), _ = room(3)
+    failures = []
+    # Mata o convidado que buscou a relíquia, seja qual for a ordem de entrada.
+    end = time.monotonic() + 30.0
+    while not (carriers := [guest for guest in guests if "E2E carrying" in guest.log]):
+        if time.monotonic() > end:
+            raise SystemExit(f"FALHOU: {name}: ninguém pegou a relíquia em 30 s")
+        time.sleep(0.02)
+    dead = carriers[0]
+    dead.kill()
+    dead.wait()
+    dead.reader.join(5.0)
+    failures += [f"{name}/morto: {line}" for line in dead.log if ERRORS.search(line)]
+    guests.remove(dead)
+    finish(name, [("host", host), ("convidado", guests[0])], failures)
+    for role, process in (("host", host), ("convidado", guests[0])):
+        if values(process, r"(result=.*)") != ["result=VICTORY gold=100"]:
+            failures.append(f"{name}/{role}: resultado {values(process, r'(result=.*)')}")
+        if not values(process, r"round 2 (Arena2) players=2$"):
+            failures.append(f"{name}/{role}: a segunda rodada não começou só com quem ficou")
+        if not values(process, r"(second round ok)"):
+            failures.append(f"{name}/{role}: a segunda rodada não foi conferida")
+    proxy.kill()
+    print(f"{name}: os outros venceram e seguiram")
+    return failures
+
+
 def bad_arguments(name):
     wrong = [("--host", "--port=abc"), ("--host", "--port=65536"), ("--host", "--port"), ("--join",)]
     sides = [(" ".join(arguments), game(*arguments)) for arguments in wrong]
@@ -186,7 +215,7 @@ def main():
     jump = sys.argv[1:] == ["jump"]
     scenarios = [(match, "dois", 2, jump)]
     if not jump:
-        scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (bad_arguments, "argumentos inválidos")]
+        scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (guest_killed, "convidado morto"), (bad_arguments, "argumentos inválidos")]
     failures = []
     # Uma sala por vez: instâncias demais travam quadros, e travada vira salto.
     try:

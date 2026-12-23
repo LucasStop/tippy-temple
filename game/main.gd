@@ -29,6 +29,8 @@ var session: Session
 var closed: int = -1
 
 var _players: int = 2
+## Quem já saiu da sala. Os ids da rede não se repetem.
+var _gone: Array[int] = []
 var _round: int = 0
 var _ended_for: float = 0.0
 var _title: String = ""
@@ -69,6 +71,9 @@ func start_round(ids: Array[int], round_number: int) -> void:
 	arena = Arena.new(ids)
 	arena.name = "Arena%d" % round_number
 	view.world.add_child(arena)
+	# A saída pode chegar antes do começo da rodada que ainda conta com ele.
+	for id: int in _gone:
+		arena.remove_player(id)
 
 
 func _open_room(options: Dictionary[String, String]) -> void:
@@ -76,6 +81,7 @@ func _open_room(options: Dictionary[String, String]) -> void:
 	session.name = "Session"
 	add_child(session)
 	session.ended.connect(_on_ended)
+	session.peer_left.connect(_on_player_left)
 	var port: String = options.get("--port", str(Session.PORT))
 	# Porta 0 abriria uma qualquer, que o convidado não teria como saber.
 	var valid: bool = port.is_valid_int() and port.to_int() > 0 and port.to_int() <= 65535
@@ -94,6 +100,13 @@ func _open_room(options: Dictionary[String, String]) -> void:
 		error = session.join(options["--join"], port.to_int())
 	if error != OK:
 		_on_ended(Session.Reason.CONNECT_FAILED)
+
+
+## Em todos os lados: cada um tira o boneco de quem caiu.
+func _on_player_left(id: int) -> void:
+	_gone.append(id)
+	if arena != null:
+		arena.remove_player(id)
 
 
 ## Só no host. Sala cheia fica trancada; a rodada começa quando todos acertaram o

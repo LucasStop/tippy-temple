@@ -16,6 +16,8 @@ const SECOND_ROUND_SECONDS: float = 2.0
 var _main: Main
 var _arena: Arena
 var _meter: RefCounted
+var _bot: Node
+var _carrying: bool = false
 var _round: int = 0
 var _worst: float = 0.0
 var _jumps: int = 0
@@ -87,18 +89,22 @@ func _enter(arena: Arena) -> void:
 	_spawns.assign(arena.players.map(func(player: Player) -> Vector3: return player.pos))
 	for action: StringName in [&"left", &"right", &"up", &"down", &"act"]:
 		Input.action_release(action)
-	var bot: Node = Bot.new()
-	bot.arena = arena
-	bot.me = multiplayer.get_unique_id()
-	# Um só busca a relíquia; os outros entram e esperam na ponte.
-	bot.fetch = bot.me == arena.players[1].id
+	_bot = Bot.new()
+	_bot.arena = arena
+	_bot.me = multiplayer.get_unique_id()
 	# Filho do templo: sai junto com ele.
-	arena.add_child(bot)
+	arena.add_child(_bot)
 	print("E2E round %d %s players=%d" % [_round, arena.name, arena.players.size()])
 
 
 func _watch(delta: float) -> void:
 	_round_age += delta
+	# Um só busca a relíquia; os outros entram e esperam na ponte. Se ele cair, o
+	# seguinte da lista assume.
+	_bot.fetch = _arena.players.size() > 1 and _arena.players[1].id == _bot.me
+	if not _carrying and _arena.held_by(_bot.me) != null:
+		_carrying = true
+		print("E2E carrying")
 	var now: int = Time.get_ticks_usec()
 	# O `delta` da Godot corta as travadas longas, e o medidor acusaria como salto
 	# o que se andou nelas.

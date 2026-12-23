@@ -2,15 +2,18 @@ extends Node
 
 ## Joga uma instância do `two_players.py`: `main.gd` o carrega com `--e2e`. Põe o
 ## robô no templo, mede saltos e imprime em linhas `E2E` o que o script compara.
-## Primeira rodada: vitória. Segunda: começa limpa e todos voltam a andar.
+## Todas as rodadas menos a última: vitória. Última: começa limpa e todos voltam a
+## andar. São duas, ou `--e2e-rounds=N`.
 ## `--e2e-jump` (no host) teleporta uma relíquia 1 m, para provar que o teste pega.
 
 const Bot: GDScript = preload("res://tests/e2e/bot.gd")
 const JumpMeter: GDScript = preload("res://tests/e2e/jump_meter.gd")
 const DEADLINE_SECONDS: float = 45.0
+## Prazo a mais por rodada além de duas.
+const EXTRA_ROUND_SECONDS: float = 25.0
 ## O resultado e o ouro chegam por diferença e sem garantia: espera um estado cheio.
 const SETTLE_SECONDS: float = 1.0
-## Quanto a segunda rodada anda antes de conferir.
+## Quanto a última rodada anda antes de conferir.
 const SECOND_ROUND_SECONDS: float = 2.0
 
 var _main: Main
@@ -19,6 +22,7 @@ var _meter: RefCounted
 var _bot: Node
 var _carrying: bool = false
 var _round: int = 0
+var _rounds: int = 2
 var _present: int = 0
 var _worst: float = 0.0
 var _jumps: int = 0
@@ -47,6 +51,9 @@ func _ready() -> void:
 	InterpolationServer.set_server_enabled(true)
 	if OS.get_cmdline_user_args().has("--e2e-jump"):
 		NetworkTime.on_tick.connect(_inject_jump)
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--e2e-rounds="):
+			_rounds = argument.get_slice("=", 1).to_int()
 	print("E2E up")
 
 
@@ -64,7 +71,7 @@ func _process(delta: float) -> void:
 	if _main.closed >= 0:
 		print("E2E ended ", Session.Reason.keys()[_main.closed])
 		_finish()
-	elif _age > DEADLINE_SECONDS:
+	elif _age > DEADLINE_SECONDS + EXTRA_ROUND_SECONDS * (_rounds - 2):
 		_fail("tempo estourado na rodada %d" % _round)
 		_finish()
 		get_tree().quit(1)
@@ -86,6 +93,8 @@ func _enter(arena: Arena) -> void:
 	# Quem entrou depois começa na rodada em que os outros estão.
 	_round = _main._round
 	_round_age = 0.0
+	_ended_for = 0.0
+	_carrying = false
 	_present = arena.players.size()
 	_meter = JumpMeter.new()
 	_walked.assign(arena.players.map(func(_player: Player) -> float: return 0.0))
@@ -127,7 +136,7 @@ func _watch(delta: float) -> void:
 		var where: Array = [_round, _round_age, NetworkTime.tick, jump]
 		print("E2E JUMP rodada %d aos %.2f s (tick %d): %s" % where)
 	_meter.jumps.clear()
-	if _round == 1:
+	if _round < _rounds:
 		if _arena.result != MatchRules.Result.NONE:
 			_ended_for += delta
 		if _ended_for >= SETTLE_SECONDS and _ended_for - delta < SETTLE_SECONDS:
@@ -146,8 +155,8 @@ func _watch(delta: float) -> void:
 	elif _arena.elapsed >= SECOND_ROUND_SECONDS:
 		for order: int in _arena.players.size():
 			if _walked[order] < 1.0:
-				_fail("jogador parado na segunda rodada: %s" % _arena.players[order].name)
-		print("E2E second round ok")
+				_fail("jogador parado na última rodada: %s" % _arena.players[order].name)
+		print("E2E last round ok")
 		_finish()
 
 

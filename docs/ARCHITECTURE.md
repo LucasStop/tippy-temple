@@ -19,7 +19,7 @@ Status: aprovada em 2026-12-22
 | Controle USB no Mac | Ler controles com fio do protocolo do Xbox 360, que o macOS não mostra à Godot | Extensão em C com IOKit; os bytes viram eventos em `game/usb_pad.gd` | `native/xpad/` | macOS | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
 | Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
-| Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON | `game/save/` | Regras | não |
+| Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
 | Arte e áudio | Originais e arquivos prontos | Blockbench, Pixelorama, Earshot | `art/`, `assets/` | [ASSETS](ASSETS.md) | não |
 | CI e exportação | Verificar e gerar os três builds | GitHub Actions | `.github/` | Godot | credenciais em secrets |
 
@@ -72,6 +72,23 @@ Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte, com todos os que estiverem na sala; se alguém ainda acerta o relógio, espera até 2 s a mais. Quem chega ou volta no meio espera por ela sem templo: o estado da partida só é enviado a quem começou nela (filtro de visibilidade do netfox, em `Arena.only_for_players`).
 4. Host e convidados trocam um sinal de vida por segundo; 5 s sem notícia contam como queda, em qualquer transporte. O prazo da Epic chegou a 10 s no teste real, o limite da US-07.
 5. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
+6. A sala é reentrante. `leave()` volta ao estado inicial (sem sala, sem templo, relógio parado) e outra sala abre no mesmo processo. A `Session` e a `EosRoom` são novas a cada sala.
+
+`Main` (`game/main.gd`) é o que o menu e o lobby usam. A linha de comando só traduz os argumentos para estas chamadas:
+
+| Chamada | O que faz |
+|---|---|
+| `play_alone()` | Templo de um jogador |
+| `host_enet(porta, jogadores)`, `join_enet(endereço, porta)` | Sala por IP direto |
+| `host_online(jogadores, relay_only)`, `join_online(código, relay_only)` | Sala pela Epic |
+| `leave()` | Sai do que estiver aberto, inclusive de uma abertura ainda em andamento. Não emite `ended` |
+
+Toda abertura sai antes do que estiver aberto. Os sinais:
+
+- `failed(failure)`: a Epic não abriu a sala ou não deixou entrar; `ended(CONNECT_FAILED)` vem em seguida.
+- `ended(reason)`: a sala acabou sozinha ou não abriu. O templo fica congelado até `leave()`.
+- `round_started(round_number)`: o templo da rodada foi montado.
+- `round_ended(result, gold)`: o host anuncia por RPC confiável, porque o resultado e o ouro replicados podem chegar incompletos.
 
 Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 
@@ -97,11 +114,12 @@ Não há banco de dados.
 |---|---|---|
 | Partida em andamento | Memória do host | Some ao fim |
 | Progresso (ouro no lançamento; ferramentas e templos depois) | `user://progress.json` | Arquivo com número de versão |
-| Opções | `user://options.cfg` | Entra na fatia vertical |
+| Opções | `user://options.cfg` | `game/save/options.gd`: carregadas ao abrir; valor inválido ou arquivo corrompido volta ao padrão |
 | Salas | EOS | Somem quando esvaziam |
 
 - **Gravação segura:** escrever em arquivo temporário, copiar o atual para `.bak`, trocar pelo novo. Se o principal não abrir, usar o `.bak`.
-- **Versão:** o arquivo tem o campo `version`; cada mudança de formato leva uma função de conversão e um teste com arquivo antigo. Arquivo de versão mais nova não é sobrescrito.
+- **Opções:** gravadas em arquivo temporário e trocadas, sem `.bak` nem `version`: perder o arquivo só volta ao padrão. `Options.current` guarda volumes (barramentos `Music` e `Sfx` em `default_bus_layout.tres`), idioma, texto, movimento, tela cheia, alternar, legendas e apelido; `apply` e o sinal `changed` avisam quem usa. Teclas e botões trocados vivem no `InputMap` (`game/controls.gd`) e só o que difere do padrão vai para o arquivo. O autoload `LastDevice` (`game/input_device.gd`) diz qual aparelho foi usado por último.
+- **Versão:** o arquivo de progresso tem o campo `version`; cada mudança de formato leva uma função de conversão e um teste com arquivo antigo. Arquivo de versão mais nova não é sobrescrito.
 - **Trapaça:** dá para editar o arquivo. Aceito, porque não há ranking nem disputa.
 - **Quando um banco faria sentido:** progresso entre plataformas, ranking protegido ou loja. Nada disso está previsto.
 

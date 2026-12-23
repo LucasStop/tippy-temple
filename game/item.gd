@@ -7,11 +7,13 @@ const SIZES: Dictionary[Balance.Kind, Vector3] = {
 	Balance.Kind.SMALL: Vector3(0.6, 0.7, 0.6),
 	Balance.Kind.LARGE: Vector3(1.0, 1.1, 0.5),
 	Balance.Kind.STATUE: Vector3(1.0, 1.9, 1.0),
+	Balance.Kind.MEDIUM: Vector3(0.9, 0.45, 0.9),
 }
 const COLORS: Dictionary[Balance.Kind, Color] = {
 	Balance.Kind.SMALL: Color("#0E7C7B"),
 	Balance.Kind.LARGE: Color("#FFD81A"),
 	Balance.Kind.STATUE: Color("#56626B"),
+	Balance.Kind.MEDIUM: Color("#8E3FA8"),
 }
 const OVER_HEAD: Vector3 = Vector3(0, 1.8, 0)
 

@@ -140,7 +140,9 @@ func _attend(player: Player) -> void:
 	for pressed: bool in player.acts:
 		var held: Item = held_by(player.id)
 		if held != null:
-			if pressed != held.cargo.is_statue():
+			# Segurando, a estátua cai quando a tecla sobe; no resto, cada toque alterna.
+			var holding: bool = held.cargo.is_statue() and not player.input.toggle_push
+			if pressed != holding:
 				held.let_go()
 		elif pressed and player.place() == Walker.Place.DISC:
 			_grab_nearest(player)

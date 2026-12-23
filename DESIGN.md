@@ -58,6 +58,7 @@ A direção foi escolhida com 270 linhas. O teste de arte passou para 360 porque
 | `statue` | `#56626B` | Estátua | 3,0 |
 | `vase` | `#0E7C7B` | Vaso | 2,4 |
 | `mask` | `#FFD81A` | Máscara de ouro | 1,5 |
+| `crown` | `#8E3FA8` | Coroa | 2,96 |
 | `accent` | `#C4123F` | Porta e perigo | |
 | `crown` | `#DCE6F0`, pedras `#B03A8C`, almofada `#4B2A6B` | Coroa | 1,6 (prata); 5,5 (almofada) |
 | `column` | `#A6BCAE` | Colunas de fundo | 1,0; fundo de propósito, sem destaque |
@@ -69,7 +70,7 @@ A direção foi escolhida com 270 linhas. O teste de arte passou para 360 porque
 | `outline` | `#140F18` | Contorno | 9,1 |
 | `light` / `ambient` | `#FFF0D0` / `#8FA9C8` | Sol e ambiente | |
 
-Contraste medido contra `floor_b`. Vaso e máscara ficam abaixo de 3, então dependem do contorno. A máscara também precisa de brilho animado e de base escura.
+Contraste medido contra `floor_b`. Vaso, máscara e coroa (2,96) ficam abaixo de 3, então dependem do contorno. A máscara também precisa de brilho animado e de base escura.
 
 ## 4. Tokens da interface
 

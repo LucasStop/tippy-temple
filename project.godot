@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Templo Torto"
-config/version="0.1.0"
+config/version="0.3.0"
 run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [autoload]
 
 EosgCheck="*res://net/eosg_check.gd"
+LastDevice="*res://game/input_device.gd"
 NetworkTime="*res://addons/netfox/network-time.gd"
 NetworkTimeSynchronizer="*res://addons/netfox/network-time-synchronizer.gd"
 NetworkRollback="*res://addons/netfox/rollback/network-rollback.gd"

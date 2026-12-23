@@ -49,7 +49,7 @@ Quem abre a sala joga: não há modo de assistir, e a partida só termina quando
 | Entendem a inclinação em até um minuto, sem explicação? | Tempo até alguém falar ou agir para equilibrar | |
 | Conversam para planejar ou só correm? | Uma frase dita por partida | |
 | Quem cai ri ou se irrita? | Reação na primeira e na última queda | |
-| Dois jogadores conseguem as três relíquias em até 5 tentativas? | Número da partida, ou "não" | |
+| Dois jogadores conseguem as quatro relíquias em até 5 tentativas? | Número da partida, ou "não" | |
 | Pedem para jogar de novo? | Quem pediu, sem sugestão | |
 
 | Partida | Jogadores | Resultado e ouro | Alguém caiu da rede? | Algo travou ou pulou na tela? |

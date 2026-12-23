@@ -104,8 +104,8 @@ Testados no Earshot em 2026-12-22, só para saber se ele consegue. Ninguém ouvi
 | S10 | Templo virando | receita `rocks_tumbling` | fatia | tem base |
 | S11 | Relíquia entregue | `coin/bright` | fatia | tem base |
 | S12 | Botões e avisos da interface | conjunto `ui` | fatia | a testar |
-| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5 | fatia | a fazer |
-| M02 | Música do menu | ACE-Step 1.5 | fatia | a fazer |
+| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5; a camada é percussão feita por script | fatia | feito, sem escuta humana, revisão final pendente |
+| M02 | Música do menu | ACE-Step 1.5 | fatia | feito, sem escuta humana, revisão final pendente |
 | M03, M04 | Música dos outros dois templos | ACE-Step 1.5 | depois | a fazer |
 
 ### Resultado do teste de arte
@@ -122,5 +122,8 @@ Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na 
 | `art/models/mascara.bbmodel`, `assets/models/mascara.glb`, `art/models/coroa.bbmodel`, `assets/models/coroa.glb`, `art/models/estatua.bbmodel`, `assets/models/estatua.glb` | Projeto | Direitos reservados | Sim: modelo e textura gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | |
 | `art/models/pino_0.bbmodel`, `assets/models/pino_0.glb`, `art/models/pino_1.bbmodel`, `assets/models/pino_1.glb`, `art/models/pino_2.bbmodel`, `assets/models/pino_2.glb`, `art/models/pino_3.bbmodel`, `assets/models/pino_3.glb`, `art/models/porta.bbmodel`, `assets/models/porta.glb`, `art/models/ponte_tabua.bbmodel`, `assets/models/ponte_tabua.glb`, `art/models/corrimao.bbmodel`, `assets/models/corrimao.glb`, `art/models/nivel_bolha.bbmodel`, `assets/models/nivel_bolha.glb`, `art/models/coluna.bbmodel`, `assets/models/coluna.glb` | Projeto | Direitos reservados | Sim: modelo e textura gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | |
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*`, `design/screenshots/modelos/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
+| `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
+| `assets/audio/music/temple.ogg`, `assets/audio/music/menu.ogg` | Projeto, gerado com o ACE-Step 1.5 | Direitos reservados; programa e modelos com licença MIT | Sim: pedidos e sementes em `art/music/generate.py` | Corte em repetição e volume por `art/music/loop.py` |
+| `assets/audio/music/temple_danger.ogg` | Projeto | Direitos reservados | Sim: percussão sintetizada por script escrito pelo Claude, sem modelo de música | |
 
 Fontes já verificadas como CC0, se faltar algo pronto: Kenney, KayKit, Quaternius, Poly Haven. No Freesound, só CC0 ou CC BY, com crédito.

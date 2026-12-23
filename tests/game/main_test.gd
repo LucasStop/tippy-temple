@@ -31,9 +31,23 @@ func test_a_failed_online_room_stays_on_the_title() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(path)
 	var main: Main = runner.scene() as Main
 	main._open_room({"--online": "nada disso"})
-	await runner.simulate_frames(3)
+	await runner.simulate_frames(10)
 	assert_int(main.closed).is_equal(Session.Reason.CONNECT_FAILED)
 	assert_str(main._title).contains("WRONG_CODE")
+
+
+## A travada do primeiro desenho tem de acontecer antes de haver sala.
+func test_the_temple_is_drawn_before_the_room_opens() -> void:
+	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	var runner: GdUnitSceneRunner = scene_runner(path)
+	var main: Main = runner.scene() as Main
+	var before: int = main.view.world.get_child_count()
+	main._open_room({"--join": ""})
+	assert_object(main.session).is_null()
+	assert_int(main.view.world.get_child_count()).is_equal(before + 1)
+	await runner.simulate_frames(10)
+	assert_object(main.session).is_not_null()
+	assert_int(main.view.world.get_child_count()).is_equal(before)
 
 
 func _ids(main: Main) -> Array:

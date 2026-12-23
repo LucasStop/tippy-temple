@@ -67,7 +67,7 @@ Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeir
 ### Sala (US-06 a US-08)
 Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 
-1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho.
+1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho. Antes de abrir ou entrar, o jogo desenha um templo descartável: o primeiro desenho prepara os shaders e pode travar quase 1 s, o que no meio da partida viraria salto na tela de todos.
 2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada. Quando todos acertaram o relógio do netfox, o host manda a todos, por RPC confiável, os ids e o número da rodada.
 3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte.
 4. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.

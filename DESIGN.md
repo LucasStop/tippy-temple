@@ -60,6 +60,8 @@ A direção foi escolhida com 270 linhas. O teste de arte passou para 360 porque
 | `mask` | `#FFD81A` | Máscara de ouro | 1,5 |
 | `crown` | `#8E3FA8` | Coroa | 2,96 |
 | `accent` | `#C4123F` | Porta e perigo | |
+| `crown` | `#DCE6F0`, pedras `#B03A8C`, almofada `#4B2A6B` | Coroa | 1,6 (prata); 5,5 (almofada) |
+| `column` | `#A6BCAE` | Colunas de fundo | 1,0; fundo de propósito, sem destaque |
 | `cartografa` | `#1C4A27`, roupa `#2C6A3A` | Cartógrafa | 3,1 (roupa) |
 | `mergulhador` | `#2C1A44` | Mergulhador | |
 | `cozinheira` | `#7A2E22`, avental `#FBF7EE` | Cozinheira | 4,5 |

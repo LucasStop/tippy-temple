@@ -7,15 +7,23 @@ const DOOR: Vector2 = Vector2(10, 0)
 var _b: Balance = Balance.new()
 
 
-## Monta o templo da primeira versão. Cada corpo é (x, z, peso).
+## Monta o templo do `layout`, mudando só o que a linha da tabela move. Cada
+## corpo é (x, z, peso).
 func _temple(large: Vector2, right: Vector2, statue_x: float) -> Array[Vector3]:
-	return [
-		Vector3(large.x, large.y, 2),
-		Vector3(right.x, right.y, 1),
-		Vector3(-5, -6, 1),
-		Vector3(statue_x if statue_x < 0.0 else 3.0, 0, 2),
-		Vector3(statue_x if statue_x < 0.0 else -3.0, 0, 2),
-	]
+	var bodies: Array[Vector3] = []
+	for spot: Vector3 in _b.layout:
+		var weight: float = _b.weight_of(int(spot.z) as Balance.Kind)
+		bodies.append(Vector3(spot.x, spot.y, weight))
+	bodies[0] = Vector3(large.x, large.y, bodies[0].z)
+	bodies[1] = Vector3(right.x, right.y, bodies[1].z)
+	if statue_x < 0.0:
+		bodies[3].x = statue_x
+		bodies[4].x = statue_x
+	return bodies
+
+
+func _at(index: int) -> Vector2:
+	return Vector2(_b.layout[index].x, _b.layout[index].y)
 
 
 func _angle(bodies: Array[Vector3], players: Array[Vector2]) -> float:
@@ -25,8 +33,8 @@ func _angle(bodies: Array[Vector3], players: Array[Vector2]) -> float:
 
 
 func test_design_table() -> void:
-	var large: Vector2 = Vector2(0, 6)
-	var right: Vector2 = Vector2(5, -6)
+	var large: Vector2 = _at(0)
+	var right: Vector2 = _at(1)
 	assert_float(_angle(_temple(large, right, 0), [])).is_equal_approx(0.0, 0.5)
 	assert_float(_angle(_temple(large, right, 0), [DOOR, DOOR])).is_equal_approx(16.0, 0.5)
 	assert_float(_angle(_temple(large, DOOR, 0), [DOOR, Vector2(-9, -4)])).is_equal_approx(5.0, 0.5)
@@ -34,11 +42,17 @@ func test_design_table() -> void:
 	assert_float(_angle(_temple(DOOR, right, 0), [DOOR, DOOR])).is_equal_approx(33.0, 0.5)
 	assert_float(_angle(_temple(DOOR, right, -5), [DOOR, Vector2(0, 9)])).is_equal_approx(8.0, 0.5)
 	assert_float(_angle(_temple(DOOR, right, -8), [DOOR, Vector2(0, 9)])).is_equal_approx(3.0, 0.5)
+	var crown_out: Array[Vector3] = _temple(large, right, 0)
+	crown_out[5] = Vector3(DOOR.x, DOOR.y, 1.5)
+	assert_float(_angle(crown_out, [DOOR, Vector2(-9, -4)])).is_equal_approx(13.0, 0.5)
+	var left_out: Array[Vector3] = _temple(large, right, 0)
+	left_out[2] = Vector3(DOOR.x, DOOR.y, 1)
+	assert_float(_angle(left_out, [DOOR, DOOR])).is_equal_approx(28.0, 0.5)
 
 
 func test_after_delivery_the_counterweight_pulls_back() -> void:
 	for row: Vector2 in [Vector2(-5, 16), Vector2(-8, 26)]:
-		var bodies: Array[Vector3] = _temple(Vector2.ZERO, Vector2(5, -6), row.x)
+		var bodies: Array[Vector3] = _temple(Vector2.ZERO, _at(1), row.x)
 		bodies[0].z = 0.0
 		assert_float(_angle(bodies, [Vector2(0, 9)])).is_equal_approx(row.y, 0.5)
 

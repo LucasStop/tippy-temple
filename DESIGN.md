@@ -134,13 +134,20 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 | Botão | primário, secundário, perigo | todas |
 | Campo de código | vazio, preenchido, erro | T02 |
 | Cartão de jogador | vazio, entrando, pronto, desconectado | T02, T04 |
-| Seletor e controle deslizante | | T05 |
+| Seletor e controle deslizante | | T02, T05 |
 | Linha de tecla | normal, ouvindo, conflito | T05 |
 | Nível de bolha | seguro, escorregando, virando | T03 |
 | Contador de relíquias | | T03 |
 | Marcador de lugar apontado | um por jogador | T03 |
 | Aviso | informação, erro | todas |
 | Diálogo | confirmação, erro | todas |
+| Código da sala | com botão de copiar, copiado, vaga na partida | T02, T03 |
+| Abas | selecionada, não selecionada | T05 |
+| Indicador de espera | roda com texto; parada com reduzir movimento | T02, T04 |
+| Legenda de som | entre colchetes, painel `surface` | T03 |
+| Painel de resultado | vitória, fuga, derrota | T04 |
+
+No nível de bolha, a bolha sobe para o lado alto e uma seta mostra o lado baixo. Cada estado muda cor, ícone, palavra e borda.
 
 ## 6. Padrões
 - Tudo funciona só com teclado ou só com controle. O foco começa na ação principal.
@@ -148,7 +155,7 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 - Erro diz o que houve e o que fazer. Exemplo: "Sala não encontrada. Confira o código com quem criou."
 - Espera de rede mostra texto e animação depois de 300 ms, sempre com opção de cancelar.
 - Só sair da partida pede confirmação.
-- Durante a partida, a tela mostra apenas nível de bolha, relíquias e avisos.
+- Durante a partida, a tela mostra apenas nível de bolha, relíquias e avisos. São avisos também a legenda de som, o lugar apontado e a vaga aberta (só para o anfitrião). Não há botão no HUD: a pausa é por Esc ou Start.
 
 ## 7. Acessibilidade
 - Teclas configuráveis e escolha entre segurar e alternar.

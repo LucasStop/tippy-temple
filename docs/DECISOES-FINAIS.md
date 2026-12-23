@@ -18,6 +18,18 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Pino e colunas | Pino de 32 m e colunas de 64 m, para a ponta de baixo não aparecer; rachaduras de 21 a 27 m da base, com pedaços faltando nos estágios 2 e 3 | O disco esconde o topo do pino | `art/generator/props.js` |
 | Máscara | Sem o brilho animado pedido no DESIGN 3.4 | Fica para os efeitos (F04) | Criar o efeito em `game/` |
 | Conexão | Direta quando possível | Menor atraso; em troca, quem está na sala pode descobrir o IP dos outros | Ligar a retransmissão (`relay_only`) |
+| Criar e entrar (T02) | Uma tela para criar e outra para entrar, com um botão para trocar | Um botão principal por tela | Juntar as duas |
+| Quantidade de jogadores | Escolhida ao criar, de 2 a 4; começa em 4 | A sala aceita até 4 | Trocar o valor inicial |
+| Começar partida | Botão só do anfitrião, ligado com 2 ou mais prontos. Hoje o jogo começa sozinho quando a sala enche | Permite jogar sem esperar quem não veio | Tirar o botão e manter o início automático |
+| Entrar no meio da partida | Tela de espera com quem está jogando e quantas relíquias já foram entregues | Mostra que não travou | Trocar por só um aviso |
+| Botão de pausa no HUD | Nenhum; só Esc ou Start | O HUD mostra apenas nível, relíquias e avisos | Pôr um botão no canto |
+| Nível de bolha | Bolha no lado alto e seta para o lado baixo | Bolha de verdade sobe, e a US-09 pede o lado baixo | Mover a bolha para o lado baixo |
+| Opções (T05) | Três abas: som, jogo e teclas | Cabe com texto a 150% | Lista única com rolagem |
+| Conflito de tecla | Oferece trocar as duas ou cancelar | Ninguém fica sem tecla | Recusar a tecla repetida |
+| Sair | Sair do jogo e sair da sala antes da partida não pedem confirmação | Só sair da partida pede (`DESIGN.md` §6) | Pedir confirmação |
+| Onde cada falha aparece | Erro de criar ou entrar fica no próprio formulário; o que tira o jogador da sala ou da partida, e a falta da biblioteca ou das chaves da Epic, abre diálogo sobre o menu | Quem está preenchendo corrige ali mesmo | Levar tudo para diálogo |
+| Aviso de queda do host | Diz que a partida acabou e quanto ouro foi guardado (metade do entregue, como na derrota) | O GDD grava como derrota | Tirar o valor do texto |
+| Lugar dos avisos no HUD | Avisos no alto, ao centro, abaixo da altura dos painéis de relíquias e de vaga; legenda de som no canto de baixo, à direita | Não cobre as relíquias nem o nível | Mudar no protótipo |
 | Logo | Palavras em maiúsculas (dourado e vermelho) sobre o disco e o pino, sem personagem nem máscara do esboço | Lê melhor pequeno e serve sobre céu ou creme | Editar `art/ui/render.py` e rodar de novo |
 | Ícone do aplicativo | Máscara de ouro sem a base escura, sobre o disco inclinado e o pino, sem texto | Poucas formas grandes, legível em 32 px | Editar `app_icon` em `art/ui/render.py` |
 | Ícones de botão | Desenho próprio: Xbox em disco cinza, Switch em disco claro, PlayStation em disco roxo; nenhuma cor ou logotipo das marcas | Distingue as famílias sem copiar marca | Editar `art/ui/icons.py` |

@@ -15,6 +15,8 @@ var elapsed: float = 0.0
 var result: MatchRules.Result = MatchRules.Result.NONE
 var gold: int = 0
 
+## Quem começou a partida, mesmo que já tenha saído.
+var _ids: Array[int] = []
 ## Jogadores no início: a rigidez não muda quando alguém cai da rede.
 var _starting_players: int
 ## Quem saiu e ainda espera o passo para largar a carga.
@@ -24,6 +26,7 @@ var _ramp: Array[MeshInstance3D] = []
 
 
 func _init(ids: Array[int]) -> void:
+	_ids = ids.duplicate()
 	_starting_players = ids.size()
 	_build()
 	for order: int in ids.size():
@@ -41,6 +44,7 @@ func _init(ids: Array[int]) -> void:
 func _add_netfox() -> void:
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
+	only_for_players(sync.visibility_filter)
 	sync.properties = [":tilt", ":elapsed", ":result", ":gold"]
 	var moving: Array[String] = [":tilt"]
 	for item: Item in items:
@@ -62,6 +66,11 @@ func _on_tick(delta: float, _tick: int) -> void:
 	_dismiss_leaving()
 	if is_multiplayer_authority():
 		step(delta)
+
+
+## Quem espera na sala não tem este templo, e a rede não deve mandá-lo a ele.
+func only_for_players(filter: PeerVisibilityFilter) -> void:
+	filter.add_visibility_filter(_ids.has)
 
 
 func step(delta: float) -> void:

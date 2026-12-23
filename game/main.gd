@@ -17,10 +17,12 @@ const REASONS: Dictionary[Session.Reason, String] = {
 	Session.Reason.LEFT: "você saiu",
 	Session.Reason.HOST_LEFT: "o anfitrião saiu",
 	Session.Reason.CONNECT_FAILED: "não foi possível conectar",
-	Session.Reason.REFUSED: "sala cheia ou em partida",
+	Session.Reason.REFUSED: "sala cheia",
 }
 ## Quanto a janela espera a Epic apagar a sala antes de fechar assim mesmo.
 const CLOSE_SECONDS: float = 3.0
+## Espera extra, no começo da rodada, por quem ainda acerta o relógio.
+const SYNC_GRACE: float = 2.0
 const FAILURES: Dictionary[EosRoom.Failure, String] = {
 	EosRoom.Failure.NO_ADDON: "este jogo veio sem a biblioteca da Epic",
 	EosRoom.Failure.NO_CREDENTIALS: "este jogo veio sem as chaves da Epic",
@@ -151,7 +153,9 @@ func _open_online(code: String, relay_only: bool) -> void:
 	var failure: EosRoom.Failure
 	if code == "":
 		_gather()
-		room.max_players = _players
+		# Quem caiu ainda ocupa lugar na Epic por um tempo; com folga, ele volta logo.
+		# O teto de verdade é o da `Session`.
+		room.max_players = _players + Session.SPARE_SLOTS
 		failure = await room.host(relay_only)
 	else:
 		failure = await room.join(code, relay_only)
@@ -177,21 +181,27 @@ func _on_player_left(id: int) -> void:
 		arena.remove_player(id)
 
 
-## Só no host. Sala cheia fica trancada; a rodada começa quando todos acertaram o
-## relógio.
+## Só no host. Sala cheia fica trancada; a primeira rodada começa quando ela enche
+## e todos acertaram o relógio. Quem ocupa uma vaga depois espera a seguinte.
 func _on_room_changed(_id: int) -> void:
-	if arena != null:
-		return
-	var guests: PackedInt32Array = multiplayer.get_peers()
-	session.locked = guests.size() >= _players - 1
-	if not session.locked:
-		return
-	for guest: int in guests:
-		if not NetworkTime.is_client_synced(guest):
-			return
+	session.locked = multiplayer.get_peers().size() >= _players - 1
+	if arena == null and session.locked and _ready_ids().size() >= _players:
+		_begin_for(_ready_ids(), 1)
+
+
+## O host e os convidados que já acertaram o relógio.
+func _ready_ids() -> PackedInt32Array:
 	var ids: PackedInt32Array = [1]
-	ids.append_array(guests)
-	_begin_round.rpc(ids, 1)
+	for guest: int in multiplayer.get_peers():
+		if NetworkTime.is_client_synced(guest):
+			ids.append(guest)
+	return ids
+
+
+## Só a quem joga: os outros montariam um templo sem o próprio boneco.
+func _begin_for(ids: PackedInt32Array, round_number: int) -> void:
+	for id: int in ids:
+		_begin_round.rpc_id(id, ids, round_number)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -214,25 +224,35 @@ func _process(delta: float) -> void:
 	if arena == null:
 		_show(_waiting())
 		return
-	var ids: Array[int] = []
 	for player: Player in arena.players:
 		player.input.view_yaw = view.yaw()
-		ids.append(player.id)
-	_show(status())
+	_show(status() + _vacancy())
 	# Só o host conta a espera: os outros recebem a rodada nova.
 	if arena.result != MatchRules.Result.NONE and multiplayer.is_server():
 		_ended_for += delta
-		if _ended_for >= arena.balance.restart_after:
-			_begin_round.rpc(PackedInt32Array(ids), _round + 1)
+		# Quem acabou de entrar ganha um tempo curto para acertar o relógio; sem ele,
+		# perderia mais uma partida inteira.
+		var late: bool = _ready_ids().size() <= multiplayer.get_peers().size()
+		if _ended_for >= arena.balance.restart_after + (SYNC_GRACE if late else 0.0):
+			_begin_for(_ready_ids(), _round + 1)
 
 
 func _waiting() -> String:
+	if not multiplayer.is_server():
+		return "Esperando a próxima partida"
 	if room == null:
 		return "Esperando jogadores"
 	if room.code != "":
 		return "Sala %s | esperando jogadores" % room.code
 	# Sem código e com a sessão aberta, a Epic desfez a sala e ninguém mais entra.
 	return "A sala caiu, abra outra" if session.is_open() else "Falando com a Epic"
+
+
+## Com vaga no meio da partida, o código continua à vista para quem quiser voltar.
+func _vacancy() -> String:
+	if room == null or room.code == "" or not multiplayer.is_server() or session.locked:
+		return ""
+	return " | sala %s" % room.code
 
 
 func status() -> String:

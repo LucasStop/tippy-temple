@@ -58,6 +58,19 @@ O protótipo não usa a física da engine: andar, cair e deslizar são contas de
 
 Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeiros 2 m da ponte a posição passa de um referencial ao outro aos poucos (`Tilt.frame`), para ninguém saltar ao cruzar a porta. Isso só muda o desenho.
 
+### Arte na partida
+| Peça | Papel |
+|---|---|
+| `Temple` (`game/temple.gd`) | Cenário: disco, pino, ponte, porta, nível de bolha e fundo. Lê `tilt`, `elapsed` e `frame` do `Arena`; não depende dos jogadores |
+| `Avatar` (`game/avatar.gd`) | Modelo do `Player` e escolha da animação. `Player.look` (ordem de entrada, resto por 4) diz qual |
+| `Item` | Modelo da relíquia; carregada, segue o pivô `hold` do `Avatar` sem trocar de pai |
+| `Fx` (`game/fx.gd`) | Partículas de um disparo; `Options.current.reduce_motion` desliga todas menos a entrega, que encolhe |
+| `Models` (`game/models.gd`) | Instancia um `.glb` com o material `toon` |
+
+Animação e efeito saem da mudança do estado replicado, observada em `_process`, nunca de `Arena.step`: o convidado vê o mesmo. Nada disso escreve estado. A exceção é o agachar dos outros: os comandos deles não chegam ao convidado, só ao anfitrião.
+
+`Arena.new` já desenha os materiais e dispara uma vez cada partícula (`Fx.warm_up`), então o aquecimento de `Main` compila tudo.
+
 ### Partida (US-01 a US-05)
 1. O host soma pesos e posições a cada passo fixo e pede a `core/` o novo ângulo.
 2. O disco gira como corpo cinemático, com velocidade limitada.

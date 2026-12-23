@@ -16,7 +16,7 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Nomes dos nós | Pivô com o nome limpo (`head`); malha com `_mesh`, inclusive na Cartógrafa | A Godot não repete nomes no mesmo modelo | `art/generator/characters.js` |
 | Agachar | Perna encurtada e corpo mais baixo | O boneco não tem joelho | Animação `crouch` |
 | Pino e colunas | Pino de 32 m e colunas de 64 m, para a ponta de baixo não aparecer; rachaduras de 21 a 27 m da base, com pedaços faltando nos estágios 2 e 3 | O disco esconde o topo do pino | `art/generator/props.js` |
-| Máscara | Sem o brilho animado pedido no DESIGN 3.4 | Fica para os efeitos (F04) | Criar o efeito em `game/` |
+| Máscara | Textura sem brilho animado; o brilho é uma partícula (F04) | Basta para o DESIGN 3.4 e não mexe no modelo | `_sparkle` em `game/item.gd` |
 | Conexão | Direta quando possível | Menor atraso; em troca, quem está na sala pode descobrir o IP dos outros | Ligar a retransmissão (`relay_only`) |
 | Criar e entrar (T02) | Uma tela para criar e outra para entrar, com um botão para trocar | Um botão principal por tela | Juntar as duas |
 | Quantidade de jogadores | Escolhida ao criar, de 2 a 4; começa em 4 | A sala aceita até 4 | Trocar o valor inicial |
@@ -52,6 +52,12 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Fim de sala | O templo fica congelado até `leave()`; quem decide quando voltar é a tela | Dá para mostrar o motivo sobre o jogo parado | Chamar `leave()` em `_on_ended` (`game/main.gd`) |
 | Abrir com sala aberta | Toda abertura sai antes da sala atual, sem perguntar | O menu não precisa controlar a ordem | Recusar em `_new_session` |
 | Música | Sementes 404 (templo) e 77 (menu), escolhidas entre 12 candidatas pela emenda da repetição | Ninguém ouviu: a escolha foi só por medida | Trocar a semente em `art/music/README.md` |
+| Vão da porta no desenho | Postes, viga, tábuas e corrimão abrem 0,65 m além de `door_half_width` | Sem isso o boneco atravessa o poste; a regra não muda | `CLEARANCE` em `game/temple.gd` |
+| Relíquia nas mãos | Encolhida para 80 a 85% e abaixo do pivô `hold` | No pivô, cobria o rosto | `IN_HANDS` em `game/item.gd` |
+| Agachar dos outros | Só aparece para o anfitrião e para quem agachou | Os comandos não são repassados aos convidados; replicar custa uma propriedade de rede | Sincronizar `walker.crouch` no `Player` |
+| Rachadura do pino | Quatro faixas iguais entre o limite inicial e o mínimo | Há quatro modelos | `Temple.pin_stage` |
+| Fundo | Seis colunas fixas, topo baixo, névoa em faixas | A da frente nunca cobre o disco em nenhum giro | `COLUMNS` em `game/temple.gd` |
+| Nível de bolha no chão | Afundado 6 cm | Para não engolir os pés de quem passa | `level.position.y` em `game/temple.gd` |
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.

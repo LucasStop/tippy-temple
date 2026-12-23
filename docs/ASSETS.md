@@ -74,7 +74,7 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 | A13 | Pino, com três estágios de rachadura | fatia | feito, revisão final pendente |
 | A14 | Porta e ponte fixa | fatia | feito, revisão final pendente |
 | A15 | Nível de bolha do centro | fatia | feito, revisão final pendente |
-| A16 | Colunas de fundo, névoa e horizonte | fatia | colunas: feito, revisão final pendente; névoa e horizonte a fazer |
+| A16 | Colunas de fundo, névoa e horizonte | fatia | feito, revisão final pendente (névoa e horizonte por `game/shaders/backdrop.gdshader`) |
 | A17 | Templo Alagado: piso, água e calha | depois | a fazer |
 | A18 | Templo de Dois Andares: piso superior e escada | depois | a fazer |
 
@@ -82,10 +82,10 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
-| F01 | Poeira de passo e de escorregão | fatia | a fazer |
+| F01 | Poeira de passo e de escorregão | fatia | pouso e escorregão: feito, revisão final pendente (`game/fx.gd`); passo a fazer |
 | F02 | Poeira e tremor de perigo | fatia | a fazer |
-| F03 | Lascas do pino e do templo virando | fatia | a fazer |
-| F04 | Brilho de relíquia e de entrega | fatia | a fazer |
+| F03 | Lascas do pino e do templo virando | fatia | pó da rachadura do pino: feito, revisão final pendente; templo virando a fazer |
+| F04 | Brilho de relíquia e de entrega | fatia | máscara e entrega: feito, revisão final pendente (`game/fx.gd`) |
 | U01 | Logo final em português e inglês, ícone do aplicativo | fatia | feito, revisão final pendente |
 | U02 | Ícones: quatro símbolos, relíquias, avisos, teclas e botões | fatia | feito, revisão final pendente |
 | U03 | Fontes Fredoka e Nunito (OFL) | fatia | feito, revisão final pendente |
@@ -148,6 +148,7 @@ Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na 
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*`, `design/screenshots/modelos/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
 | `design/prototypes/telas.html`, `design/screenshots/prototipo/*` | Projeto | Direitos reservados | Sim: protótipo escrito pelo Claude; o fundo é a `b00-cena.png` embutida | |
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
+| `design/screenshots/jogo/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | Regerado por `tests/visual/game_shots.tscn` |
 | `art/ui/icons.py`, `assets/ui/icons/*.png` | Projeto | Direitos reservados | Sim: desenho escrito pelo Claude em um script Python | |
 | `art/ui/render.py`, `assets/ui/logo_pt.png`, `assets/ui/logo_en.png`, `assets/ui/app_icon.png`, `design/screenshots/interface/*` | Projeto | Direitos reservados | Sim: SVG escrito pelo Claude e renderizado no Chrome | Letras em Fredoka |
 | `assets/fonts/Fredoka.ttf` | [The Fredoka Project Authors](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | [OFL 1.1](../assets/fonts/OFL-Fredoka.txt) | Não | Só o nome do arquivo. SHA-256 `2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8` |

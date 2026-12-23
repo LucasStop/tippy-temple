@@ -48,10 +48,8 @@ jobs:
       # Salto na tela só é relatado aqui: depende da carga da máquina (#10).
       - name: Rede entre instâncias
         run: |
-          python3 tests/e2e/udp_proxy.py --selftest & proxy=$!
-          python3 tests/e2e/session_drop.py & drop=$!
-          wait "$proxy"
-          wait "$drop"
+          python3 tests/e2e/udp_proxy.py --selftest
+          python3 tests/e2e/session_drop.py
           tests/e2e/two_players.sh report
 
   export:

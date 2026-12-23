@@ -43,7 +43,8 @@ func _ready() -> void:
 	add_child(view)
 	var options: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
-		options[argument.get_slice("=", 0)] = argument.substr(argument.find("=") + 1)
+		var key: String = argument.get_slice("=", 0)
+		options[key] = argument.substr(key.length() + 1)
 	if options.has("--e2e") and ResourceLoader.exists(E2E_DRIVER):
 		add_child((load(E2E_DRIVER) as GDScript).new())
 	if options.has("--host") or options.has("--join"):
@@ -77,7 +78,8 @@ func _open_room(options: Dictionary[String, String]) -> void:
 	session.ended.connect(_on_ended)
 	var port: String = options.get("--port", str(Session.PORT))
 	# Porta 0 abriria uma qualquer, que o convidado não teria como saber.
-	if not port.is_valid_int() or port.to_int() <= 0:
+	var valid: bool = port.is_valid_int() and port.to_int() > 0 and port.to_int() <= 65535
+	if not valid or options.get("--join", "x") == "":
 		_on_ended(Session.Reason.CONNECT_FAILED)
 		return
 	var error: Error

@@ -30,7 +30,10 @@ func test_arrivals_beyond_capacity_are_refused_while_unlocked() -> void:
 		guest.ended.connect(func(reason: Session.Reason) -> void: refused.append(reason))
 		assert_int(guest.join("127.0.0.1", port)).is_equal(OK)
 	var limit: int = Time.get_ticks_msec() + WAIT_MS
-	while refused.size() < 2 and Time.get_ticks_msec() < limit:
+	# O aceito leva mais idas e voltas para entrar do que os outros para sair.
+	while refused.size() < 2 or host.multiplayer.get_peers().is_empty():
+		if Time.get_ticks_msec() > limit:
+			break
 		await get_tree().process_frame
 	assert_array(refused).is_equal([Session.Reason.REFUSED, Session.Reason.REFUSED])
 	assert_array(host.multiplayer.get_peers()).has_size(1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Partidas entre instâncias da Godot por ENet, com o proxy de 100 ms no meio.
 
-  two_players.py         três salas em sequência (dois, quatro, host morto) e porta inválida
+  two_players.py         três salas em sequência (dois, quatro, host morto) e argumentos inválidos
   two_players.py jump    salto proposital de 1 m: tem de FALHAR
   two_players.py report  salto só é relatado, não reprova (CI): depende da carga da máquina
 
@@ -161,12 +161,21 @@ def host_killed(name):
     return failures
 
 
-def bad_port(name):
-    host = game("--host", "--port=abc")
-    expect(host, "E2E ended CONNECT_FAILED", 15.0)
+def bad_arguments(name):
+    wrong = [("--host", "--port=abc"), ("--host", "--port=65536"), ("--host", "--port"), ("--join",)]
+    sides = [(" ".join(arguments), game(*arguments)) for arguments in wrong]
     failures = []
-    finish(name, [("host", host)], failures)
+    for _, process in sides:
+        expect(process, "E2E ended CONNECT_FAILED", 15.0)
+    finish(name, sides, failures)
     return failures
+
+
+def stop_all():
+    while STARTED:
+        process = STARTED.pop()
+        process.kill()
+        process.wait()
 
 
 def main():
@@ -175,7 +184,7 @@ def main():
     jump = sys.argv[1:] == ["jump"]
     scenarios = [(match, "dois", 2, jump)]
     if not jump:
-        scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (bad_port, "porta inválida")]
+        scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (bad_arguments, "argumentos inválidos")]
     failures = []
     # Uma sala por vez: instâncias demais travam quadros, e travada vira salto.
     try:
@@ -184,9 +193,9 @@ def main():
                 failures += run(*arguments)
             except SystemExit as stopped:
                 failures.append(str(stopped).removeprefix("FALHOU: "))
+            stop_all()
     finally:
-        for process in STARTED:
-            process.kill()
+        stop_all()
     for failure in failures:
         print("FALHOU:", failure)
     sys.exit(1 if failures else 0)

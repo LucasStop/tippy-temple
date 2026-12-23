@@ -152,3 +152,28 @@ func test_crouching_travels_with_the_state() -> void:
 	_player.input.crouch = true
 	_player.simulate(0.03)
 	assert_bool(_player.crouching).is_true()
+
+
+## Interrompida por um pulo, a animação de pegar não volta no pouso.
+func test_a_jump_ends_the_pick_animation() -> void:
+	_take(LARGE)
+	assert_str(_see()).is_equal(&"pick")
+	_player.pos.y = 0.5
+	assert_str(_see()).is_equal(&"jump")
+	_player.pos.y = 0.0
+	assert_str(_stand()).is_equal(&"carry")
+
+
+## Entre dois passos da rede o pouso pode ser visto só um pouco acima do zero.
+func test_landing_is_seen_between_two_steps() -> void:
+	_player.pos.y = 0.5
+	_see()
+	var before: int = _arena.find_children("*", "CPUParticles3D", true, false).size()
+	_player.pos.y = 0.005
+	_see()
+	assert_int(_arena.find_children("*", "CPUParticles3D", true, false).size()).is_greater(before)
+
+
+func test_coming_back_to_the_bridge_is_not_a_walk() -> void:
+	_player.pos += Vector3(4, 0, 0)
+	assert_str(_see()).is_equal(&"idle")

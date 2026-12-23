@@ -87,5 +87,5 @@ func _sparkle(delta: float) -> void:
 	if _sparkle_in > 0.0:
 		return
 	_sparkle_in = SPARKLE_EVERY
-	var spot: Vector3 = Vector3(randf_range(-0.45, 0.45), randf_range(0.4, 1.1), 0.3)
-	Fx.burst(arena, Fx.Kind.SPARKLE, transform * spot)
+	var spot: Vector3 = Vector3(randf_range(-0.45, 0.45), randf_range(0.4, 1.1), -0.3)
+	Fx.burst(arena, Fx.Kind.SPARKLE, transform * _model.transform * spot)

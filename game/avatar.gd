@@ -16,6 +16,11 @@ const BLEND: float = 0.1
 const WALKING: float = 0.5
 ## Entre dois passos da rede a posição pode repetir; não é parar.
 const STOP_AFTER: float = 0.1
+## Altura até onde o boneco está no chão: entre dois passos da rede a posição é
+## interpolada e pode não passar pelo zero.
+const FLOOR: float = 0.01
+## Metros num quadro que só acontecem na volta à ponte.
+const JUMP_CUT: float = 1.0
 const DUST_EVERY: float = 0.15
 
 ## Pivô onde vai a relíquia.
@@ -54,7 +59,8 @@ func _process(delta: float) -> void:
 	var at: Vector3 = _player.pos
 	var step: Vector2 = Vector2(at.x - _last.x, at.z - _last.z)
 	_last = at
-	_still_for = 0.0 if step.length() > WALKING * delta else _still_for + delta
+	var walked: bool = step.length() > WALKING * delta and step.length() < JUMP_CUT
+	_still_for = 0.0 if walked else _still_for + delta
 	var moving: bool = _still_for < STOP_AFTER
 	var fallen: bool = _player.place() == Walker.Place.FALLEN
 	_watch_load(fallen)
@@ -66,7 +72,7 @@ func _process(delta: float) -> void:
 	var sliding: bool = (
 		moving
 		and _player.place() == Walker.Place.DISC
-		and at.y == 0.0
+		and at.y <= FLOOR
 		and arena.tilt.length() > arena.slip()
 	)
 	_turn(step, held, moving)
@@ -76,7 +82,7 @@ func _process(delta: float) -> void:
 		next = &"cheer"
 	elif fallen:
 		next = &"fall"
-	elif at.y > 0.01:
+	elif at.y > FLOOR:
 		next = &"jump"
 	elif _one_shot != &"":
 		next = _one_shot
@@ -93,6 +99,9 @@ func _process(delta: float) -> void:
 		paused = not moving
 	elif moving:
 		next = &"walk"
+	# Interrompida, a animação não avisa que acabou, e voltaria a tocar no pouso.
+	if next != _one_shot:
+		_one_shot = &""
 	_play(next, paused)
 
 
@@ -117,7 +126,7 @@ func _watch_load(fallen: bool) -> void:
 func _watch_floor(at: Vector3, fallen: bool) -> void:
 	if at.y > 0.05:
 		_airborne = true
-	elif _airborne and at.y == 0.0 and not fallen:
+	elif _airborne and at.y >= 0.0 and at.y <= FLOOR and not fallen:
 		_airborne = false
 		_dust(Fx.Kind.LAND)
 	elif at.y < 0.0:
@@ -144,7 +153,7 @@ func _turn(step: Vector2, held: Item, moving: bool) -> void:
 		toward = Vector2(camera.global_basis.z.x, camera.global_basis.z.z)
 	elif held != null and held.cargo.is_statue():
 		toward = Vector2(held.pos.x - _player.pos.x, held.pos.z - _player.pos.z)
-	elif moving and step.length() > 0.001 and step.length() < 1.0:
+	elif moving and step.length() > 0.001 and step.length() < JUMP_CUT:
 		toward = step
 	if not toward.is_zero_approx():
 		_yaw = atan2(-toward.x, -toward.y)

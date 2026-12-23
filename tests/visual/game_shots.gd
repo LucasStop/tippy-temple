@@ -27,6 +27,7 @@ func _ready() -> void:
 func _run() -> void:
 	# Caminho que não existe: `main` carrega os padrões e nada é gravado.
 	Options.path = "user://capture-options.cfg"
+	ProgressFile.path = ""
 	DirAccess.make_dir_recursive_absolute(OUT)
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	_main = (load("res://game/main.tscn") as PackedScene).instantiate()
@@ -34,6 +35,7 @@ func _run() -> void:
 	await _frames(5)
 	# Sem o passo de rede, quem manda no estado é este script.
 	NetworkTime.stop()
+	_main.set_process(false)
 	if "--fps" in OS.get_cmdline_user_args():
 		await _measure()
 	else:

@@ -236,7 +236,7 @@ func _motion() -> void:
 		_face_camera(player)
 	await _frames(3)
 	_arena.players[0].pos.y = 1.2
-	_arena.players[1].input.crouch = true
+	_arena.players[1].crouching = true
 	_carry(SMALL, 2)
 	await _seconds(0.35)
 	await _save("jump_crouch_pick")

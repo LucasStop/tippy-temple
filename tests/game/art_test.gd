@@ -65,9 +65,9 @@ func test_movement_chooses_the_animation() -> void:
 	assert_str(_player.avatar.clip).is_equal("idle")
 	assert_str(_walk()).is_equal("walk")
 	assert_str(_stand()).is_equal("idle")
-	_player.input.crouch = true
+	_player.crouching = true
 	assert_str(_see()).is_equal("crouch")
-	_player.input.crouch = false
+	_player.crouching = false
 	_player.pos.y = 0.8
 	assert_str(_see()).is_equal("jump")
 	_player.pos.y = -2.0
@@ -141,3 +141,14 @@ func test_every_burst_of_a_kind_shares_its_material() -> void:
 	var first: Fx = Fx.burst(_arena, Fx.Kind.LAND, Vector3.ZERO)
 	var second: Fx = Fx.burst(_arena, Fx.Kind.LAND, Vector3.ZERO)
 	assert_object((second.mesh as BoxMesh).material).is_same((first.mesh as BoxMesh).material)
+
+
+## Os comandos de um convidado não chegam aos outros: agachar vai no estado.
+func test_crouching_travels_with_the_state() -> void:
+	var sync: RollbackSynchronizer = (
+		_player.find_children("*", "RollbackSynchronizer", true, false)[0]
+	)
+	assert_array(sync.state_properties).contains([":crouching"])
+	_player.input.crouch = true
+	_player.simulate(0.03)
+	assert_bool(_player.crouching).is_true()

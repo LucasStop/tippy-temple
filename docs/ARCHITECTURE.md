@@ -14,12 +14,12 @@ Status: aprovada em 2026-12-22
 
 | Parte | Responsabilidade | Tecnologia | Pasta | Depende de | Dado sensível? |
 |---|---|---|---|---|---|
-| Regras | Peso, inclinação, fim de partida, ouro, formato do progresso | GDScript puro, sem nó de cena | `core/` | nada | não |
+| Regras | Peso, inclinação, fim de partida, ouro | GDScript puro, sem nó de cena | `core/` | nada | não |
 | Partida | Templo, personagem, relíquias, câmera, efeitos | Cenas da Godot | `game/` | Regras, Rede | não |
 | Controle USB no Mac | Ler controles com fio do protocolo do Xbox 360, que o macOS não mostra à Godot | Extensão em C com IOKit; os bytes viram eventos em `game/usb_pad.gd` | `native/xpad/` | macOS | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
 | Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
-| Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
+| Progresso e opções | Ler e gravar arquivos locais, formato e conversão do progresso | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
 | Arte e áudio | Originais e arquivos prontos | Blockbench, Pixelorama, Earshot | `art/`, `assets/` | [ASSETS](ASSETS.md) | não |
 | CI e exportação | Verificar e gerar os três builds | GitHub Actions | `.github/` | Godot | credenciais em secrets |
 
@@ -94,6 +94,9 @@ Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 | `play_alone()` | Templo de um jogador |
 | `host_enet(porta, jogadores)`, `join_enet(endereço, porta)` | Sala por IP direto |
 | `host_online(jogadores, relay_only)`, `join_online(código, relay_only)` | Sala pela Epic |
+| `open_menu()` | Só o templo de fundo, sem sala nem jogador |
+| `create_room(jogadores)`, `join_room(código)` | Sala do menu: espera `start_match()`. Pela Epic, ou por ENet com `--enet[=ENDEREÇO]` (só para testar o menu sem as chaves; o código é `LOCAL`) |
+| `can_start()`, `start_match()` | Começo da partida pelo host, com 2 ou mais prontos; as rodadas seguintes vêm sozinhas |
 | `leave()` | Sai do que estiver aberto, inclusive de uma abertura ainda em andamento. Não emite `ended` |
 
 Toda abertura sai antes do que estiver aberto. Os sinais:
@@ -102,6 +105,10 @@ Toda abertura sai antes do que estiver aberto. Os sinais:
 - `ended(reason)`: a sala acabou sozinha ou não abriu. O templo fica congelado até `leave()`.
 - `round_started(round_number)`: o templo da rodada foi montado.
 - `round_ended(result, gold)`: o host anuncia por RPC confiável, porque o resultado e o ouro replicados podem chegar incompletos.
+
+`main.lobby` (`GameLobby`, `game/lobby.gd`) é a lista da sala: apelido, personagem, pronto, na rodada, relíquias entregues. O host é o dono e manda a lista inteira por RPC confiável a cada mudança; o convidado só pede o próprio apelido, que o host limpa. O personagem é da pessoa até ela sair, e vai junto do começo de cada rodada.
+
+`PlayerInput.blocked` para o personagem e a câmera de quem abriu um menu por cima da partida; o jogo dos outros segue.
 
 Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 
@@ -132,7 +139,10 @@ Não há banco de dados.
 
 - **Gravação segura:** escrever em arquivo temporário, copiar o atual para `.bak`, trocar pelo novo. Se o principal não abrir, usar o `.bak`.
 - **Opções:** gravadas em arquivo temporário e trocadas, sem `.bak` nem `version`: perder o arquivo só volta ao padrão. `Options.current` guarda volumes (barramentos `Music` e `Sfx` em `default_bus_layout.tres`), idioma, texto, movimento, tela cheia, alternar, legendas e apelido; `apply` e o sinal `changed` avisam quem usa. Teclas e botões trocados vivem no `InputMap` (`game/controls.gd`) e só o que difere do padrão vai para o arquivo. O autoload `LastDevice` (`game/input_device.gd`) diz qual aparelho foi usado por último.
-- **Versão:** o arquivo de progresso tem o campo `version`; cada mudança de formato leva uma função de conversão e um teste com arquivo antigo. Arquivo de versão mais nova não é sobrescrito.
+- **Versão:** o arquivo tem o campo `version`; cada mudança de formato leva uma função de conversão (`ProgressFile.upgrade`) e um teste com arquivo antigo em `tests/fixtures/`. Arquivo de versão mais nova não é sobrescrito, nem a cópia.
+- **Conteúdo inválido:** tipo errado, negativo, fracionário ou acima de 1 bilhão contam como arquivo estragado; sem principal nem cópia, começa do zero. Arquivo acima de 1 MiB não é lido e vale como versão mais nova: não é sobrescrito.
+- **Quando grava** (`game/save/progress_keeper.gd`, filho de `Main`): uma vez por rodada, só quem está no templo, quando o anfitrião anuncia o resultado. Host que sai no meio grava derrota para todos; convidado que sai no meio não grava nada.
+- **Testes:** sem janela o caminho é vazio e nada é lido nem gravado; o teste troca `ProgressFile.path` por um arquivo temporário.
 - **Trapaça:** dá para editar o arquivo. Aceito, porque não há ranking nem disputa.
 - **Quando um banco faria sentido:** progresso entre plataformas, ranking protegido ou loja. Nada disso está previsto.
 

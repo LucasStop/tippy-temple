@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Partidas entre instâncias da Godot por ENet, com o proxy de 100 ms no meio.
 
-  two_players.py         salas em sequência (dois, sala reaberta, quatro, host morto, convidado morto) e argumentos inválidos
+  two_players.py         salas em sequência (dois, sala do menu, sala reaberta, quatro, host morto, convidado morto) e argumentos inválidos
   two_players.py jump    salto proposital de 1 m: tem de FALHAR
   two_players.py five    cinco partidas inteiras seguidas, com dois jogadores
   two_players.py report  salto só é relatado, não reprova (CI): depende da carga da máquina
@@ -137,6 +137,36 @@ def match(name, players, rounds=2, jump=False):
     return failures
 
 
+def menu_room(name):
+    """Sala para quatro aberta como o menu faz: começa com dois, a pedido do host."""
+    host_port, proxy_port = port(), port()
+    proxy = start(
+        sys.executable, "-u", PROXY, "--port", str(proxy_port),
+        "--target", f"127.0.0.1:{host_port}", "--delay-ms", str(DELAY_MS),
+    )  # fmt: skip
+    expect(proxy, "proxy em")
+    host = game("--enet", f"--port={host_port}", "--e2e-menu=2")
+    expect(host, "E2E up")
+    guest = game("--enet", f"--port={proxy_port}", "--e2e-menu=0")
+    sides = [("host", host), ("convidado", guest)]
+    failures = []
+    finish(name, sides, failures)
+    members = ["Anfitrião look=0 playing=true", "Convidado look=1 playing=true"] * 2
+    for role, process in sides:
+        for pattern, expected in (
+            (r"round (\d Arena\d) players=2$", ["1 Arena1", "2 Arena2"]),
+            (r"member (.*)", members),
+            (r"(result=.*)", ["result=VICTORY gold=100"]),
+            (r"(last round ok)", ["last round ok"]),
+        ):
+            got = values(process, pattern)
+            if got != expected:
+                failures.append(f"{name}/{role}: {got}, esperado {expected}")
+    proxy.kill()
+    print(f"{name}: dois de quatro jogaram, com apelido e personagem iguais nos dois lados")
+    return failures
+
+
 def reopened(name):
     """Os dois saem e, no mesmo processo, abrem outra sala com os papéis trocados."""
     host_port, proxy_port, next_proxy_port = port(), port(), port()
@@ -264,7 +294,7 @@ def main():
     five = sys.argv[1:] == ["five"]
     scenarios = [(match, "cinco partidas", 2, 6)] if five else [(match, "dois", 2, 2, jump)]
     if not jump and not five:
-        scenarios += [(reopened, "sala reaberta"), (match, "quatro", 4), (host_killed, "host morto"), (guest_killed, "convidado morto"), (bad_arguments, "argumentos inválidos")]
+        scenarios += [(menu_room, "sala do menu"), (reopened, "sala reaberta"), (match, "quatro", 4), (host_killed, "host morto"), (guest_killed, "convidado morto"), (bad_arguments, "argumentos inválidos")]
     failures = []
     # Uma sala por vez: instâncias demais travam quadros, e travada vira salto.
     try:

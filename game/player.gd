@@ -8,11 +8,10 @@ var walker: Walker = Walker.new()
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
 var id: int
+## Personagem: 0 cartógrafa, 1 mergulhador, 2 cozinheira, 3 carteiro.
+var look: int
 ## Toques de pegar e soltar que o templo ainda não atendeu: true é apertar.
 var acts: Array[bool] = []
-## Qual dos quatro exploradores: 0 cartógrafa, 1 mergulhador, 2 cozinheira,
-## 3 carteiro.
-var look: int = 0
 var avatar: Avatar
 
 ## Estado enviado pela rede, guardado no `walker`.
@@ -31,18 +30,24 @@ var fallen_for: float:
 		return walker.fallen_for
 	set(value):
 		walker.fallen_for = value
+## Vai no estado porque os comandos de um convidado não chegam aos outros.
+var crouching: bool:
+	get:
+		return walker.crouch
+	set(value):
+		walker.crouch = value
 
 var _acting: bool = false
 var _was_below: bool = false
 var _smooth: TickInterpolator = TickInterpolator.new()
 
 
-func _init(in_arena: Arena, peer: int, order: int) -> void:
+func _init(in_arena: Arena, peer: int, order: int, in_look: int) -> void:
 	arena = in_arena
 	id = peer
+	look = posmod(in_look, Avatar.MODELS.size())
 	name = str(id)
 	pos = Vector3(13.0 + floorf(order / 2.0), 0, 0.8 if order % 2 == 0 else -0.8)
-	look = order % Avatar.MODELS.size()
 	input.name = "Input"
 	input.set_multiplayer_authority(id)
 	add_child(input)
@@ -55,7 +60,7 @@ func _add_netfox() -> void:
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	arena.only_for_players(sync.visibility_filter)
-	sync.state_properties = [":pos", ":fall_speed", ":fallen_for"]
+	sync.state_properties = [":pos", ":fall_speed", ":fallen_for", ":crouching"]
 	sync.input_properties = [
 		"Input:move", "Input:jump", "Input:crouch", "Input:act", "Input:toggle_push"
 	]

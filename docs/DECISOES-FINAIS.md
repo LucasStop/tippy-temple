@@ -39,6 +39,11 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Timbre da interface | Marimba nos botões, no pegar, na entrega e no aviso; toque de madeira ao mover o foco | Combina com o tom cômico e ensolarado | Trocar `--voice` em `art/audio/generate.py` |
 | Aviso de perigo | Três batidas de marimba em lá agudo, o efeito mais alto do conjunto | Precisa se distinguir do erro da interface (duas notas graves) | Linha `danger` em `art/audio/generate.py` |
 | Volume dos efeitos | Alvos em RMS (dBFS): perigo -12, passos com peso -17, passos -20, ações e interface -13 a -19, mover o foco -24, repetições -25 a -28. Na loudness momentânea (LUFS) as repetições ficam abaixo de pegar, soltar, cair, rachadura, virada e entrega | Aviso na frente; o que toca o tempo todo fica atrás | Coluna de volume em `art/audio/generate.py` |
+| Progresso antigo | Arquivo sem `version` (só `gold`) é a versão 0 e vira a 1; nenhuma versão publicada o gravou, serve para exercitar a conversão | Ainda não há formato antigo de verdade | `ProgressFile.upgrade` e `tests/fixtures/progress_v0.json` |
+| Convidado que sai no meio | Não ganha ouro, mesmo com relíquias já entregues; quem perde a ligação com o host conta como queda do host e ganha a metade | O GDD só fala da saída do host | `game/save/progress_keeper.gd` |
+| Quem hospeda ou joga sozinho e sai no meio | Sair da sala ou fechar o jogo grava a metade, como derrota | Mesma regra da saída do host | `ProgressKeeper` |
+| Progresso de versão mais nova | O jogo mostra o ouro que entender e não grava; o ouro ganho nessa versão velha se perde. Arquivo acima de 1 MiB conta como versão mais nova, mesmo se for lixo: nada é gravado até ele ser apagado | Nunca estragar o arquivo novo | `ProgressFile.add` |
+| Jogo sem janela | Não lê nem grava o progresso | Teste e E2E nunca tocam no arquivo do jogador | `ProgressFile.path` |
 | Padrão das opções | Volumes em 100%, idioma pelo sistema (português vira pt_BR, o resto en), texto em 100%, janela, segurar, legendas e redução de movimento desligadas | Não muda o jogo de quem nunca abriu as opções | `game/save/options.gd` |
 | Tecla já em uso | A troca é recusada e diz qual ação usa; com confirmação, a outra ação fica com a entrada antiga; se ela fosse ficar sem nenhuma, a troca é recusada. Restaurar o padrão de uma ação também restaura, naquele aparelho, quem estiver usando a entrada padrão dela | Nunca há duas ações na mesma tecla | `Controls.rebind` e `Controls.reset` |
 | O que dá para trocar | Teclas, botões do mouse (menos a roda) e botões do controle; analógico e gatilhos ficam fixos. Trocar o teclado de apontar substitui F e o botão do meio por uma só entrada | Uma entrada por ação é mais fácil de mostrar | `game/controls.gd` |
@@ -48,13 +53,12 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Ouro da coroa | 150 | Entre o vaso (100) e a máscara (250) | `gold` em `core/balance.gd` |
 | Vaso levado sozinho | Com o colega parado na porta, o da esquerda vira o templo desde o começo; o da direita, só com a partida avançada | O peso explica tudo e ninguém resolve sozinho | `layout` ou rigidez em `core/balance.gd` |
 | Dois jogadores, partida demorada | Sem ajuste de número: o plano sem estátuas só aguenta até cerca de 3,5 minutos de conversa; com estátuas não foi testado | Falta playtest para saber quanto as pessoas demoram | `limit_drop_every` ou `limit_min` em `core/balance.gd` |
-| Versão | 0.3.0 em `project.godot` e `export_presets.cfg` | O templo mudou; a sala recusa versões diferentes | Trocar o número |
+| Versão | 0.4.0 em `project.godot` e `export_presets.cfg` | O templo mudou; a sala recusa versões diferentes | Trocar o número |
 | Fim de sala | O templo fica congelado até `leave()`; quem decide quando voltar é a tela | Dá para mostrar o motivo sobre o jogo parado | Chamar `leave()` em `_on_ended` (`game/main.gd`) |
 | Abrir com sala aberta | Toda abertura sai antes da sala atual, sem perguntar | O menu não precisa controlar a ordem | Recusar em `_new_session` |
 | Música | Sementes 404 (templo) e 77 (menu), escolhidas entre 12 candidatas pela emenda da repetição | Ninguém ouviu: a escolha foi só por medida | Trocar a semente em `art/music/README.md` |
 | Vão da porta no desenho | Postes, viga, tábuas e corrimão abrem 0,65 m além de `door_half_width` | Sem isso o boneco atravessa o poste; a regra não muda | `CLEARANCE` em `game/temple.gd` |
 | Relíquia nas mãos | Encolhida para 80 a 85% e abaixo do pivô `hold` | No pivô, cobria o rosto | `IN_HANDS` em `game/item.gd` |
-| Agachar dos outros | Só aparece para o anfitrião e para quem agachou | Os comandos não são repassados aos convidados; replicar custa uma propriedade de rede | Sincronizar `walker.crouch` no `Player` |
 | Rachadura do pino | Quatro faixas iguais entre o limite inicial e o mínimo | Há quatro modelos | `Temple.pin_stage` |
 | Fundo | Seis colunas fixas, topo baixo, névoa em faixas | A da frente nunca cobre o disco em nenhum giro | `COLUMNS` em `game/temple.gd` |
 | Nível de bolha no chão | Afundado 6 cm | Para não engolir os pés de quem passa | `level.position.y` em `game/temple.gd` |

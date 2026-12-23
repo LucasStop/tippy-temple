@@ -21,8 +21,6 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 
 ## Lista de produção
 Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. O estado de cada item está nas tabelas abaixo.
-Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. Além do teste de arte, os efeitos sonoros foram produzidos.
-Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. Depois do teste de arte, os modelos e as animações da fatia foram produzidos e esperam a revisão final.
 
 Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte), **depois** (atualização após o primeiro lançamento). O primeiro lançamento (fase 5) leva só o Templo do Pino e não tem item além dos de teste e fatia. O protótipo da fase 3 usa blocos sem arte.
 
@@ -111,22 +109,8 @@ Para gerar de novo: `python3 art/audio/generate.py` (todos) ou com os nomes. O s
 | S12 | Botões e avisos da interface | `ui_move`, `ui_confirm`, `ui_back`, `ui_error`, `ui_ready` | `tick/wood`; `success/fifth`, `back/step`, `error/fall` e `success/rise` em marimba | fatia | feito, sem escuta humana, revisão final pendente |
 | S13 | Aviso de passar do ângulo de escorregão | `danger` | `warning/pulse` em marimba, nota A5 | fatia | feito, sem escuta humana, revisão final pendente |
 
-| ID | Som | Base no Earshot | Marco | Situação |
+| ID | Música | Origem | Marco | Estado |
 |---|---|---|---|---|
-| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5 | fatia | a fazer |
-| M02 | Música do menu | ACE-Step 1.5 | fatia | a fazer |
-| S01 | Pedra rangendo, em repetição | não existe no catálogo | fatia | montar receita; se ficar ruim, buscar gravação CC0 |
-| S02 | Passo | `step/stone` | fatia | tem base |
-| S03 | Passo com peso | `step/concrete` | fatia | tem base |
-| S04 | Pegar | `pickup/blip` | fatia | tem base |
-| S05 | Soltar | `plate/set` | fatia | tem base |
-| S06 | Arrastar pedra | `slide/panel` | fatia | aproximado; resolver junto com S01 |
-| S07 | Escorregar | `slide/panel` | fatia | aproximado |
-| S08 | Cair | `whoosh/fast` | fatia | tem base |
-| S09 | Rachadura do pino | `break/rock` | fatia | tem base; pedir pelo nome |
-| S10 | Templo virando | receita `rocks_tumbling` | fatia | tem base |
-| S11 | Relíquia entregue | `coin/bright` | fatia | tem base |
-| S12 | Botões e avisos da interface | conjunto `ui` | fatia | a testar |
 | M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5; a camada é percussão feita por script | fatia | feito, sem escuta humana, revisão final pendente |
 | M02 | Música do menu | ACE-Step 1.5 | fatia | feito, sem escuta humana, revisão final pendente |
 | M03, M04 | Música dos outros dois templos | ACE-Step 1.5 | depois | a fazer |

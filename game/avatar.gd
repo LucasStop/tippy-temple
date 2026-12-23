@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 	elif sliding:
 		next = &"slide"
 		_raise_dust(delta)
-	elif _player.input.crouch and not moving:
+	elif _player.crouching and not moving:
 		next = &"crouch"
 	elif held != null:
 		next = &"carry"

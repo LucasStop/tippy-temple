@@ -108,7 +108,18 @@ func start_round(ids: Array[int], round_number: int) -> void:
 		arena.remove_player(id)
 
 
+## O primeiro desenho do templo prepara os shaders e pode travar quase 1 s em quem
+## acabou de instalar. No meio da partida, isso vira salto na tela de todos.
+func _warm_up() -> void:
+	var temple: Arena = Arena.new([1, 2])
+	view.world.add_child(temple)
+	for frame: int in 3:
+		await get_tree().process_frame
+	temple.free()
+
+
 func _open_room(options: Dictionary[String, String]) -> void:
+	await _warm_up()
 	session = Session.new()
 	session.name = "Session"
 	add_child(session)

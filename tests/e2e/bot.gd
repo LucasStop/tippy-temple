@@ -2,18 +2,6 @@ extends Node
 
 ## Robô do E2E: entra no templo, um deles traz uma relíquia pequena (100 de ouro)
 ## e os dois esperam na ponte. Joga só pelas ações do `InputMap`.
-##
-## Ainda NÃO há E2E de partida. O PR 10b precisa:
-## 1. `main.gd` aceitar `--host`, `--join=`, `--port=` e `--players=N` com
-##    `net/session.gd`, e encerrar o `NetworkTime` em `ended`.
-## 2. Em um argumento de teste, adicionar este nó depois de criar a arena, com
-##    `arena`, `me` (o id local) e `fetch` em um único lado.
-## 3. Ligar `InterpolationServer.set_server_enabled(true)`, desligado sem janela,
-##    ANTES de criar a arena: desligado, ele ignora o registro dos objetos.
-## 4. Chamar `jump_meter.gd`.sample a cada quadro, num nó com `process_priority`
-##    alto, para medir depois da interpolação.
-## 5. Cada lado imprimir resultado e ouro (PR 9) e os saltos; `two_players.sh`
-##    compara os dois, com `udp_proxy.py` no meio e um tempo limite.
 
 ## Ponto logo dentro da porta e ponto de espera na ponte.
 const DOOR: Vector2 = Vector2(8.5, 0)

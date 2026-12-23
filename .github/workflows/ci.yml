@@ -42,6 +42,15 @@ jobs:
       - name: Testes
         run: tests/run.sh
 
+      # Salto na tela só é relatado aqui: depende da carga da máquina (#10).
+      - name: Rede entre instâncias
+        run: |
+          python3 tests/e2e/udp_proxy.py --selftest & proxy=$!
+          python3 tests/e2e/session_drop.py & drop=$!
+          wait "$proxy"
+          wait "$drop"
+          tests/e2e/two_players.sh report
+
   export:
     name: Exportação
     runs-on: ubuntu-latest

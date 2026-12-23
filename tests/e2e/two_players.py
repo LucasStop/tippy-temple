@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Partidas entre instâncias da Godot por ENet, com o proxy de 100 ms no meio.
+
+  two_players.py         três salas em sequência (dois, quatro, host morto) e porta inválida
+  two_players.py jump    salto proposital de 1 m: tem de FALHAR
+  two_players.py report  salto só é relatado, não reprova (CI): depende da carga da máquina
+
+Cada instância é `main.gd` com `--e2e` (ver `driver.gd`). Só encerra processos
+que ele mesmo criou.
+"""
+
+import itertools
+import re
+import signal
+import socket
+import sys
+import time
+
+from session_drop import PROXY, ROOT, expect, spawn
+
+DELAY_MS = 50  # por sentido
+HOST_DEATH_LIMIT = 10.0  # US-07
+ERRORS = re.compile(r"SCRIPT ERROR|previously freed|^ERROR:|\[ERR\]")
+PORTS = itertools.count(24600)
+STARTED = []
+REPORT_ONLY = sys.argv[1:] == ["report"]
+# Vários convidados saindo juntos: a Godot avisa um que o ENet já derrubou.
+LEAVING_NOISE = "Unable to send packet on channel 0, max channels: 0"
+
+
+def port():
+    for candidate in PORTS:
+        if candidate > 24699:
+            raise SystemExit("FALHOU: sem porta livre em 24600-24699")
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            try:
+                probe.bind(("0.0.0.0", candidate))
+                return candidate
+            except OSError:
+                pass
+
+
+def start(*command):
+    process = spawn(*command)
+    STARTED.append(process)
+    return process
+
+
+def game(*arguments):
+    # 3600 quadros a 60 fps: a instância morre sozinha se este script for morto.
+    command = ("godot", "--headless", "--path", ROOT, "--quit-after", "3600")
+    return start(*command, "--", "--e2e", *arguments)
+
+
+def room(players, jump=False):
+    host_port, proxy_port = port(), port()
+    proxy = start(
+        sys.executable, "-u", PROXY, "--port", str(proxy_port),
+        "--target", f"127.0.0.1:{host_port}", "--delay-ms", str(DELAY_MS),
+    )  # fmt: skip
+    expect(proxy, "proxy em")
+    extra = ("--e2e-jump",) if jump else ()
+    host = game("--host", f"--port={host_port}", f"--players={players}", *extra)
+    expect(host, "E2E up")
+    guests = [game("--join=127.0.0.1", f"--port={proxy_port}") for _ in range(players - 1)]
+    return proxy, [host, *guests], proxy_port
+
+
+def values(process, pattern):
+    return [found.group(1) for line in process.log if (found := re.search(pattern, line))]
+
+
+def jumps(name, role, process, failures):
+    found = [f"{name}/{role}: {line}" for line in process.log if "E2E JUMP" in line]
+    if REPORT_ONLY:
+        for line in found:
+            print("SALTO (não reprova):", line)
+    else:
+        failures += found
+
+
+def finish(name, sides, failures):
+    """Espera cada lado sair e confere o código e os erros do log."""
+    end = time.monotonic() + 60.0
+    for role, process in sides:
+        try:
+            code = process.wait(max(0.1, end - time.monotonic()))
+        except Exception:
+            failures.append(f"{name}/{role}: não terminou em 60 s")
+            process.kill()
+            code = process.wait()
+        process.reader.join(5.0)
+        if code != 0:
+            failures.append(f"{name}/{role}: saiu com código {code}")
+        done = False  # o ruído só se aceita depois de a partida do host acabar
+        for line in process.log:
+            done = done or line.startswith("E2E done")
+            if ERRORS.search(line) and not (done and role == "host" and LEAVING_NOISE in line):
+                failures.append(f"{name}/{role}: {line}")
+        failures += [f"{name}/{role}: {line}" for line in process.log if "E2E FAIL" in line]
+        jumps(name, role, process, failures)
+
+
+def match(name, players, jump=False):
+    started = time.monotonic()
+    proxy, instances, _ = room(players, jump)
+    roles = ["host"] + [f"convidado{index}" for index in range(1, players)]
+    failures = []
+    finish(name, list(zip(roles, instances)), failures)
+    proxy.kill()
+    worst, rtts, frames = [], [], []
+    for role, process in zip(roles, instances):
+        worst += [float(value) for value in values(process, r"done worst=([\d.]+)")]
+        frames += [int(value) for value in values(process, r"frame_ms=(\d+)")]
+        if values(process, r"(result=.*)") != ["result=VICTORY gold=100"]:
+            got = values(process, r"(result=.*)")
+            failures.append(f"{name}/{role}: resultado {got}, esperado vitória com 100")
+        if not values(process, rf"round 2 (Arena2) players={players}"):
+            failures.append(f"{name}/{role}: a segunda rodada não começou")
+        if not values(process, r"(second round ok)"):
+            failures.append(f"{name}/{role}: a segunda rodada não foi conferida")
+        if role != "host":
+            rtts += [int(value) for value in values(process, r"rtt_ms=(\d+)")]
+    if len(rtts) != players - 1 or min(rtts) < 2 * DELAY_MS:
+        failures.append(f"{name}: latência medida {rtts} ms, configurada {2 * DELAY_MS} ms")
+    print(
+        f"{name}: pior salto {max(worst, default=float('nan')):.3f} m, "
+        f"ida e volta {rtts} ms, maior quadro {max(frames, default=0)} ms, "
+        f"{time.monotonic() - started:.1f} s"
+    )
+    return failures
+
+
+def host_killed(name):
+    proxy, (host, guest), proxy_port = room(2)
+    failures = []
+    expect(guest, "E2E round 1")
+    # Partida em andamento: quem chega depois é recusado.
+    late = game("--join=127.0.0.1", f"--port={proxy_port}")
+    expect(late, "E2E ended REFUSED", 20.0)
+    finish(name, [("atrasado", late)], failures)
+    if values(guest, r"(E2E ended.*|E2E done.*)"):
+        failures.append(f"{name}: a sala caiu antes do kill")
+    killed = time.monotonic()
+    host.kill()  # SIGKILL: nenhum aviso de saída.
+    expect(guest, "E2E ended HOST_LEFT", HOST_DEATH_LIMIT + 5.0)
+    took = time.monotonic() - killed
+    if took > HOST_DEATH_LIMIT:
+        failures.append(f"{name}: convidado levou {took:.1f} s, limite {HOST_DEATH_LIMIT} s")
+    finish(name, [("convidado", guest)], failures)
+    host.wait()
+    host.reader.join(5.0)
+    # O host morre por SIGKILL, então não passa por `finish`: só o log é conferido.
+    failures += [
+        f"{name}/host: {line}" for line in host.log if ERRORS.search(line) or "E2E FAIL" in line
+    ]
+    jumps(name, "host", host, failures)
+    proxy.kill()
+    worst = values(guest, r"done worst=([\d.]+)")
+    print(f"{name}: convidado soube em {took:.1f} s, pior salto {worst[-1] if worst else '?'} m")
+    return failures
+
+
+def bad_port(name):
+    host = game("--host", "--port=abc")
+    expect(host, "E2E ended CONNECT_FAILED", 15.0)
+    failures = []
+    finish(name, [("host", host)], failures)
+    return failures
+
+
+def main():
+    if sys.argv[1:] not in ([], ["jump"], ["report"]):
+        raise SystemExit(__doc__)
+    jump = sys.argv[1:] == ["jump"]
+    scenarios = [(match, "dois", 2, jump)]
+    if not jump:
+        scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (bad_port, "porta inválida")]
+    failures = []
+    # Uma sala por vez: instâncias demais travam quadros, e travada vira salto.
+    try:
+        for run, *arguments in scenarios:
+            try:
+                failures += run(*arguments)
+            except SystemExit as stopped:
+                failures.append(str(stopped).removeprefix("FALHOU: "))
+    finally:
+        for process in STARTED:
+            process.kill()
+    for failure in failures:
+        print("FALHOU:", failure)
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    main()

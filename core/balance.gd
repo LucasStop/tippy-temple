@@ -84,6 +84,12 @@ func slip_at(elapsed: float) -> float:
 	return limit_at(elapsed) - slip_margin
 
 
+## Rachaduras do pino: quatro estágios iguais entre o limite inicial e o mínimo.
+func pin_stage_at(elapsed: float) -> int:
+	var span: float = maxf(0.001, limit_start - limit_min)
+	return clampi(floori((limit_start - limit_at(elapsed)) / span * 4.0), 0, 3)
+
+
 ## Deslocamento por segundo de quem escorrega, na direção do lado baixo.
 func slide_velocity(tilt: Vector2, slip: float) -> Vector2:
 	var over: float = tilt.length() - slip

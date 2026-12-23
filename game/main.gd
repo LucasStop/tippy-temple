@@ -16,6 +16,8 @@ extends Node
 signal failed(failure: EosRoom.Failure)
 ## A sala acabou sozinha ou não abriu. O templo fica congelado até `leave`.
 signal ended(reason: Session.Reason)
+## Começo de `leave`, com o templo ainda de pé.
+signal leaving
 signal round_started(round_number: int)
 ## O anfitrião anuncia: o resultado e o ouro replicados podem chegar incompletos.
 signal round_ended(result: MatchRules.Result, gold: int)
@@ -77,6 +79,7 @@ func _ready() -> void:
 	Controls.register()
 	Options.current.load_file()
 	add_child(UsbPad.new())
+	add_child(ProgressKeeper.new())
 	# Nomes fixos: o netfox acha cada nó pelo caminho, que precisa ser igual em todos.
 	view.name = "View"
 	view.world.name = "World"
@@ -136,6 +139,7 @@ func join_online(code: String, relay_only: bool = false) -> void:
 ## Volta ao estado inicial: sem sala, sem templo e com o relógio parado. Vale a
 ## qualquer hora e não emite `ended`, porque quem chama já sabe.
 func leave() -> void:
+	leaving.emit()
 	_attempt += 1
 	if _warming != null:
 		_warming.free()

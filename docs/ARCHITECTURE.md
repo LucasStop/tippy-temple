@@ -14,12 +14,12 @@ Status: aprovada em 2026-12-22
 
 | Parte | Responsabilidade | Tecnologia | Pasta | Depende de | Dado sensível? |
 |---|---|---|---|---|---|
-| Regras | Peso, inclinação, fim de partida, ouro, formato do progresso | GDScript puro, sem nó de cena | `core/` | nada | não |
+| Regras | Peso, inclinação, fim de partida, ouro | GDScript puro, sem nó de cena | `core/` | nada | não |
 | Partida | Templo, personagem, relíquias, câmera, efeitos | Cenas da Godot | `game/` | Regras, Rede | não |
 | Controle USB no Mac | Ler controles com fio do protocolo do Xbox 360, que o macOS não mostra à Godot | Extensão em C com IOKit; os bytes viram eventos em `game/usb_pad.gd` | `native/xpad/` | macOS | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
 | Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
-| Progresso e opções | Ler e gravar arquivos locais | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
+| Progresso e opções | Ler e gravar arquivos locais, formato e conversão do progresso | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
 | Arte e áudio | Originais e arquivos prontos | Blockbench, Pixelorama, Earshot | `art/`, `assets/` | [ASSETS](ASSETS.md) | não |
 | CI e exportação | Verificar e gerar os três builds | GitHub Actions | `.github/` | Godot | credenciais em secrets |
 
@@ -119,7 +119,10 @@ Não há banco de dados.
 
 - **Gravação segura:** escrever em arquivo temporário, copiar o atual para `.bak`, trocar pelo novo. Se o principal não abrir, usar o `.bak`.
 - **Opções:** gravadas em arquivo temporário e trocadas, sem `.bak` nem `version`: perder o arquivo só volta ao padrão. `Options.current` guarda volumes (barramentos `Music` e `Sfx` em `default_bus_layout.tres`), idioma, texto, movimento, tela cheia, alternar, legendas e apelido; `apply` e o sinal `changed` avisam quem usa. Teclas e botões trocados vivem no `InputMap` (`game/controls.gd`) e só o que difere do padrão vai para o arquivo. O autoload `LastDevice` (`game/input_device.gd`) diz qual aparelho foi usado por último.
-- **Versão:** o arquivo de progresso tem o campo `version`; cada mudança de formato leva uma função de conversão e um teste com arquivo antigo. Arquivo de versão mais nova não é sobrescrito.
+- **Versão:** o arquivo tem o campo `version`; cada mudança de formato leva uma função de conversão (`ProgressFile.upgrade`) e um teste com arquivo antigo em `tests/fixtures/`. Arquivo de versão mais nova não é sobrescrito, nem a cópia.
+- **Conteúdo inválido:** tipo errado, negativo, fracionário ou acima de 1 bilhão contam como arquivo estragado; sem principal nem cópia, começa do zero. Arquivo acima de 1 MiB não é lido e vale como versão mais nova: não é sobrescrito.
+- **Quando grava** (`game/save/progress_keeper.gd`, filho de `Main`): uma vez por rodada, só quem está no templo, quando o anfitrião anuncia o resultado. Host que sai no meio grava derrota para todos; convidado que sai no meio não grava nada.
+- **Testes:** sem janela o caminho é vazio e nada é lido nem gravado; o teste troca `ProgressFile.path` por um arquivo temporário.
 - **Trapaça:** dá para editar o arquivo. Aceito, porque não há ranking nem disputa.
 - **Quando um banco faria sentido:** progresso entre plataformas, ranking protegido ou loja. Nada disso está previsto.
 

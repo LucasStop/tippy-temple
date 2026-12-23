@@ -32,6 +32,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if PlayerInput.blocked:
+		return
 	var turn: int = 0
 	if Input.is_action_just_pressed(&"turn_left"):
 		turn -= 1

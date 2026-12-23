@@ -10,7 +10,9 @@ extends Node
 ##
 ## Por código (menu e lobby): `play_alone`, `host_enet`, `join_enet`,
 ## `host_online`, `join_online` e `leave`. Cada abertura sai antes do que estiver
-## aberto.
+## aberto. Essas começam a partida sozinhas quando a sala enche; o menu usa
+## `create_room`, `join_room` e `start_match`. Com `--enet[=ENDEREÇO]`, as duas
+## primeiras usam ENet em vez da Epic, para testar o menu sem as chaves.
 
 ## A Epic não abriu a sala ou não deixou entrar. Vem antes de `ended`.
 signal failed(failure: EosRoom.Failure)
@@ -35,6 +37,8 @@ const REASONS: Dictionary[Session.Reason, String] = {
 }
 ## Quanto a janela espera a Epic apagar a sala antes de fechar assim mesmo.
 const CLOSE_SECONDS: float = 3.0
+## Código da sala do menu quando ela é por ENet.
+const ENET_CODE: String = "LOCAL"
 ## Espera extra, no começo da rodada, por quem ainda acerta o relógio.
 const SYNC_GRACE: float = 2.0
 const FAILURES: Dictionary[EosRoom.Failure, String] = {
@@ -53,6 +57,7 @@ const FAILURES: Dictionary[EosRoom.Failure, String] = {
 const E2E_DRIVER: String = "res://tests/e2e/driver.gd"
 
 var view: PixelView = PixelView.new()
+var lobby: GameLobby = GameLobby.new()
 var arena: Arena
 ## Nulo quando se joga sozinho.
 var session: Session
@@ -62,6 +67,11 @@ var room: EosRoom
 var closed: int = -1
 
 var _players: int = 2
+## Sala dos argumentos: começa sozinha quando enche.
+var _auto_start: bool = true
+## Endereço do `--enet`, ou vazio para o menu usar a Epic.
+var _enet_address: String = ""
+var _port: int = Session.PORT
 ## Quem já saiu da sala. Os ids da rede não se repetem.
 var _gone: Array[int] = []
 var _round: int = 0
@@ -72,6 +82,9 @@ var _announced: bool = false
 var _attempt: int = 0
 ## Templo que só aquece os shaders, enquanto a sala não abre.
 var _warming: Arena
+var _warmed: bool = false
+## Templo sem ninguém, atrás do menu e da sala de espera.
+var _backdrop: Arena
 var _title: String = ""
 
 
@@ -84,12 +97,16 @@ func _ready() -> void:
 	view.name = "View"
 	view.world.name = "World"
 	add_child(view)
+	add_child(lobby)
 	var options: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
 		options[key] = argument.substr(key.length() + 1)
 	if options.has("--e2e") and ResourceLoader.exists(E2E_DRIVER):
 		add_child((load(E2E_DRIVER) as GDScript).new())
+	if options.has("--enet"):
+		_enet_address = options["--enet"] if options["--enet"] != "" else "127.0.0.1"
+		_port = options.get("--port", str(Session.PORT)).to_int()
 	if options.has("--host") or options.has("--join") or options.has("--online"):
 		_open_room(options)
 	else:
@@ -104,14 +121,79 @@ func play_alone() -> void:
 	start_round([multiplayer.get_unique_id()], 1)
 
 
-func host_enet(port: int = Session.PORT, players: int = 2) -> void:
+## Só o templo, sem sala nem jogador.
+func open_menu() -> void:
+	leave()
+	if _backdrop == null:
+		_backdrop = Arena.new([])
+		view.world.add_child(_backdrop)
+	if not _warmed:
+		_warm_up(_attempt)
+
+
+## Sala do menu: espera `start_match`. Aberta, `lobby.me()` deixa de ser nulo.
+func create_room(players: int = Session.MAX_PLAYERS) -> void:
+	if _enet_address != "":
+		host_enet(_port, players, false)
+	else:
+		host_online(players, false, false)
+
+
+func join_room(code: String) -> void:
+	if _enet_address == "":
+		join_online(code)
+	elif code.strip_edges().to_upper() != ENET_CODE:
+		leave()
+		var attempt: int = _attempt
+		failed.emit(EosRoom.Failure.WRONG_CODE)
+		if attempt == _attempt:
+			_on_ended(Session.Reason.CONNECT_FAILED)
+	else:
+		join_enet(_enet_address, _port)
+
+
+## Só no anfitrião. Vazio com a sala aberta: a Epic a desfez e ninguém mais entra.
+func room_code() -> String:
+	if session == null or not session.is_open() or not multiplayer.is_server():
+		return ""
+	if room != null:
+		return room.code
+	return ENET_CODE if _enet_address != "" else ""
+
+
+func can_start() -> bool:
+	return (
+		session != null
+		and session.is_open()
+		and multiplayer.is_server()
+		and arena == null
+		and _ready_ids().size() >= 2
+	)
+
+
+## Quem ainda acerta o relógio espera a rodada seguinte.
+func start_match() -> void:
+	if can_start():
+		_begin_for(_ready_ids(), 1)
+
+
+func set_nickname(text: String) -> void:
+	Options.current.nickname = text
+	Options.current.save()
+	if lobby.me() != null:
+		lobby.introduce(Options.current.nickname)
+
+
+func host_enet(port: int = Session.PORT, players: int = 2, auto_start: bool = true) -> void:
 	if not await _new_session():
 		return
 	var error: Error = ERR_INVALID_PARAMETER
 	if _is_port(port):
-		_gather(players)
+		_gather(players, auto_start)
 		error = session.host(port)
-	if error != OK:
+	if error == OK:
+		_open_lobby()
+	else:
 		_on_ended(Session.Reason.CONNECT_FAILED)
 
 
@@ -125,9 +207,9 @@ func join_enet(address: String, port: int = Session.PORT) -> void:
 		_on_ended(Session.Reason.CONNECT_FAILED)
 
 
-func host_online(players: int = 2, relay_only: bool = false) -> void:
+func host_online(players: int = 2, relay_only: bool = false, auto_start: bool = true) -> void:
 	if await _new_session():
-		_gather(players)
+		_gather(players, auto_start)
 		_open_online("", true, relay_only)
 
 
@@ -168,6 +250,7 @@ func leave() -> void:
 		remove_child(session)
 		session.queue_free()
 		session = null
+	lobby.clear()
 	if arena != null:
 		arena.free()
 		arena = null
@@ -218,14 +301,17 @@ func _exit_tree() -> void:
 
 
 ## O nome muda a cada rodada, para a rede não confundir o templo novo com o velho.
-func start_round(ids: Array[int], round_number: int) -> void:
+func start_round(ids: Array[int], round_number: int, looks: Array[int] = []) -> void:
+	if _backdrop != null:
+		_backdrop.free()
+		_backdrop = null
 	if arena != null:
 		# Não usar queue_free(): o netfox registra por chamada adiada e acusaria nó fora da árvore.
 		arena.free()
 	_round = round_number
 	_ended_for = 0.0
 	_announced = false
-	arena = Arena.new(ids)
+	arena = Arena.new(ids, looks)
 	arena.name = "Arena%d" % round_number
 	view.world.add_child(arena)
 	# A saída pode chegar antes do começo da rodada que ainda conta com ele.
@@ -245,6 +331,7 @@ func _warm_up(attempt: int) -> void:
 			return
 	_warming.free()
 	_warming = null
+	_warmed = true
 
 
 func _open_room(options: Dictionary[String, String]) -> void:
@@ -274,7 +361,8 @@ func _is_port(port: int) -> bool:
 func _new_session() -> bool:
 	leave()
 	var attempt: int = _attempt
-	await _warm_up(attempt)
+	if not _warmed:
+		await _warm_up(attempt)
 	if attempt != _attempt:
 		return false
 	# O laço do relógio da sala anterior só morre quando acorda. Se achasse a sala
@@ -285,6 +373,7 @@ func _new_session() -> bool:
 	session = Session.new()
 	add_child(session)
 	session.ended.connect(_on_ended)
+	session.peer_joined.connect(_on_player_joined)
 	session.peer_left.connect(_on_player_left)
 	return true
 
@@ -307,7 +396,11 @@ func _open_online(code: String, hosting: bool, relay_only: bool) -> void:
 		_retire(opening)
 		return
 	# A janela pode ter fechado durante a espera.
-	if failure == EosRoom.Failure.NONE or not is_inside_tree():
+	if not is_inside_tree():
+		return
+	if failure == EosRoom.Failure.NONE:
+		if hosting:
+			_open_lobby()
 		return
 	failed.emit(failure)
 	if attempt == _attempt:
@@ -317,7 +410,8 @@ func _open_online(code: String, hosting: bool, relay_only: bool) -> void:
 
 
 ## O host junta os jogadores até completar a sala.
-func _gather(players: int) -> void:
+func _gather(players: int, auto_start: bool) -> void:
+	_auto_start = auto_start
 	_players = clampi(players, 2, Session.MAX_PLAYERS)
 	session.capacity = _players
 	session.peer_joined.connect(_on_room_changed)
@@ -325,18 +419,34 @@ func _gather(players: int) -> void:
 	NetworkTime.after_client_sync.connect(_on_room_changed)
 
 
+func _open_lobby() -> void:
+	lobby.open(_players)
+	lobby.introduce(Options.current.nickname)
+
+
+func _on_player_joined(id: int) -> void:
+	if multiplayer.is_server():
+		lobby.add(id)
+	elif id == 1:
+		lobby.introduce(Options.current.nickname)
+
+
 ## Em todos os lados: cada um tira o boneco de quem caiu.
 func _on_player_left(id: int) -> void:
+	if multiplayer.is_server():
+		lobby.remove(id)
 	_gone.append(id)
 	if arena != null:
 		arena.remove_player(id)
 
 
-## Só no host. Sala cheia fica trancada; a primeira rodada começa quando ela enche
-## e todos acertaram o relógio. Quem ocupa uma vaga depois espera a seguinte.
-func _on_room_changed(_id: int) -> void:
+## Só no host. Sala cheia fica trancada; sem o menu, a primeira rodada começa quando
+## ela enche e todos acertaram o relógio. Quem ocupa uma vaga depois espera a seguinte.
+func _on_room_changed(id: int) -> void:
+	if NetworkTime.is_client_synced(id):
+		lobby.mark_ready(id)
 	session.locked = multiplayer.get_peers().size() >= _players - 1
-	if arena == null and session.locked and _ready_ids().size() >= _players:
+	if _auto_start and arena == null and session.locked and _ready_ids().size() >= _players:
 		_begin_for(_ready_ids(), 1)
 
 
@@ -352,17 +462,25 @@ func _ready_ids() -> PackedInt32Array:
 ## Só a quem joga: os outros montariam um templo sem o próprio boneco. O host fica
 ## por último, porque quem ouve `round_started` pode sair da sala.
 func _begin_for(ids: PackedInt32Array, round_number: int) -> void:
+	if session != null:
+		lobby.begin(ids, Arena.relics_in(Balance.new()))
+	var looks: PackedInt32Array = []
+	for id: int in ids:
+		var member: GameLobby.Member = lobby.find(id)
+		looks.append(member.look if member != null else 0)
 	for id: int in ids:
 		if id != 1:
-			_begin_round.rpc_id(id, ids, round_number)
-	_begin_round(ids, round_number)
+			_begin_round.rpc_id(id, ids, looks, round_number)
+	_begin_round(ids, looks, round_number)
 
 
 @rpc("authority", "call_local", "reliable")
-func _begin_round(ids: PackedInt32Array, round_number: int) -> void:
+func _begin_round(ids: PackedInt32Array, looks: PackedInt32Array, round_number: int) -> void:
 	var typed: Array[int] = []
 	typed.assign(ids)
-	start_round(typed, round_number)
+	var typed_looks: Array[int] = []
+	typed_looks.assign(looks)
+	start_round(typed, round_number, typed_looks)
 
 
 ## Do host para quem joga, e o host por último, como em `_begin_for`.
@@ -384,6 +502,8 @@ func _on_result(result: MatchRules.Result, gold: int) -> void:
 ## A sala acabou: o relógio para e o templo, se houver, fica congelado.
 func _on_ended(reason: Session.Reason, detail: String = "") -> void:
 	closed = reason
+	# Sem rede, `me()` passaria a apontar o anfitrião.
+	lobby.clear()
 	NetworkTime.stop()
 	_show(detail if detail != "" else "Sala encerrada: %s" % REASONS[reason])
 	ended.emit(reason)
@@ -398,6 +518,8 @@ func _process(delta: float) -> void:
 	for player: Player in arena.players:
 		player.input.view_yaw = view.yaw()
 	_show(status() + _vacancy())
+	if session != null and multiplayer.is_server():
+		lobby.report(arena.rules.delivered)
 	if arena.result == MatchRules.Result.NONE or not multiplayer.is_server():
 		return
 	# Antes da espera, para um quadro longo não engolir o anúncio. Quem ouve

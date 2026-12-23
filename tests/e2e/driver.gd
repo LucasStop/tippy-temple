@@ -6,6 +6,8 @@ extends Node
 ## andar. São duas, ou `--e2e-rounds=N`.
 ## Com `--e2e-then-host=PORTA` ou `--e2e-then-join=PORTA`, ao fim sai da sala e
 ## joga outra no mesmo processo, no papel dado.
+## Com `--enet` e `--e2e-menu=N`, abre a sala como o menu: o host cria para quatro e
+## começa com N prontos; `--e2e-menu=0` entra pelo código.
 ## `--e2e-jump` (no host) teleporta uma relíquia 1 m, para provar que o teste pega.
 
 const Bot: GDScript = preload("res://tests/e2e/bot.gd")
@@ -46,6 +48,8 @@ var _jump_ticks: int = 0
 var _next_role: String = ""
 var _next_port: int = 0
 var _leaving: bool = false
+## Prontos que o host espera na sala do menu, ou -1 sem ela.
+var _menu_players: int = -1
 
 
 func _ready() -> void:
@@ -65,12 +69,38 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--e2e-rounds="):
 			_rounds = argument.get_slice("=", 1).to_int()
+		elif argument.begins_with("--e2e-menu="):
+			_menu_players = argument.get_slice("=", 1).to_int()
 		elif argument.begins_with("--e2e-then-"):
 			_next_role = argument.get_slice("=", 0).trim_prefix("--e2e-then-")
 			_next_port = argument.get_slice("=", 1).to_int()
+	if _menu_players >= 0:
+		_open_from_menu.call_deferred()
 	_main.round_started.connect(func(number: int) -> void: print("E2E started ", number))
 	_main.round_ended.connect(_on_round_ended)
 	print("E2E up")
+
+
+func _open_from_menu() -> void:
+	_main.open_menu()
+	if _menu_players > 0:
+		_main.create_room(4)
+	else:
+		_main.join_room(" local ")
+
+
+## O host não pode começar sozinho nem ser começado pela sala.
+func _run_menu_room() -> void:
+	var me: GameLobby.Member = _main.lobby.me()
+	if me == null:
+		return
+	if me.nickname == "":
+		_main.lobby.introduce("Anfitrião" if _menu_players > 0 else " Convidado\n")
+	var ready: Array = _main.lobby.members.filter(
+		func(member: GameLobby.Member) -> bool: return member.ready
+	)
+	if _main.can_start() and ready.size() == _menu_players and ready[-1].nickname != "":
+		_main.start_match()
 
 
 func _on_round_ended(result: MatchRules.Result, gold: int) -> void:
@@ -123,6 +153,8 @@ func _process(delta: float) -> void:
 		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0
 		if not multiplayer.is_server() or _alone_for > 1.0:
 			get_tree().quit(1 if _failed else 0)
+	elif _main.arena == null and _menu_players >= 0:
+		_run_menu_room()
 	elif _main.arena != null:
 		if _main.arena != _arena:
 			_enter(_main.arena)
@@ -149,6 +181,11 @@ func _enter(arena: Arena) -> void:
 	_bot.me = multiplayer.get_unique_id()
 	# Filho do templo: sai junto com ele.
 	arena.add_child(_bot)
+	for member: GameLobby.Member in _main.lobby.members:
+		var player: Player = arena.player_with(member.id)
+		if player == null:
+			continue
+		print("E2E member %s look=%d playing=%s" % [member.nickname, player.look, member.playing])
 	print("E2E round %d %s players=%d" % [_round, arena.name, arena.players.size()])
 
 

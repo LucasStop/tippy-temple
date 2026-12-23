@@ -25,12 +25,15 @@ var _disc: Node3D = Node3D.new()
 var _ramp: Array[MeshInstance3D] = []
 
 
-func _init(ids: Array[int]) -> void:
+## `looks` é o personagem de cada um; sem ele, vale a ordem. Sem `ids`, é só o
+## cenário, fora da rede.
+func _init(ids: Array[int], looks: Array[int] = []) -> void:
 	_ids = ids.duplicate()
 	_starting_players = ids.size()
 	_build()
 	for order: int in ids.size():
-		var player: Player = Player.new(self, ids[order], order)
+		var look: int = looks[order] if order < looks.size() else order
+		var player: Player = Player.new(self, ids[order], order, look)
 		players.append(player)
 		add_child(player)
 	for spot: Vector3 in balance.layout:
@@ -38,7 +41,8 @@ func _init(ids: Array[int]) -> void:
 		item.name = "Item%d" % items.size()
 		items.append(item)
 		add_child(item)
-	_add_netfox()
+	if not ids.is_empty():
+		_add_netfox()
 
 
 func _add_netfox() -> void:
@@ -59,6 +63,8 @@ func _add_netfox() -> void:
 
 
 func _ready() -> void:
+	if _ids.is_empty():
+		return
 	NetworkTime.on_tick.connect(_on_tick)
 
 
@@ -116,6 +122,14 @@ func _dismiss_leaving() -> void:
 				held.let_go()
 		_leaving.erase(player)
 		player.free()
+
+
+static func relics_in(of: Balance) -> int:
+	var count: int = 0
+	for spot: Vector3 in of.layout:
+		if int(spot.z) != Balance.Kind.STATUE:
+			count += 1
+	return count
 
 
 func payout() -> int:

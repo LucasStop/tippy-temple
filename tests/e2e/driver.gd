@@ -50,6 +50,8 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	_main = get_parent() as Main
+	# O robô nunca grava no progresso de quem joga, mesmo rodado com janela.
+	ProgressFile.path = ""
 	# O robô joga com o padrão: uma tecla trocada ou "alternar" o quebraria.
 	Options.path = "user://e2e-sem-opcoes.cfg"
 	Options.current.load_file()

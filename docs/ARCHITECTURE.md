@@ -65,7 +65,16 @@ Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeir
 4. `core/` diz se a partida acabou; o host anuncia o resultado e cada jogador grava o próprio ouro.
 
 ### Sala (US-06 a US-08)
-1. O host cria a sala na EOS e recebe um código de 5 caracteres, sem os que se confundem ao ditar (0, O, 1, I, L).
+Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
+
+1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho.
+2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada. Quando todos acertaram o relógio do netfox, o host manda a todos, por RPC confiável, os ids e o número da rodada.
+3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte.
+4. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
+
+Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
+
+1. `--online` cria a sala na EOS e mostra no título da janela um código de 5 caracteres, sem os que se confundem ao ditar (0, O, 1, I, L). `--online=CÓDIGO` entra nela.
 2. O convidado digita o código. A EOS conecta os dois direto ou por retransmissão.
 3. Versões diferentes do jogo não entram na mesma sala; a mensagem pede para atualizar.
 
@@ -86,7 +95,7 @@ Não há banco de dados.
 | Dado | Onde | Observação |
 |---|---|---|
 | Partida em andamento | Memória do host | Some ao fim |
-| Progresso (ouro, ferramentas, templos) | `user://progress.json` | Entra no lançamento |
+| Progresso (ouro no lançamento; ferramentas e templos depois) | `user://progress.json` | Arquivo com número de versão |
 | Opções | `user://options.cfg` | Entra na fatia vertical |
 | Salas | EOS | Somem quando esvaziam |
 

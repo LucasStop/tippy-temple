@@ -30,6 +30,8 @@ const FULL: int = 0
 
 ## Com a porta trancada (partida em andamento) quem chega é recusado.
 var locked: bool = false
+## Lugares na sala, contando o host.
+var capacity: int = MAX_PLAYERS
 
 var _peer: MultiplayerPeer
 ## Ids admitidos pelo host, inclusive os que ainda terminam de entrar.
@@ -151,7 +153,7 @@ func _on_authenticating(id: int) -> void:
 		return
 	_limit_silence(id)
 	var api: SceneMultiplayer = multiplayer as SceneMultiplayer
-	if locked or _admitted.size() >= MAX_PLAYERS - 1:
+	if locked or _admitted.size() >= capacity - 1:
 		_refuse(id)
 		return
 	_admitted[id] = true

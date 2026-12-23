@@ -70,6 +70,8 @@ func test_too_much_weight_on_one_side_flips_the_temple() -> void:
 	_everyone_at(Vector3(13, 0, 0))
 	_run(4.0)
 	assert_float(_arena.tilt.length()).is_equal_approx(_arena.balance.max_tilt, 0.01)
+	# Sair com relíquia depois da derrota não paga nada.
+	assert_int(_arena.payout()).is_equal(50)
 
 
 func test_the_group_waits_for_who_fell() -> void:
@@ -96,6 +98,12 @@ func test_the_clients_receive_the_result_and_the_gold() -> void:
 		if child is StateSynchronizer:
 			synced = child.properties
 	assert_array(synced).contains([":result", ":gold"])
+	# O cliente não roda as regras: calcula o pagamento só com o que recebeu.
+	_arena.gold = 200
+	_arena.result = MatchRules.Result.VICTORY
+	assert_int(_arena.payout()).is_equal(200)
+	_arena.result = MatchRules.Result.DEFEAT
+	assert_int(_arena.payout()).is_equal(100)
 
 
 func test_the_arena_follows_the_clock_of_the_rules() -> void:

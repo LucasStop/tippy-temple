@@ -8,3 +8,23 @@ func test_main_scene_opens() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(path)
 	await runner.simulate_frames(2)
 	assert_object(runner.scene()).is_not_null()
+
+
+func test_who_leaves_is_out_of_this_round_and_of_a_late_one() -> void:
+	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	var main: Main = scene_runner(path).scene() as Main
+	main.start_round([1, 7, 8], 2)
+	main._on_player_left(7)
+	assert_array(_ids(main)).contains_exactly([1, 8])
+	main.start_round([1, 7, 8], 3)
+	assert_array(_ids(main)).contains_exactly([1, 8])
+
+
+func test_every_room_failure_has_a_message() -> void:
+	for failure: EosRoom.Failure in EosRoom.Failure.values():
+		if failure != EosRoom.Failure.NONE:
+			assert_dict(Main.FAILURES).contains_keys([failure])
+
+
+func _ids(main: Main) -> Array:
+	return main.arena.players.map(func(player: Player) -> int: return player.id)

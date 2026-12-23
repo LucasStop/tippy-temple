@@ -96,6 +96,7 @@ var _direct: bool = false
 
 
 func _ready() -> void:
+	ClockGuard.install()
 	Controls.register()
 	Options.current.load_file()
 	add_child(UsbPad.new())
@@ -124,6 +125,8 @@ func _ready() -> void:
 	if not options.has("--e2e"):
 		ui = Interface.new(self, not direct)
 		add_child(ui)
+		if not direct and Options.current.license != LicenseScreen.VERSION:
+			ui.go(&"license")
 	if direct:
 		_open_room(options)
 
@@ -515,7 +518,10 @@ func _announce_result() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _on_result(result: MatchRules.Result, gold: int) -> void:
-	round_ended.emit(result, gold)
+	# Um anfitrião modificado não escolhe quanto ouro fica guardado aqui.
+	if RESULTS.has(result):
+		var most: int = MatchRules.payout_of(result, Arena.gold_in(Balance.new()))
+		round_ended.emit(result, clampi(gold, 0, most))
 
 
 ## A sala acabou: o relógio para e o templo, se houver, fica congelado.

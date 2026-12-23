@@ -37,6 +37,7 @@ func before_test() -> void:
 func after_test() -> void:
 	Options.current.captions = true
 	PlayerInput.blocked = false
+	LastDevice.last_used = InputDevice.Kind.KEYBOARD
 
 
 func test_the_hud_shows_the_delivery_and_leaves_the_controls_free() -> void:
@@ -212,6 +213,17 @@ func test_a_closed_hud_no_longer_listens() -> void:
 	assert_bool(closed.caption.visible).is_false()
 
 
+## Sem nada para focar no HUD, a direção é do jogo: é ela que aponta no controle.
+func test_directions_reach_the_game_during_the_match() -> void:
+	var probe: Probe = auto_free(Probe.new())
+	add_child(probe)
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_DPAD_UP
+	event.pressed = true
+	get_viewport().push_input(event)
+	assert_array(probe.heard).contains_exactly([event])
+
+
 func _press(action: StringName) -> void:
 	var event: InputEventAction = InputEventAction.new()
 	event.action = action
@@ -224,3 +236,11 @@ func _button(key: String) -> Button:
 		if (button as Button).text == key:
 			return button
 	return null
+
+
+class Probe:
+	extends Node
+	var heard: Array[InputEvent] = []
+
+	func _unhandled_input(event: InputEvent) -> void:
+		heard.append(event)

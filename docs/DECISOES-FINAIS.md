@@ -53,7 +53,7 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Ouro da coroa | 150 | Entre o vaso (100) e a máscara (250) | `gold` em `core/balance.gd` |
 | Vaso levado sozinho | Com o colega parado na porta, o da esquerda vira o templo desde o começo; o da direita, só com a partida avançada | O peso explica tudo e ninguém resolve sozinho | `layout` ou rigidez em `core/balance.gd` |
 | Dois jogadores, partida demorada | Sem ajuste de número: o plano sem estátuas só aguenta até cerca de 3,5 minutos de conversa; com estátuas não foi testado | Falta playtest para saber quanto as pessoas demoram | `limit_drop_every` ou `limit_min` em `core/balance.gd` |
-| Versão | 0.4.0 em `project.godot` e `export_presets.cfg` | O templo mudou; a sala recusa versões diferentes | Trocar o número |
+| Versão | 1.0.0 em `project.godot` e `export_presets.cfg` | Primeiro lançamento; a sala recusa versões diferentes | Trocar o número |
 | Fim de sala | O templo fica congelado até `leave()`; quem decide quando voltar é a tela | Dá para mostrar o motivo sobre o jogo parado | Chamar `leave()` em `_on_ended` (`game/main.gd`) |
 | Abrir com sala aberta | Toda abertura sai antes da sala atual, sem perguntar | O menu não precisa controlar a ordem | Recusar em `_new_session` |
 | Música | Sementes 404 (templo) e 77 (menu), escolhidas entre 12 candidatas pela emenda da repetição | Ninguém ouviu: a escolha foi só por medida | Trocar a semente em `art/music/README.md` |
@@ -64,7 +64,9 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Envio do apelido | Vai ao confirmar ou ao sair do campo, não a cada letra | Menos mensagens na rede | `LobbyScreen._send_nickname` |
 | Quem saiu do lobby | A vaga mostra "desconectado" até outra pessoa ocupar | O lobby da rede tira a pessoa na hora | `LobbyScreen._seats` |
 | Campo de texto | Escreve assim que ganha o foco; cima e baixo mudam o foco | Quem chega pelas setas ou pelo controle não precisa de Enter | `UiKit.text_field` |
-| Código só com controle | Sem teclado na tela | O protótipo não tem um; decidir antes do lançamento | Teclado virtual em `join_screen.gd` |
+| Código só com controle | As letras do código aparecem na tela quando o último aparelho é um controle; completo o código, o foco vai para "Entrar na sala" | Sem elas, quem só tem o controle não entrava por código. Não está no protótipo | `letters` em `ui/screens/join_screen.gd` |
+| Licença | Aceita uma vez, na primeira abertura do jogo, antes do menu; vale de novo se o texto mudar de versão | O acordo da Epic exige o aceite, e o menu tornou os lançadores desnecessários | `VERSION` em `ui/screens/license_screen.gd` |
+| Sistemas do pacote | Windows, macOS e Linux, cada um no seu zip | O CI já exporta os três. O de Linux nunca foi aberto numa máquina Linux de verdade | Laço em `tests/playtest_build.sh` |
 | Controle na aba Teclas | As mesmas linhas mostram o teclado ou o controle, conforme o último aparelho; andar no controle é sempre o analógico | O protótipo só tem o teclado, e sem seletor não há o que aprender | `ui/screens/options_screen.gd` |
 | Cancelar a escuta | Esc sempre; no controle, Start; B cancela só quando se espera uma tecla | B precisa poder ser escolhido | `OptionsScreen._cancels` |
 | Restaurar padrão | Só o lado na tela (teclado ou controle) | Não desfaz o que não está à vista | `OptionsScreen.restore` |
@@ -84,7 +86,7 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.
-- Ler `native/playtest/LICENCA.txt`, escrita sem advogado.
+- Ler `ui/legal/license_pt.txt` e `ui/legal/license_en.txt`, escritas sem advogado.
 - Gerar os pacotes com as chaves da Epic (`tests/playtest_build.sh`).
 - Testar um controle na mão.
 - Criar a conta no itch.io e publicar.

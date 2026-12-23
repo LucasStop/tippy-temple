@@ -45,7 +45,14 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
+func _accept_license() -> void:
+	await _until("a licença", func() -> bool: return _ui.screen_id == &"license")
+	await _shot("licenca")
+	await _key(KEY_ENTER)
+
+
 func _host() -> void:
+	await _accept_license()
 	await _until("menu", func() -> bool: return _ui.screen_id == &"menu")
 	await _shot("menu")
 	await _key(KEY_ENTER)
@@ -89,6 +96,7 @@ func _host() -> void:
 
 
 func _guest() -> void:
+	await _accept_license()
 	await _until("menu", func() -> bool: return _ui.screen_id == &"menu")
 	await _shot("menu")
 	await _key(KEY_DOWN)

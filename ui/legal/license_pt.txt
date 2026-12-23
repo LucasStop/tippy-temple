@@ -1,15 +1,15 @@
-TEMPLO TORTO: LICENÇA DA VERSÃO DE TESTE
+TEMPLO TORTO: LICENÇA DE USO
 
-Versão da licença: 23/12/2026
+Versão da licença: 1, de 23/12/2026
 Autor do jogo: Lucas Stopinski da Silva
 
-Leia antes de jogar. Se você não concordar, não abra o jogo e apague os arquivos.
+Leia antes de jogar. Se você não concordar, feche o jogo e apague os arquivos.
 
 1. O que você pode fazer
-Você pode instalar e jogar esta versão de teste de graça, para uso pessoal, durante o teste. Não pode vender, publicar, repassar os arquivos a outras pessoas nem retirar deles as chaves de acesso ao serviço de salas. O código-fonte publicado do projeto segue a licença que o acompanha.
+Você pode instalar e jogar o Templo Torto de graça, para uso pessoal, e publicar vídeos, imagens e transmissões dele. Não pode vender o jogo, publicar os arquivos em outro lugar nem retirar deles as chaves de acesso ao serviço de salas. O código-fonte publicado do projeto segue a licença que o acompanha.
 
-2. Versão de teste
-O jogo está incompleto, pode travar, perder progresso ou deixar de funcionar a qualquer momento. O autor pode encerrar o teste quando quiser.
+2. Mudanças e fim do serviço
+O jogo pode ter erros. As salas online dependem de um serviço de outra empresa, e podem mudar ou deixar de funcionar.
 
 3. Sem garantia
 O jogo é entregue "como está", com todos os defeitos e sem garantia de nenhum tipo, expressa ou implícita, na medida máxima permitida pela lei.
@@ -25,7 +25,7 @@ b) não têm nenhuma responsabilidade perante você, por perdas ou danos de qual
 Você só pode usar esse código como parte deste jogo.
 
 6. Seus dados
-O jogo não pede nome, e-mail nem conta. Para abrir a sala, a Epic cria um identificador anônimo para o seu computador e recebe dados técnicos da conexão, como o endereço IP e medidas de qualidade. O endereço IP também pode ficar visível para os computadores de quem joga na mesma sala. O autor não recebe nem guarda esses dados.
+O jogo não pede nome, e-mail nem conta. O apelido é opcional e aparece para quem joga na mesma sala. O ouro, as opções e o apelido ficam guardados só no seu computador. Para abrir a sala, a Epic cria um identificador anônimo para o seu computador e recebe o nome do sistema, o modelo do computador e dados técnicos da conexão, como o endereço IP e medidas de qualidade. O endereço IP também pode ficar visível para os computadores de quem joga na mesma sala. O autor não recebe nem guarda esses dados.
 
 7. Software de terceiros
 O jogo contém software de terceiros, com licenças próprias, reproduzidas em AVISOS-DE-TERCEIROS.txt.

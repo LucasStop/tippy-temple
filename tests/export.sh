@@ -27,8 +27,4 @@ for f in "${files[@]}"; do [ -s "$f" ] || { echo "faltou $f" >&2; exit 1; }; don
 if [ "$1" = macOS ]; then
 	unzip -l "${files[0]}" '*/Frameworks/xpad.dylib' >/dev/null || { echo "faltou xpad.dylib no pacote" >&2; exit 1; }
 fi
-# Sem menu aprovado, o código da sala entra por este arquivo, ao lado do jogo.
-if [ "$1" = Windows ]; then
-	awk '{ printf "%s\r\n", $0 }' native/windows/jogar-online.bat >build/windows/jogar-online.bat
-fi
 ls -l "${files[@]}"

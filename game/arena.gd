@@ -13,7 +13,10 @@ var rules: MatchRules = MatchRules.new(balance)
 var tilt: Vector2 = Vector2.ZERO
 var elapsed: float = 0.0
 var result: MatchRules.Result = MatchRules.Result.NONE
-var gold: int = 0
+## Vem do anfitrião e vai para o progresso: nunca passa do que há no templo.
+var gold: int = 0:
+	set(value):
+		gold = clampi(value, 0, gold_in(balance))
 
 ## Quem começou a partida, mesmo que já tenha saído.
 var _ids: Array[int] = []
@@ -130,6 +133,14 @@ static func relics_in(of: Balance) -> int:
 	return count
 
 
+## Todo o ouro que o templo tem para dar.
+static func gold_in(of: Balance) -> int:
+	var total: int = 0
+	for spot: Vector3 in of.layout:
+		total += of.gold_of(int(spot.z) as Balance.Kind)
+	return total
+
+
 func payout() -> int:
 	return MatchRules.payout_of(result, gold)
 
@@ -189,7 +200,11 @@ func _step_item(item: Item, delta: float) -> void:
 	var before: Cargo.State = item.state
 	item.cargo.step(delta, tilt, slip(), balance)
 	if item.state == Cargo.State.DELIVERED and before != Cargo.State.DELIVERED:
-		rules.deliver(item.cargo.kind)
+		if rules.result == MatchRules.Result.NONE:
+			rules.deliver(item.cargo.kind)
+		else:
+			# Depois do fim, o que escorrega pela porta não conta como entregue.
+			item.state = Cargo.State.LOST
 	if item.state != Cargo.State.HELD:
 		item.holder = 0
 

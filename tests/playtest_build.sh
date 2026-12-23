@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Versão de teste para Windows e macOS com as chaves da Epic dentro. Só para os
-# testadores convidados: quem tem o arquivo consegue extrair as chaves.
+# Pacotes para Windows, macOS e Linux com as chaves da Epic dentro. Quem tem o
+# arquivo consegue extrair as chaves: só elas, de um cliente sem permissão de gestão.
 #   tests/playtest_build.sh [caminho do .env]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -34,14 +34,16 @@ trap 'rm -rf "$keys" "$keys.uid" "$log" "$kit"' EXIT
 	printf 'extends RefCounted\nconst VALUES := %s\n' \
 		"$(jq -n '$ARGS.positional as $names | env | with_entries(select(.key | IN($names[])))' --args "${names[@]}")" >"$keys"
 )
-rm -rf build/windows
-for system in Windows macOS; do
+rm -rf build/windows build/linux
+for system in Windows macOS Linux; do
 	WITH_EPIC_KEYS=1 tests/export.sh "$system" >"$log" 2>&1 || {
 		echo "a exportação para $system falhou; rode tests/export.sh $system sem as chaves para ver o motivo" >&2; exit 1
 	}
 done
 # Licença, instruções e avisos: o acordo da Epic só deixa distribuir com eles.
 cp native/playtest/*.txt "$kit/"
+cp ui/legal/license_pt.txt "$kit/LICENCA.txt"
+cp ui/legal/license_en.txt "$kit/LICENSE.txt"
 {
 	printf 'TEMPLO TORTO: AVISOS DE TERCEIROS\n'
 	for part in addons/netfox/LICENSE addons/epic-online-services-godot/LICENSE.md \
@@ -59,13 +61,14 @@ for text in "GODOT ENGINE" "Mozilla Public License" "Delano Lourenco" "CityHash"
 	"Fredoka" "Nunito"; do
 	grep -qF "$text" "$kit/AVISOS-DE-TERCEIROS.txt" || { echo "avisos sem $text" >&2; exit 1; }
 done
-rm -f build/templo-torto-windows.zip build/templo-torto-mac.zip
+rm -f build/templo-torto-windows.zip build/templo-torto-mac.zip build/templo-torto-linux.zip
+cp "$kit"/*.txt build/linux/
+(cd build/linux && zip -qr ../templo-torto-linux.zip .)
 # O Bloco de Notas antigo só quebra linha com CRLF.
 for text in "$kit"/*.txt; do
 	awk '{ printf "%s\r\n", $0 }' "$text" >"build/windows/$(basename "$text")"
 done
 (cd build/windows && zip -qr ../templo-torto-windows.zip .)
-cp native/macos/jogar-online.command "$kit/"
 unzip -q build/tippy-temple-macos.zip -d "$kit"
 # A Godot reassina o framework da Epic e deixa o selo inválido; num app baixado, o
 # Mac pode chamar isso de "danificado" e não oferecer "Abrir Mesmo Assim".
@@ -76,7 +79,7 @@ codesign --force --preserve-metadata=entitlements,flags --sign - "$app"
 codesign --verify --deep --strict "$app"
 (cd "$kit" && zip -qry "$root/build/templo-torto-mac.zip" .)
 rm build/tippy-temple-macos.zip
-texts=(LICENCA.txt LEIA-ME.txt AVISOS-DE-TERCEIROS.txt)
+texts=(LICENCA.txt LICENSE.txt LEIA-ME.txt README.txt AVISOS-DE-TERCEIROS.txt)
 check() {
 	# Lista inteira antes: com pipefail, o grep -q que acha cedo derruba o unzip.
 	local packed file
@@ -85,7 +88,8 @@ check() {
 		grep -qF "$file" <<<"$packed" || { echo "faltou $file em $1" >&2; exit 1; }
 	done
 }
-check templo-torto-windows.zip EOSSDK-Win64-Shipping.dll libeosg.windows jogar-online.bat
+check templo-torto-windows.zip EOSSDK-Win64-Shipping.dll libeosg.windows
 check templo-torto-mac.zip "Templo Torto.app/Contents/MacOS/Templo Torto" \
-	libEOSSDK-Mac libeosg.macos jogar-online.command
-echo "pronto: build/templo-torto-windows.zip e build/templo-torto-mac.zip"
+	libEOSSDK-Mac libeosg.macos
+check templo-torto-linux.zip tippy-temple.x86_64 libEOSSDK-Linux libeosg.linux
+echo "pronto: build/templo-torto-windows.zip, build/templo-torto-mac.zip e build/templo-torto-linux.zip"

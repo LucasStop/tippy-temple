@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 
 const CSV: String = "res://ui/texts.csv"
 ## Toda chave começa por um destes, o que permite achá-las no código.
-const PREFIXES: String = "MENU|COMMON|ROOM|HUD|END|OPT|INPUT|DLG|ERR|CHAR|ACTION|REASON"
+const PREFIXES: String = "MENU|COMMON|ROOM|HUD|END|OPT|INPUT|DLG|ERR|CHAR|ACTION|REASON|LICENSE"
 
 
 func test_every_key_has_both_languages() -> void:

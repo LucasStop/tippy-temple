@@ -15,7 +15,7 @@ Se falhar, muda o design ou a rede antes de produzir telas, arte e som.
 4. Conferir que todos têm a mesma versão.
 
 ## Ensaio técnico
-Feito em 2026-12-23 pelo agente, com os pacotes gerados do commit `04dc43d`, entre o Mac e o Nitro em redes diferentes, pela Epic. Não substitui o playtest: ninguém avaliou se o jogo é divertido.
+Feito em 2026-12-23 pelo agente, com os pacotes gerados do commit `04dc43d`, entre o Mac e o Nitro em redes diferentes, pela Epic. Não substitui o playtest: ninguém avaliou se o jogo é divertido. Os lançadores `jogar-online.*` da tabela existiram até a versão 0.6.0; hoje a sala se abre pelo menu.
 
 | O que | Resultado |
 |---|---|

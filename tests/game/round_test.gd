@@ -125,6 +125,7 @@ func test_the_arena_follows_the_clock_of_the_rules() -> void:
 func test_a_new_round_starts_five_seconds_after_the_end() -> void:
 	var main: Main = auto_free(preload("res://game/main.tscn").instantiate())
 	add_child(main)
+	main.play_alone()
 	assert_int(main.arena.players[0].id).is_equal(main.multiplayer.get_unique_id())
 	# O 2 nunca se conectou: a rodada nova é só de quem está na sala. Que ela mantém
 	# os conectados e inclui quem chegou no meio, o `two_players.py` confere.

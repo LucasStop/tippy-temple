@@ -1,10 +1,10 @@
 class_name Main
 extends Node
 
-## Protótipo cinza. Sem HUD, porque telas dependem de protótipo aprovado: o
-## estado da partida aparece no título da janela.
+## Junta o templo, a sala e a `Interface`. Sem HUD ainda, o estado da partida
+## aparece no título da janela.
 ##
-## Sozinho por padrão. Em rede, depois de `--`: `--host [--players=N]` ou
+## Abre no menu. Em rede, depois de `--`: `--host [--players=N]` ou
 ## `--join=ENDEREÇO`, os dois com `--port=` opcional. Pela Epic: `--online
 ## [--players=N]` cria a sala, `--online=CÓDIGO` entra; `--relay` esconde o IP.
 ##
@@ -58,6 +58,8 @@ const E2E_DRIVER: String = "res://tests/e2e/driver.gd"
 
 var view: PixelView = PixelView.new()
 var lobby: GameLobby = GameLobby.new()
+## Nula no E2E, que dirige a `Main` pela API e olha o fim da sala sem ninguém a fechar.
+var ui: Interface
 var arena: Arena
 ## Nulo quando se joga sozinho.
 var session: Session
@@ -107,10 +109,15 @@ func _ready() -> void:
 	if options.has("--enet"):
 		_enet_address = options["--enet"] if options["--enet"] != "" else "127.0.0.1"
 		_port = options.get("--port", str(Session.PORT)).to_int()
-	if options.has("--host") or options.has("--join") or options.has("--online"):
+	var direct: bool = options.has("--host") or options.has("--join") or options.has("--online")
+	if not direct:
+		open_menu()
+	# Antes da sala, para ouvir também a falha que sai na hora.
+	if not options.has("--e2e"):
+		ui = Interface.new(self, not direct)
+		add_child(ui)
+	if direct:
 		_open_room(options)
-	else:
-		play_alone()
 
 
 func play_alone() -> void:

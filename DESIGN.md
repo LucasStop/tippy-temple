@@ -142,6 +142,7 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 | Cartão de jogador | vazio, entrando, pronto, desconectado | T02, T04 |
 | Seletor e controle deslizante | | T02, T05 |
 | Linha de tecla | normal, ouvindo, conflito | T05 |
+| Dica de botão | ícone, `key_blank` com letra, tecla por extenso; segue o último aparelho | T03, T05 |
 | Nível de bolha | seguro, escorregando, virando | T03 |
 | Contador de relíquias | | T03 |
 | Marcador de lugar apontado | um por jogador | T03 |

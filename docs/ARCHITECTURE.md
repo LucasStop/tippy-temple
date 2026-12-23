@@ -18,10 +18,16 @@ Status: aprovada em 2026-12-22
 | Partida | Templo, personagem, relíquias, câmera, efeitos | Cenas da Godot | `game/` | Regras, Rede | não |
 | Controle USB no Mac | Ler controles com fio do protocolo do Xbox 360, que o macOS não mostra à Godot | Extensão em C com IOKit; os bytes viram eventos em `game/usb_pad.gd` | `native/xpad/` | macOS | não |
 | Rede | Criar e entrar em sala, transportar mensagens, avisar queda | Multiplayer da Godot, netfox, ENet, EOSG | `net/` | EOS | identificador do aparelho, IP |
-| Interface | Menu, lobby, HUD, opções | Cenas `Control` da Godot | `ui/` | Rede, Regras | não |
+| Interface | Menu, lobby, HUD, opções | `Control` montados em código, tema em `ui/theme.tres`, textos em `ui/texts.csv` | `ui/` | Rede, Regras | não |
 | Progresso e opções | Ler e gravar arquivos locais, formato e conversão do progresso | `FileAccess`, JSON; `ConfigFile` nas opções | `game/save/` | Regras | não |
 | Arte e áudio | Originais e arquivos prontos | Blockbench, Pixelorama, Earshot | `art/`, `assets/` | [ASSETS](ASSETS.md) | não |
 | CI e exportação | Verificar e gerar os três builds | GitHub Actions | `.github/` | Godot | credenciais em secrets |
+
+`ui/interface.gd` (`Interface`, um `CanvasLayer`) é o único dono da tela aberta: troca de telas (um arquivo por tela em `ui/screens/`), diálogo, foco, voltar e a resposta aos sinais de `Main`. A interface escala a própria raiz (1080 linhas de referência, ou 1600 de largura em janela estreita) e multiplica só a fonte por `text_scale`; o stretch da janela não muda, porque o `PixelView` depende do tamanho real dela.
+
+`Main` cria a `Interface` e abre no menu. Com `--host`, `--join` ou `--online` a sala abre direto, com a interface escondida enquanto se joga; com `--e2e` não há interface. Criar e entrar (`RoomFormScreen`) mostram o erro no próprio formulário; o que tira a pessoa da sala abre diálogo sobre o menu. `LobbyScreen` só lê `main.lobby` e guarda, por vaga, quem saiu, para mostrar "desconectado". Campo de texto vem de `UiKit.text_field()`: escreve assim que ganha o foco, e cima, baixo e Esc saem dele.
+
+Opções (`ui/screens/options_screen.gd`) valem e são gravadas na hora. Abrem do menu ou, com `go(&"options", {"from": tela})`, voltam para a tela de origem. `ui/prompt.gd` (`Prompt.new(ação)`) é a dica de botão: segue `LastDevice.changed` e `Options.current.changed`, que também é o aviso de que uma tecla mudou. Enquanto ouve uma tecla, a tela consome em `_input` todo evento de teclado, mouse e controle.
 
 ## 3. Diagrama
 
@@ -80,11 +86,11 @@ Animação e efeito saem da mudança do estado replicado, observada em `_process
 ### Sala (US-06 a US-08)
 Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 
-1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho. Antes de abrir ou entrar, o jogo desenha um templo descartável: o primeiro desenho prepara os shaders e pode travar quase 1 s, o que no meio da partida viraria salto na tela de todos.
+1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento o jogo abre no menu (`play_alone()` ficou para os testes). Antes de abrir ou entrar, o jogo desenha um templo descartável: o primeiro desenho prepara os shaders e pode travar quase 1 s, o que no meio da partida viraria salto na tela de todos.
 2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada; se alguém sai, a vaga reabre. Quando a sala enche pela primeira vez e todos acertaram o relógio do netfox, o host manda aos jogadores, por RPC confiável, os ids e o número da rodada.
 3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte, com todos os que estiverem na sala; se alguém ainda acerta o relógio, espera até 2 s a mais. Quem chega ou volta no meio espera por ela sem templo: o estado da partida só é enviado a quem começou nela (filtro de visibilidade do netfox, em `Arena.only_for_players`).
 4. Host e convidados trocam um sinal de vida por segundo; 5 s sem notícia contam como queda, em qualquer transporte. O prazo da Epic chegou a 10 s no teste real, o limite da US-07.
-5. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
+5. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo; com a interface, ela volta ao menu e abre o diálogo.
 6. A sala é reentrante. `leave()` volta ao estado inicial (sem sala, sem templo, relógio parado) e outra sala abre no mesmo processo. A `Session` e a `EosRoom` são novas a cada sala.
 
 `Main` (`game/main.gd`) é o que o menu e o lobby usam. A linha de comando só traduz os argumentos para estas chamadas:

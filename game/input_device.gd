@@ -30,7 +30,13 @@ const NAMES: Dictionary[String, Kind] = {
 	"pro controller": Kind.SWITCH,
 }
 
-var last_used: Kind = Kind.KEYBOARD
+var last_used: Kind = Kind.KEYBOARD:
+	set(value):
+		last_used = value
+		if value != Kind.KEYBOARD:
+			last_pad = value
+## Para mostrar botões a quem acabou de tocar no teclado.
+var last_pad: Kind = Kind.XBOX
 
 
 func _ready() -> void:

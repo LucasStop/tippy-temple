@@ -4,6 +4,8 @@ extends Node
 ## robô no templo, mede saltos e imprime em linhas `E2E` o que o script compara.
 ## Todas as rodadas menos a última: vitória. Última: começa limpa e todos voltam a
 ## andar. São duas, ou `--e2e-rounds=N`.
+## Com `--e2e-then-host=PORTA` ou `--e2e-then-join=PORTA`, ao fim sai da sala e
+## joga outra no mesmo processo, no papel dado.
 ## `--e2e-jump` (no host) teleporta uma relíquia 1 m, para provar que o teste pega.
 
 const Bot: GDScript = preload("res://tests/e2e/bot.gd")
@@ -40,6 +42,10 @@ var _frame_usec: int = 0
 var _last_usec: int = 0
 var _alone_for: float = 0.0
 var _jump_ticks: int = 0
+## Papel e porta da sala seguinte, ou vazio.
+var _next_role: String = ""
+var _next_port: int = 0
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -54,7 +60,35 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--e2e-rounds="):
 			_rounds = argument.get_slice("=", 1).to_int()
+		elif argument.begins_with("--e2e-then-"):
+			_next_role = argument.get_slice("=", 0).trim_prefix("--e2e-then-")
+			_next_port = argument.get_slice("=", 1).to_int()
+	_main.round_started.connect(func(number: int) -> void: print("E2E started ", number))
+	_main.round_ended.connect(_on_round_ended)
 	print("E2E up")
+
+
+func _on_round_ended(result: MatchRules.Result, gold: int) -> void:
+	print("E2E announced %s gold=%d" % [MatchRules.Result.keys()[result], gold])
+
+
+## Sai e confere que nada sobrou antes de abrir a sala seguinte.
+func _reopen() -> void:
+	_main.leave()
+	var left: bool = _main.arena == null and _main.session == null and _main.room == null
+	var clear: bool = _main.closed == -1 and _main._round == 0 and _main._gone.is_empty()
+	if not left or not clear or NetworkTime.is_initial_sync_done():
+		_fail("sobrou estado da sala anterior")
+	print("E2E left room")
+	_arena = null
+	_last_usec = 0
+	_age = 0.0
+	_leaving = false
+	if _next_role == "host":
+		_main.host_enet(_next_port, 2)
+	else:
+		_main.join_enet("127.0.0.1", _next_port)
+	_next_role = ""
 
 
 func _inject_jump(_delta: float, _tick: int) -> void:
@@ -75,6 +109,10 @@ func _process(delta: float) -> void:
 		_fail("tempo estourado na rodada %d" % _round)
 		_finish()
 		get_tree().quit(1)
+	elif _leaving:
+		# Quem hospedou sai por último, depois que o convidado saiu por conta própria.
+		if multiplayer.get_peers().is_empty():
+			_reopen()
 	elif _done:
 		# O host sai por último: quem ficasse sem ele falharia.
 		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0
@@ -157,7 +195,12 @@ func _watch(delta: float) -> void:
 			if _walked[order] < 1.0:
 				_fail("jogador parado na última rodada: %s" % _arena.players[order].name)
 		print("E2E last round ok")
-		_finish()
+		if _next_role == "host":
+			_reopen()
+		elif _next_role == "join":
+			_leaving = true
+		else:
+			_finish()
 
 
 func _fail(what: String) -> void:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Partidas entre instâncias da Godot por ENet, com o proxy de 100 ms no meio.
 
-  two_players.py         quatro salas em sequência (dois, quatro, host morto, convidado morto) e argumentos inválidos
+  two_players.py         salas em sequência (dois, sala reaberta, quatro, host morto, convidado morto) e argumentos inválidos
   two_players.py jump    salto proposital de 1 m: tem de FALHAR
   two_players.py five    cinco partidas inteiras seguidas, com dois jogadores
   two_players.py report  salto só é relatado, não reprova (CI): depende da carga da máquina
@@ -17,7 +17,7 @@ import socket
 import sys
 import time
 
-from session_drop import PROXY, ROOT, expect, spawn
+from session_drop import PROXY, ROOT, expect, free_port, spawn
 
 DELAY_MS = 50  # por sentido
 HOST_DEATH_LIMIT = 10.0  # US-07
@@ -137,6 +137,39 @@ def match(name, players, rounds=2, jump=False):
     return failures
 
 
+def reopened(name):
+    """Os dois saem e, no mesmo processo, abrem outra sala com os papéis trocados."""
+    host_port, proxy_port, next_proxy_port = port(), port(), port()
+    # Só é aberta perto do fim: uma da faixa poderia ser tomada por outro teste até lá.
+    next_port = free_port()
+    for listen, target in ((proxy_port, host_port), (next_proxy_port, next_port)):
+        proxy = start(
+            sys.executable, "-u", PROXY, "--port", str(listen),
+            "--target", f"127.0.0.1:{target}", "--delay-ms", str(DELAY_MS),
+        )  # fmt: skip
+        expect(proxy, "proxy em")
+    host = game("--host", f"--port={host_port}", f"--e2e-then-join={next_proxy_port}")
+    expect(host, "E2E up")
+    guest = game("--join=127.0.0.1", f"--port={proxy_port}", f"--e2e-then-host={next_port}")
+    sides = [("host", host), ("convidado", guest)]
+    failures = []
+    finish(name, sides, failures, 90.0)
+    for role, process in sides:
+        for pattern, expected in (
+            (r"round (\d Arena\d) players=2$", ["1 Arena1", "2 Arena2"] * 2),
+            (r"started (\d)", ["1", "2"] * 2),
+            (r"(result=.*)", ["result=VICTORY gold=100"] * 2),
+            (r"announced (.*)", ["VICTORY gold=100"] * 2),
+            (r"(last round ok)", ["last round ok"] * 2),
+            (r"(left room)", ["left room"]),
+        ):
+            got = values(process, pattern)
+            if got != expected:
+                failures.append(f"{name}/{role}: {got}, esperado {expected}")
+    print(f"{name}: os dois saíram e jogaram outra sala no mesmo processo")
+    return failures
+
+
 def host_killed(name):
     proxy, (host, guest), proxy_port = room(2)
     failures = []
@@ -231,7 +264,7 @@ def main():
     five = sys.argv[1:] == ["five"]
     scenarios = [(match, "cinco partidas", 2, 6)] if five else [(match, "dois", 2, 2, jump)]
     if not jump and not five:
-        scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (guest_killed, "convidado morto"), (bad_arguments, "argumentos inválidos")]
+        scenarios += [(reopened, "sala reaberta"), (match, "quatro", 4), (host_killed, "host morto"), (guest_killed, "convidado morto"), (bad_arguments, "argumentos inválidos")]
     failures = []
     # Uma sala por vez: instâncias demais travam quadros, e travada vira salto.
     try:

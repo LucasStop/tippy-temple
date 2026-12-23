@@ -5,7 +5,8 @@ extends Node
 ## estado da partida aparece no título da janela.
 ##
 ## Sozinho por padrão. Em rede, depois de `--`: `--host [--players=N]` ou
-## `--join=ENDEREÇO`, os dois com `--port=` opcional.
+## `--join=ENDEREÇO`, os dois com `--port=` opcional. Pela Epic: `--online
+## [--players=N]` cria a sala, `--online=CÓDIGO` entra; `--relay` esconde o IP.
 
 const RESULTS: Dictionary[MatchRules.Result, String] = {
 	MatchRules.Result.VICTORY: "Vitória",
@@ -18,6 +19,20 @@ const REASONS: Dictionary[Session.Reason, String] = {
 	Session.Reason.CONNECT_FAILED: "não foi possível conectar",
 	Session.Reason.REFUSED: "sala cheia ou em partida",
 }
+## Quanto a janela espera a Epic apagar a sala antes de fechar assim mesmo.
+const CLOSE_SECONDS: float = 3.0
+const FAILURES: Dictionary[EosRoom.Failure, String] = {
+	EosRoom.Failure.NO_ADDON: "este jogo veio sem a biblioteca da Epic",
+	EosRoom.Failure.NO_CREDENTIALS: "este jogo veio sem as chaves da Epic",
+	EosRoom.Failure.NO_INTERNET: "sem internet",
+	EosRoom.Failure.WRONG_CODE: "nenhuma sala com esse código",
+	EosRoom.Failure.ROOM_FULL: "sala cheia",
+	EosRoom.Failure.OLD_VERSION: "as versões do jogo são diferentes",
+	EosRoom.Failure.SAME_PLAYER: "essa sala é deste mesmo computador",
+	EosRoom.Failure.BUSY: "já existe uma sala aberta",
+	EosRoom.Failure.CANCELED: "cancelado",
+	EosRoom.Failure.SERVICE: "a Epic não respondeu como esperado",
+}
 ## Robô do E2E. Fica fora dos builds: só é carregado com `--e2e`.
 const E2E_DRIVER: String = "res://tests/e2e/driver.gd"
 
@@ -25,6 +40,8 @@ var view: PixelView = PixelView.new()
 var arena: Arena
 ## Nulo quando se joga sozinho.
 var session: Session
+## Só nas salas da Epic.
+var room: EosRoom
 ## Motivo do fim da sala, ou -1 enquanto ela vive.
 var closed: int = -1
 
@@ -49,12 +66,27 @@ func _ready() -> void:
 		options[key] = argument.substr(key.length() + 1)
 	if options.has("--e2e") and ResourceLoader.exists(E2E_DRIVER):
 		add_child((load(E2E_DRIVER) as GDScript).new())
-	if options.has("--host") or options.has("--join"):
+	if options.has("--host") or options.has("--join") or options.has("--online"):
 		_open_room(options)
 	else:
 		start_round([multiplayer.get_unique_id()], 1)
 		# Em rede o netfox liga o relógio; sem peer, é à mão.
 		NetworkTime.start()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and room != null:
+		_close_room(get_tree().quit)
+
+
+## Sair direto deixaria na Epic uma sala sem ninguém, que o código ainda acha.
+func _close_room(then: Callable) -> void:
+	if room.code == "":
+		then.call()
+		return
+	room.closed.connect(then, CONNECT_ONE_SHOT)
+	get_tree().create_timer(CLOSE_SECONDS).timeout.connect(then)
+	room.leave()
 
 
 func _exit_tree() -> void:
@@ -82,6 +114,10 @@ func _open_room(options: Dictionary[String, String]) -> void:
 	add_child(session)
 	session.ended.connect(_on_ended)
 	session.peer_left.connect(_on_player_left)
+	_players = clampi(int(options.get("--players", "2")), 2, Session.MAX_PLAYERS)
+	if options.has("--online"):
+		_open_online(options["--online"], options.has("--relay"))
+		return
 	var port: String = options.get("--port", str(Session.PORT))
 	# Porta 0 abriria uma qualquer, que o convidado não teria como saber.
 	var valid: bool = port.is_valid_int() and port.to_int() > 0 and port.to_int() <= 65535
@@ -90,16 +126,38 @@ func _open_room(options: Dictionary[String, String]) -> void:
 		return
 	var error: Error
 	if options.has("--host"):
-		_players = clampi(int(options.get("--players", "2")), 2, Session.MAX_PLAYERS)
-		session.capacity = _players
-		session.peer_joined.connect(_on_room_changed)
-		session.peer_left.connect(_on_room_changed)
-		NetworkTime.after_client_sync.connect(_on_room_changed)
+		_gather()
 		error = session.host(port.to_int())
 	else:
 		error = session.join(options["--join"], port.to_int())
 	if error != OK:
 		_on_ended(Session.Reason.CONNECT_FAILED)
+
+
+func _open_online(code: String, relay_only: bool) -> void:
+	room = EosRoom.new(session)
+	add_child(room)
+	get_tree().auto_accept_quit = false
+	var failure: EosRoom.Failure
+	if code == "":
+		_gather()
+		room.max_players = _players
+		failure = await room.host(relay_only)
+	else:
+		failure = await room.join(code, relay_only)
+	# A janela pode ter fechado durante a espera.
+	if failure != EosRoom.Failure.NONE and is_inside_tree():
+		_on_ended(Session.Reason.CONNECT_FAILED)
+		# O nome em inglês é o que se procura no código quando alguém relata a falha.
+		_show("%s (%s)" % [FAILURES[failure], EosRoom.Failure.find_key(failure)])
+
+
+## O host junta os jogadores até completar a sala.
+func _gather() -> void:
+	session.capacity = _players
+	session.peer_joined.connect(_on_room_changed)
+	session.peer_left.connect(_on_room_changed)
+	NetworkTime.after_client_sync.connect(_on_room_changed)
 
 
 ## Em todos os lados: cada um tira o boneco de quem caiu.
@@ -144,7 +202,7 @@ func _process(delta: float) -> void:
 	if closed >= 0:
 		return
 	if arena == null:
-		_show("Esperando jogadores")
+		_show(_waiting())
 		return
 	var ids: Array[int] = []
 	for player: Player in arena.players:
@@ -156,6 +214,15 @@ func _process(delta: float) -> void:
 		_ended_for += delta
 		if _ended_for >= arena.balance.restart_after:
 			_begin_round.rpc(PackedInt32Array(ids), _round + 1)
+
+
+func _waiting() -> String:
+	if room == null:
+		return "Esperando jogadores"
+	if room.code != "":
+		return "Sala %s | esperando jogadores" % room.code
+	# Sem código e com a sessão aberta, a Epic desfez a sala e ninguém mais entra.
+	return "A sala caiu, abra outra" if session.is_open() else "Falando com a Epic"
 
 
 func status() -> String:

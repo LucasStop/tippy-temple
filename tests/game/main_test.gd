@@ -20,5 +20,21 @@ func test_who_leaves_is_out_of_this_round_and_of_a_late_one() -> void:
 	assert_array(_ids(main)).contains_exactly([1, 8])
 
 
+func test_every_room_failure_has_a_message() -> void:
+	for failure: EosRoom.Failure in EosRoom.Failure.values():
+		if failure != EosRoom.Failure.NONE:
+			assert_dict(Main.FAILURES).contains_keys([failure])
+
+
+func test_a_failed_online_room_stays_on_the_title() -> void:
+	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	var runner: GdUnitSceneRunner = scene_runner(path)
+	var main: Main = runner.scene() as Main
+	main._open_room({"--online": "nada disso"})
+	await runner.simulate_frames(3)
+	assert_int(main.closed).is_equal(Session.Reason.CONNECT_FAILED)
+	assert_str(main._title).contains("WRONG_CODE")
+
+
 func _ids(main: Main) -> Array:
 	return main.arena.players.map(func(player: Player) -> int: return player.id)

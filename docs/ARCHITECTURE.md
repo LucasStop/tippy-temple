@@ -65,18 +65,29 @@ Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeir
 4. `core/` diz se a partida acabou; o host anuncia o resultado e cada jogador grava o próprio ouro.
 
 ### Sala (US-06 a US-08)
-Hoje, por ENet e IP direto (`net/session.gd`, `game/main.gd`):
+Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 
 1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho.
 2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada. Quando todos acertaram o relógio do netfox, o host manda a todos, por RPC confiável, os ids e o número da rodada.
 3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte.
 4. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
 
-Com a Epic (PR 11):
+Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 
-1. O host cria a sala na EOS e recebe um código.
+1. `--online` cria a sala na EOS e mostra no título da janela um código de 5 caracteres, sem os que se confundem ao ditar (0, O, 1, I, L). `--online=CÓDIGO` entra nela.
 2. O convidado digita o código. A EOS conecta os dois direto ou por retransmissão.
 3. Versões diferentes do jogo não entram na mesma sala; a mensagem pede para atualizar.
+
+`net/session.gd` cuida da entrada (até 4, porta trancada na partida, avisos de saída) sobre qualquer `MultiplayerPeer`: ela cria o ENet, e `net/eos.gd` (`EosRoom`) cria o lobby e entrega o peer P2P do EOSG. O resto do jogo só conhece a `Session`.
+
+- `await room.host()` e `await room.join(código)` devolvem o motivo quando não dá: sem addon, sem credencial, sem internet, código errado, sala cheia, versão diferente, mesmo jogador, ocupado, cancelado ou falha do serviço. Depois disso, conexão e recusa chegam pelos sinais da `Session`; partida em andamento é `REFUSED`, como no ENet.
+- `relay_only` obriga a retransmissão da Epic, que esconde o IP dos jogadores.
+- `room.leave()` sai ou desiste; o host apaga o lobby. Sem migração de host. Fechar o jogo não espera a Epic apagar a sala.
+- Perder só a ligação com o lobby não encerra a partida, mas no host o código deixa de funcionar. O convidado só sai com `HOST_LEFT` por aviso do lobby quando ele é apagado ou o expulsa.
+- O `EosRoom` vive enquanto a partida durar. Tirado da árvore com a sala aberta, sai dela; liberado antes de `host`/`join` responder, a sala que a Epic ainda criar fica sem quem a apague.
+- O addon é carregado por caminho, sem citar tipos dele, para o jogo compilar sem o download.
+- **Credenciais:** lidas só em `EosRoom.load_credentials`: as variáveis `EOS_*` ([.env.example](../.env.example)) por cima de `net/eos_credentials.gd`, arquivo gerado no build e fora do git. A Godot não lê o `.env` sozinha: no desenvolvimento, `set -a; . ./.env; set +a` antes de abrir o jogo pelo mesmo terminal.
+- **Login por aparelho:** o identificador é do usuário do sistema. Duas cópias no mesmo usuário são o mesmo jogador e não entram uma na sala da outra; o teste real precisa de outro computador ou de outro usuário do macOS.
 
 ## 5. Dados
 Não há banco de dados.
@@ -95,8 +106,8 @@ Não há banco de dados.
 
 ## 6. Segurança e privacidade
 - **Autenticação:** sem cadastro. A EOS usa um identificador anônimo do aparelho.
-- **Dados que saem do computador:** esse identificador, dados de conexão (IP) e o apelido digitado. A página do jogo informa isso. Numa conexão direta, os participantes da sala podem descobrir o IP uns dos outros; avaliar forçar retransmissão no protótipo.
-- **Segredos:** credenciais da EOS fora do git, em `.env` local e secrets no CI. Os nomes entram em `.env.example` na fase do protótipo. O que vai dentro do jogo pode ser extraído, então a política do cliente na EOS recebe só o necessário para salas e conexão.
+- **Dados que saem do computador:** esse identificador, o nome do sistema e o modelo do computador (enviados pelo EOSG no login), dados de conexão (IP) e o apelido digitado. O nome do login é sempre "Jogador". A página do jogo informa isso. Numa conexão direta, os participantes da sala podem descobrir o IP uns dos outros; avaliar forçar retransmissão no protótipo.
+- **Segredos:** credenciais da EOS fora do git, em `.env` local e secrets no CI. Os nomes estão em `.env.example`. O que vai dentro do jogo pode ser extraído, então a política do cliente na EOS recebe só o necessário para salas e conexão.
 - **Mensagens da rede são entrada não confiável:** o host valida quem enviou, tipo, tamanho e limites. Nenhum objeto da Godot é desserializado vindo da rede (`allow_object_decoding` fica desligado).
 - **Addons** rodam com as permissões do usuário: versão fixa e leitura antes de instalar. O EOSG é baixado por script com SHA-256 fixo e não entra no git ([ADR 0001](adr/0001-stack.md)).
 

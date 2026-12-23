@@ -32,6 +32,8 @@ godot --path .                                        # sozinho
 godot --path . -- --host --players=2                  # abre a sala
 godot --path . -- --join=127.0.0.1                    # entra nela
 ```
+Online, com a biblioteca da Epic e as chaves no ambiente: `--online` cria a sala e mostra o código no título da janela; `--online=CÓDIGO` entra. No Windows exportado, `jogar-online.bat` pergunta o código.
+
 `--port=` muda a porta (UDP 24565). A rodada começa quando entram os `--players` (2 a 4) e o resultado aparece no título da janela.
 
 Sem o download o jogo abre e os testes passam, com um aviso; só não há sala online. No Windows, rodar o script pelo Git Bash.

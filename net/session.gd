@@ -1,8 +1,9 @@
 class_name Session
 extends Node
 
-## Sala da partida. Único arquivo que conhece o transporte: a Epic troca
-## `_server`, `_client` e `_limit_silence`, e o resto do jogo não muda.
+## Sala da partida, sobre qualquer `MultiplayerPeer`. Aqui só o ENet é criado; a
+## Epic (`eos.gd`) entrega o peer pronto em `host_peer` e `join_peer`, e o resto
+## do jogo não muda.
 ##
 ## A entrada passa pela autenticação do `SceneMultiplayer`: só quem o host
 ## admite aparece em `peer_joined` (nos dois lados) e nos sinais do netfox.
@@ -61,13 +62,27 @@ func _exit_tree() -> void:
 func host(port: int = PORT) -> Error:
 	if _peer != null:
 		return ERR_ALREADY_IN_USE
-	return _open(_server(port))
+	return host_peer(_server(port))
 
 
 func join(address: String, port: int = PORT) -> Error:
 	if _peer != null:
 		return ERR_ALREADY_IN_USE
-	var error: Error = _open(_client(address, port))
+	return join_peer(_client(address, port))
+
+
+## Como `host`, com um servidor que outro transporte já abriu.
+func host_peer(peer: MultiplayerPeer) -> Error:
+	if _peer != null:
+		return ERR_ALREADY_IN_USE
+	return _open(peer)
+
+
+## Como `join`, com um cliente que outro transporte já abriu.
+func join_peer(peer: MultiplayerPeer) -> Error:
+	if _peer != null:
+		return ERR_ALREADY_IN_USE
+	var error: Error = _open(peer)
 	if error == OK:
 		_limit_silence(1)
 		_connect_timer.start(CONNECT_SECONDS)
@@ -76,6 +91,15 @@ func join(address: String, port: int = PORT) -> Error:
 
 func leave() -> void:
 	_end(Reason.LEFT, _peer)
+
+
+func is_open() -> bool:
+	return _peer != null
+
+
+## Para o transporte que sabe da saída do host antes da conexão.
+func host_gone() -> void:
+	_end_later(Reason.HOST_LEFT)
 
 
 func _server(port: int) -> MultiplayerPeer:
@@ -89,10 +113,12 @@ func _client(address: String, port: int) -> MultiplayerPeer:
 	return peer if peer.create_client(address, port) == OK else null
 
 
-## Sem isso, o ENet leva até 30 s para notar um processo morto.
+## Sem isso, o ENet leva até 30 s para notar um processo morto. Outro transporte
+## fica com o prazo dele.
 func _limit_silence(id: int) -> void:
 	var enet: ENetMultiplayerPeer = _peer as ENetMultiplayerPeer
-	enet.get_peer(id).set_timeout(32, SILENCE_MIN_MS, SILENCE_MAX_MS)
+	if enet != null:
+		enet.get_peer(id).set_timeout(32, SILENCE_MIN_MS, SILENCE_MAX_MS)
 
 
 func _open(peer: MultiplayerPeer) -> Error:

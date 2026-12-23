@@ -256,3 +256,34 @@ func test_objects_are_never_decoded() -> void:
 	api.allow_object_decoding = true
 	_session(api)
 	assert_bool(api.allow_object_decoding).is_false()
+
+
+## O peer pronto de outro transporte (a Epic) passa pela mesma entrada.
+func test_another_transport_uses_the_same_door() -> void:
+	var port: int = 24700 + OS.get_process_id() % 100
+	var server: WebSocketMultiplayerPeer = WebSocketMultiplayerPeer.new()
+	assert_int(server.create_server(port, "127.0.0.1")).is_equal(OK)
+	var client: WebSocketMultiplayerPeer = WebSocketMultiplayerPeer.new()
+	assert_int(client.create_client("ws://127.0.0.1:%d" % port)).is_equal(OK)
+	var host: Session = _session()
+	var guest: Session = _session()
+	assert_int(host.host_peer(server)).is_equal(OK)
+	assert_int(host.host_peer(server)).is_equal(ERR_ALREADY_IN_USE)
+	assert_int(guest.join_peer(client)).is_equal(OK)
+	await _saw(guest, ["joined", 1])
+	await _saw(host, ["joined", _id(guest)])
+	guest.host_gone()
+	await _saw(guest, ["ended", Session.Reason.HOST_LEFT])
+	assert_bool(guest.is_open()).is_false()
+	host.locked = true
+	var late: WebSocketMultiplayerPeer = WebSocketMultiplayerPeer.new()
+	assert_int(late.create_client("ws://127.0.0.1:%d" % port)).is_equal(OK)
+	assert_int(guest.join_peer(late)).is_equal(OK)
+	await _saw(guest, ["ended", Session.Reason.REFUSED])
+
+
+func test_a_transport_that_did_not_open_is_an_error() -> void:
+	var session: Session = _session()
+	assert_int(session.host_peer(null)).is_equal(ERR_CANT_CREATE)
+	assert_int(session.join_peer(null)).is_equal(ERR_CANT_CREATE)
+	assert_bool(session.is_open()).is_false()

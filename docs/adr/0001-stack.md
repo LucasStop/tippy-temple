@@ -41,7 +41,8 @@ Lidos antes de instalar, em 2026-12-22. Destes, só o EOSG traz código nativo.
 
 ### EOSG
 - **Fora do git:** `addons/epic-online-services-godot/download.sh` baixa os pacotes de macOS, Windows e Linux da release, confere o SHA-256 fixo e instala. O CI guarda os zips em cache pela soma do script.
-- **Plugin desligado:** ligá-lo registra 15 autoloads e cria os campos `eosg/credentials/*` em Project Settings. Valor preenchido ali iria para o `project.godot`; o commit local e o CI falham se isso acontecer. As credenciais entram por código, na #16.
+- **Plugin desligado:** ligá-lo registra 15 autoloads e cria os campos `eosg/credentials/*` em Project Settings. Valor preenchido ali iria para o `project.godot`; o commit local e o CI falham se isso acontecer. As credenciais entram por código (`net/eos.gd`): variáveis `EOS_*` no desenvolvimento e `net/eos_credentials.gd` gerado no build.
+- **Uso:** `net/eos.gd` carrega `HPlatform`, `HAuth`, `HLobbies` e `HP2P` por caminho e usa o `EOSGMultiplayerPeer`. O `HMultiplayer` do addon fica de fora, porque assumiria o `multiplayer_peer` e a entrada que já são da `Session`. Os testes conferem os nomes chamados quando o addon está baixado; o CI roda a suíte sem ele.
 - **Sem o download:** o autoload `EosgCheck` avisa e o resto segue. Se o addon for apagado de um projeto já importado, a primeira abertura mostra erro de biblioteca ausente; depois de `--import` some.
 - **Licença do SDK** ([acordo da Epic](https://onlineservices.epicgames.com/services/terms/agreements), seção 3.1): o binário só pode ser distribuído dentro do jogo, para quem aceita uma licença de usuário final que isente a Epic de garantias e responsabilidade. A seção 6.5 pede as atribuições de terceiros da pasta `ThirdPartyNotices` do SDK, que os pacotes do EOSG não trazem. Antes de distribuir qualquer build faltam esse texto de licença, os avisos do SDK 1.20.1.2 e o aviso MIT do EOSG.
 
@@ -53,7 +54,7 @@ Lidos antes de instalar, em 2026-12-22. Destes, só o EOSG traz código nativo.
 - Pode ser removida se uma versão futura da Godot ler esses controles sozinha.
 
 ## O que ainda não foi testado
-- Netfox com EOSG, conexão pela EOS, builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
+- Netfox com EOSG, conexão pela EOS (o código da sala existe, mas nunca conectou), builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
 
 ## Alternativas consideradas
 - **Unity 6.7 LTS:** madura, muito material e retransmissão própria com cota grátis. Perde por ter código fechado, licença de US$ 2.310 por ano acima de US$ 200 mil e build de Windows feito no Mac limitado a Mono. É o plano B.

@@ -37,3 +37,6 @@ addons/epic-online-services-godot/*
 reports/
 export_credentials.cfg
 *.tmp
+
+# Credenciais da Epic geradas no build (net/eos.gd)
+net/eos_credentials.gd*

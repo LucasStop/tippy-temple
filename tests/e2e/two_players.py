@@ -3,6 +3,7 @@
 
   two_players.py         quatro salas em sequência (dois, quatro, host morto, convidado morto) e argumentos inválidos
   two_players.py jump    salto proposital de 1 m: tem de FALHAR
+  two_players.py five    cinco partidas inteiras seguidas, com dois jogadores
   two_players.py report  salto só é relatado, não reprova (CI): depende da carga da máquina
 
 Cada instância é `main.gd` com `--e2e` (ver `driver.gd`). Só encerra processos
@@ -49,22 +50,24 @@ def start(*command):
 
 
 def game(*arguments):
-    # 3600 quadros a 60 fps: a instância morre sozinha se este script for morto.
-    command = ("godot", "--headless", "--path", ROOT, "--quit-after", "3600")
+    # 12000 quadros a 60 fps: a instância morre sozinha se este script for morto.
+    command = ("godot", "--headless", "--path", ROOT, "--quit-after", "12000")
     return start(*command, "--", "--e2e", *arguments)
 
 
-def room(players, jump=False):
+def room(players, *extra):
     host_port, proxy_port = port(), port()
     proxy = start(
         sys.executable, "-u", PROXY, "--port", str(proxy_port),
         "--target", f"127.0.0.1:{host_port}", "--delay-ms", str(DELAY_MS),
     )  # fmt: skip
     expect(proxy, "proxy em")
-    extra = ("--e2e-jump",) if jump else ()
     host = game("--host", f"--port={host_port}", f"--players={players}", *extra)
     expect(host, "E2E up")
-    guests = [game("--join=127.0.0.1", f"--port={proxy_port}") for _ in range(players - 1)]
+    rounds = [option for option in extra if option.startswith("--e2e-rounds=")]
+    guests = [
+        game("--join=127.0.0.1", f"--port={proxy_port}", *rounds) for _ in range(players - 1)
+    ]
     return proxy, [host, *guests], proxy_port
 
 
@@ -81,14 +84,14 @@ def jumps(name, role, process, failures):
         failures += found
 
 
-def finish(name, sides, failures):
+def finish(name, sides, failures, limit=60.0):
     """Espera cada lado sair e confere o código e os erros do log."""
-    end = time.monotonic() + 60.0
+    end = time.monotonic() + limit
     for role, process in sides:
         try:
             code = process.wait(max(0.1, end - time.monotonic()))
         except Exception:
-            failures.append(f"{name}/{role}: não terminou em 60 s")
+            failures.append(f"{name}/{role}: não terminou em {limit:.0f} s")
             process.kill()
             code = process.wait()
         process.reader.join(5.0)
@@ -103,24 +106,25 @@ def finish(name, sides, failures):
         jumps(name, role, process, failures)
 
 
-def match(name, players, jump=False):
+def match(name, players, rounds=2, jump=False):
+    """`rounds - 1` partidas inteiras e o começo da seguinte."""
     started = time.monotonic()
-    proxy, instances, _ = room(players, jump)
+    proxy, instances, _ = room(players, f"--e2e-rounds={rounds}", *(["--e2e-jump"] if jump else []))
     roles = ["host"] + [f"convidado{index}" for index in range(1, players)]
     failures = []
-    finish(name, list(zip(roles, instances)), failures)
+    finish(name, list(zip(roles, instances)), failures, 60.0 + 25.0 * (rounds - 2))
     proxy.kill()
     worst, rtts, frames = [], [], []
     for role, process in zip(roles, instances):
         worst += [float(value) for value in values(process, r"done worst=([\d.]+)")]
         frames += [int(value) for value in values(process, r"frame_ms=(\d+)")]
-        if values(process, r"(result=.*)") != ["result=VICTORY gold=100"]:
-            got = values(process, r"(result=.*)")
-            failures.append(f"{name}/{role}: resultado {got}, esperado vitória com 100")
-        if not values(process, rf"round 2 (Arena2) players={players}"):
-            failures.append(f"{name}/{role}: a segunda rodada não começou")
-        if not values(process, r"(second round ok)"):
-            failures.append(f"{name}/{role}: a segunda rodada não foi conferida")
+        got = values(process, r"(result=.*)")
+        if got != ["result=VICTORY gold=100"] * (rounds - 1):
+            failures.append(f"{name}/{role}: resultados {got}, esperado vitória com 100 em cada")
+        if not values(process, rf"round {rounds} (Arena{rounds}) players={players}"):
+            failures.append(f"{name}/{role}: a rodada {rounds} não começou")
+        if not values(process, r"(last round ok)"):
+            failures.append(f"{name}/{role}: a última rodada não foi conferida")
         if role != "host":
             rtts += [int(value) for value in values(process, r"rtt_ms=(\d+)")]
     if len(rtts) != players - 1 or min(rtts) < 2 * DELAY_MS:
@@ -185,7 +189,7 @@ def guest_killed(name):
     finish(name, [("host", host), ("convidado", guests[0]), ("novo", late)], failures)
     if values(late, r"(E2E round .*)") != ["E2E round 2 Arena2 players=3"]:
         failures.append(f"{name}/novo: rodadas {values(late, r'(E2E round .*)')}")
-    if not values(late, r"(second round ok)"):
+    if not values(late, r"(last round ok)"):
         failures.append(f"{name}/novo: a segunda rodada não foi conferida")
     # Sem o filtro de visibilidade, chega a quem espera o estado de um templo que ele não tem.
     # Do templo novo pode chegar um pouco antes do aviso da rodada, e não faz mal.
@@ -196,7 +200,7 @@ def guest_killed(name):
             failures.append(f"{name}/{role}: resultado {values(process, r'(result=.*)')}")
         if not values(process, r"round 2 (Arena2) players=3$"):
             failures.append(f"{name}/{role}: a segunda rodada não começou com quem chegou")
-        if not values(process, r"(second round ok)"):
+        if not values(process, r"(last round ok)"):
             failures.append(f"{name}/{role}: a segunda rodada não foi conferida")
     proxy.kill()
     print(f"{name}: os outros venceram, e quem chegou no meio jogou a rodada seguinte")
@@ -221,11 +225,12 @@ def stop_all():
 
 
 def main():
-    if sys.argv[1:] not in ([], ["jump"], ["report"]):
+    if sys.argv[1:] not in ([], ["jump"], ["five"], ["report"]):
         raise SystemExit(__doc__)
     jump = sys.argv[1:] == ["jump"]
-    scenarios = [(match, "dois", 2, jump)]
-    if not jump:
+    five = sys.argv[1:] == ["five"]
+    scenarios = [(match, "cinco partidas", 2, 6)] if five else [(match, "dois", 2, 2, jump)]
+    if not jump and not five:
         scenarios += [(match, "quatro", 4), (host_killed, "host morto"), (guest_killed, "convidado morto"), (bad_arguments, "argumentos inválidos")]
     failures = []
     # Uma sala por vez: instâncias demais travam quadros, e travada vira salto.

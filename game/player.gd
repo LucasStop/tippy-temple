@@ -12,6 +12,8 @@ var walker: Walker = Walker.new()
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
 var id: int
+## Personagem: 0 cartógrafa, 1 mergulhador, 2 cozinheira, 3 carteiro.
+var look: int
 ## Toques de pegar e soltar que o templo ainda não atendeu: true é apertar.
 var acts: Array[bool] = []
 
@@ -40,9 +42,10 @@ var _was_below: bool = false
 var _smooth: TickInterpolator = TickInterpolator.new()
 
 
-func _init(in_arena: Arena, peer: int, order: int) -> void:
+func _init(in_arena: Arena, peer: int, order: int, in_look: int) -> void:
 	arena = in_arena
 	id = peer
+	look = posmod(in_look, COLORS.size())
 	name = str(id)
 	pos = Vector3(13.0 + floorf(order / 2.0), 0, 0.8 if order % 2 == 0 else -0.8)
 	_drawn = pos
@@ -50,7 +53,7 @@ func _init(in_arena: Arena, peer: int, order: int) -> void:
 	input.set_multiplayer_authority(id)
 	add_child(input)
 	add_child(_body)
-	var color: Color = COLORS[order % COLORS.size()]
+	var color: Color = COLORS[look]
 	Blocks.add(_body, Vector3(0.7, 1.0, 0.5), Vector3(0, 0.5, 0), color, true)
 	Blocks.add(_body, Vector3(0.75, 0.75, 0.75), Vector3(0, 1.375, 0), Color("#E9A978"), true)
 	Blocks.add(_body, Vector3(0.5, 0.12, 0.1), Vector3(0, 1.45, -0.4), Color("#140F18"), true)

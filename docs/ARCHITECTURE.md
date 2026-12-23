@@ -81,6 +81,9 @@ Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 | `play_alone()` | Templo de um jogador |
 | `host_enet(porta, jogadores)`, `join_enet(endereço, porta)` | Sala por IP direto |
 | `host_online(jogadores, relay_only)`, `join_online(código, relay_only)` | Sala pela Epic |
+| `open_menu()` | Só o templo de fundo, sem sala nem jogador |
+| `create_room(jogadores)`, `join_room(código)` | Sala do menu: espera `start_match()`. Pela Epic, ou por ENet com `--enet[=ENDEREÇO]` (só para testar o menu sem as chaves; o código é `LOCAL`) |
+| `can_start()`, `start_match()` | Começo da partida pelo host, com 2 ou mais prontos; as rodadas seguintes vêm sozinhas |
 | `leave()` | Sai do que estiver aberto, inclusive de uma abertura ainda em andamento. Não emite `ended` |
 
 Toda abertura sai antes do que estiver aberto. Os sinais:
@@ -89,6 +92,10 @@ Toda abertura sai antes do que estiver aberto. Os sinais:
 - `ended(reason)`: a sala acabou sozinha ou não abriu. O templo fica congelado até `leave()`.
 - `round_started(round_number)`: o templo da rodada foi montado.
 - `round_ended(result, gold)`: o host anuncia por RPC confiável, porque o resultado e o ouro replicados podem chegar incompletos.
+
+`main.lobby` (`GameLobby`, `game/lobby.gd`) é a lista da sala: apelido, personagem, pronto, na rodada, relíquias entregues. O host é o dono e manda a lista inteira por RPC confiável a cada mudança; o convidado só pede o próprio apelido, que o host limpa. O personagem é da pessoa até ela sair, e vai junto do começo de cada rodada.
+
+`PlayerInput.blocked` para o personagem e a câmera de quem abriu um menu por cima da partida; o jogo dos outros segue.
 
 Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 

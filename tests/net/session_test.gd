@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 extends GdUnitTestSuite
 
 ## Sala de verdade em 127.0.0.1: host e convidados no mesmo processo, cada um
@@ -95,6 +96,47 @@ func test_guest_learns_that_the_host_left() -> void:
 	assert_array(_ended(guest)).has_size(1)
 	assert_array(_ended(host)).is_equal([["ended", Session.Reason.LEFT]])
 	assert_array(_log[guest]).not_contains([["left", 1]])
+
+
+## Processo morto não se despede, e o transporte pode demorar a notar.
+## Por WebSocket porque nele, como na Epic, não vale o prazo que damos ao ENet.
+func test_a_silent_host_is_given_up_with_time_to_spare() -> void:
+	var port: int = 24800 + OS.get_process_id() % 100
+	var server: WebSocketMultiplayerPeer = WebSocketMultiplayerPeer.new()
+	assert_int(server.create_server(port, "127.0.0.1")).is_equal(OK)
+	var client: WebSocketMultiplayerPeer = WebSocketMultiplayerPeer.new()
+	assert_int(client.create_client("ws://127.0.0.1:%d" % port)).is_equal(OK)
+	var host: Session = _session()
+	var guest: Session = _session()
+	assert_int(host.host_peer(server)).is_equal(OK)
+	assert_int(guest.join_peer(client)).is_equal(OK)
+	await _saw(guest, ["joined", 1])
+	var from: int = Time.get_ticks_msec()
+	host.set_process(false)
+	await _saw(guest, ["ended", Session.Reason.HOST_LEFT])
+	assert_int(Time.get_ticks_msec() - from).is_between(3500, 7500)
+	assert_array(_ended(guest)).has_size(1)
+
+
+func test_a_silent_guest_leaves_and_the_others_stay() -> void:
+	var host: Session = _host()
+	host.capacity = 3
+	var silent: Session = _guest()
+	var other: Session = _guest()
+	var id: int = _id(silent)
+	await _saw(other, ["joined", id])
+	silent.set_process(false)
+	await _saw(host, ["left", id])
+	await _saw(other, ["left", id])
+	# Quem dá sinal passa do prazo sem cair.
+	await get_tree().create_timer(1.5).timeout
+	assert_array(_ended(other)).is_empty()
+	assert_array(_log[host]).not_contains([["left", _id(other)]])
+	assert_int(_log[host].count(["left", id])).is_equal(1)
+	assert_int(_log[other].count(["left", id])).is_equal(1)
+	# A vaga volta a valer.
+	var late: Session = _guest()
+	await _saw(host, ["joined", _id(late)])
 
 
 func test_nobody_listening_is_a_failed_connection() -> void:

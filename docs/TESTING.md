@@ -64,7 +64,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-14 | Abrir em computador limpo dos três sistemas | roteiro manual | manual |
 | US-15 | Esc e Start acionam a pausa; a tecla pode ser trocada | `tests/ui/pause_test.gd` | componente |
 | US-16 | Lugar apontado aparece para todos; o host confere o pedido; a tecla pode ser trocada | `tests/game/ping_test.gd`, E2E com duas instâncias | integração e E2E |
-| US-17 | Coroa pesa 1,5, anda a 3,5 m/s e conta como entregue | `tests/game/carry_test.gd` | integração |
+| US-17 | Coroa pesa 1,5, anda a 3,5 m/s e conta como entregue; o templo com ela é vencível com 2, 3 e 4 | `tests/game/carry_test.gd`, `tests/game/delivery_plan_test.gd` | integração |
 
 ## 6. Comandos
 

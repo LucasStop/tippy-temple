@@ -99,12 +99,12 @@ Valores iniciais para o protótipo. Todos são hipótese até o playtest. Peso e
 | Velocidade do deslize | 1 m/s ao passar do ângulo, mais 0,5 por grau acima, máximo 8 |
 | Inclinação máxima do disco | 45 graus |
 | Porta e ponte | 3 m de largura; ponte de x = 10 a x = 16, com corrimão |
-| Peso das relíquias | pequena 1, grande 2 (média 1,5 entra depois da primeira versão jogável) |
+| Peso das relíquias | pequena 1, média 1,5, grande 2 |
 | Peso da estátua | 2 |
-| Ouro | pequena 100, grande 250 |
+| Ouro | pequena 100, média 150, grande 250 |
 
 ### Templo da primeira versão, conferido por cálculo
-Centro em (0, 0), porta em (10, 0). Relíquia grande em (0, 6), duas pequenas em (5, −6) e (−5, −6), estátuas em (3, 0) e (−3, 0). Com dois jogadores:
+Centro em (0, 0), porta em (10, 0). Relíquia grande em (0, 6), média em (0, −4), duas pequenas em (5, −3) e (−5, −3), estátuas em (3, 0) e (−3, 0). Com dois jogadores:
 
 | Situação | Inclinação | Leitura |
 |---|---|---|
@@ -117,8 +117,13 @@ Centro em (0, 0), porta em (10, 0). Relíquia grande em (0, 6), duas pequenas em
 | Logo depois dessa entrega | 16 graus | Assusta, mas fica abaixo do escorregão no começo da partida |
 | Relíquia grande na porta, estátuas em x = −8, colega em (0, 9) | 3 graus | Parece perfeito |
 | Logo depois dessa entrega | 26 graus | Vira, se o colega não correr para o lado da porta |
+| Coroa na porta, colega em (−9, −4) | 13 graus | Susto médio, abaixo do escorregão no começo da partida |
+| Vaso da esquerda levado à porta, colega parado na porta | 28 graus | Passa do limite: vira se ficar assim por 1,5 segundo |
 
-A virada depois da entrega é intencional: contrapeso demais também derruba. O plano precisa valer para antes e para depois.
+A virada depois da entrega é intencional: contrapeso demais também derruba. O plano precisa valer para antes e para depois. Levar um vaso sem ninguém do outro lado também pode virar, porque ninguém resolve sozinho. Simulado com o colega parado na porta, levar o vaso da esquerda sozinho vira o templo desde o começo da partida (pico de cerca de 34 graus); no começo o colega só escapa se deixar o escorregão tirá-lo do disco pela porta. O vaso da direita, no mesmo caso, não vira no começo e vira aos 3 minutos.
+
+### O templo é vencível
+`tests/game/delivery_plan_test.gd` leva as quatro relíquias à ponte sem virar com 2, 3 e 4 jogadores, usando só os comandos do jogo: um carrega (coroa, um vaso, máscara, o outro vaso) e os outros fazem o contrapeso, sem estátuas. A caminhada leva cerca de 30 segundos; o resto da meta de 4 a 6 minutos depende de conversa e erro, e só o playtest mede. Esse plano aguenta começar aos 3 minutos com dois jogadores e aos 5 com três ou quatro.
 
 ## 5. Controles
 
@@ -154,7 +159,7 @@ Quatro exploradores com o mesmo esqueleto, a mesma altura e o mesmo peso. A dife
 | Vaso (relíquia pequena) | 1 | Primeira versão |
 | Máscara de ouro (relíquia grande) | 2 | Primeira versão |
 | Estátua empurrável | 2 | Primeira versão |
-| Coroa (relíquia média) | 1,5 | Fatia vertical |
+| Coroa (relíquia média) | 1,5 | Fatia vertical (já no templo, em bloco cinza) |
 
 | Ferramenta | Efeito | Quando |
 |---|---|---|
@@ -197,5 +202,5 @@ Voz por proximidade, modo versus, inimigos, contas, ranking, servidor dedicado, 
 1. As pessoas entendem a inclinação sem explicação em até um minuto?
 2. Elas conversam para planejar ou só correm?
 3. Quem cai ri ou se irrita?
-4. Dois jogadores conseguem as três relíquias em até 5 tentativas?
+4. Dois jogadores conseguem as quatro relíquias em até 5 tentativas?
 5. Pedem para jogar de novo?

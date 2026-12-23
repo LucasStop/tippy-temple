@@ -4,7 +4,8 @@ extends Resource
 ## Números do jogo, seção 4 do GDD. Único lugar onde eles existem.
 ## Ângulos em graus, distâncias em metros, tempo em segundos.
 
-enum Kind { NONE, SMALL, LARGE, STATUE }
+## Espécie nova entra no fim: o número trafega na rede e está no `layout`.
+enum Kind { NONE, SMALL, LARGE, STATUE, MEDIUM }
 
 @export_group("Templo")
 @export var disc_radius: float = 10.0
@@ -41,16 +42,21 @@ enum Kind { NONE, SMALL, LARGE, STATUE }
 @export var slide_max: float = 8.0
 
 @export_group("Carga")
-@export var weights: Dictionary[Kind, float] = {Kind.SMALL: 1.0, Kind.LARGE: 2.0, Kind.STATUE: 2.0}
-@export var gold: Dictionary[Kind, int] = {Kind.SMALL: 100, Kind.LARGE: 250}
-@export var speeds: Dictionary[Kind, float] = {Kind.SMALL: 3.5, Kind.LARGE: 2.0, Kind.STATUE: 2.0}
+@export var weights: Dictionary[Kind, float] = {
+	Kind.SMALL: 1.0, Kind.MEDIUM: 1.5, Kind.LARGE: 2.0, Kind.STATUE: 2.0
+}
+@export var gold: Dictionary[Kind, int] = {Kind.SMALL: 100, Kind.MEDIUM: 150, Kind.LARGE: 250}
+@export var speeds: Dictionary[Kind, float] = {
+	Kind.SMALL: 3.5, Kind.MEDIUM: 3.5, Kind.LARGE: 2.0, Kind.STATUE: 2.0
+}
 ## O que há no templo: x, z e o tipo.
 @export var layout: Array[Vector3] = [
 	Vector3(0, 6, Kind.LARGE),
-	Vector3(5, -6, Kind.SMALL),
-	Vector3(-5, -6, Kind.SMALL),
+	Vector3(5, -3, Kind.SMALL),
+	Vector3(-5, -3, Kind.SMALL),
 	Vector3(3, 0, Kind.STATUE),
 	Vector3(-3, 0, Kind.STATUE),
+	Vector3(0, -4, Kind.MEDIUM),
 ]
 
 

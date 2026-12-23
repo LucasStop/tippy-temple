@@ -10,9 +10,11 @@ func test_numbers_match_the_design_document() -> void:
 	assert_float(b.stiffness_for(4)).is_equal_approx(0.4, 0.001)
 	assert_float(b.tilt_speed).is_equal(12.0)
 	assert_int(b.gold_of(Balance.Kind.SMALL)).is_equal(100)
+	assert_int(b.gold_of(Balance.Kind.MEDIUM)).is_equal(150)
 	assert_int(b.gold_of(Balance.Kind.LARGE)).is_equal(250)
 	assert_int(b.gold_of(Balance.Kind.STATUE)).is_equal(0)
 	assert_float(b.weight_of(Balance.Kind.SMALL)).is_equal(1.0)
+	assert_float(b.weight_of(Balance.Kind.MEDIUM)).is_equal(1.5)
 	assert_float(b.weight_of(Balance.Kind.LARGE)).is_equal(2.0)
 	assert_float(b.weight_of(Balance.Kind.STATUE)).is_equal(2.0)
 
@@ -21,6 +23,7 @@ func test_carried_weight_slows_the_player() -> void:
 	var b: Balance = Balance.new()
 	assert_float(b.speed_with(Balance.Kind.NONE)).is_equal(5.0)
 	assert_float(b.speed_with(Balance.Kind.SMALL)).is_equal(3.5)
+	assert_float(b.speed_with(Balance.Kind.MEDIUM)).is_equal(3.5)
 	assert_float(b.speed_with(Balance.Kind.LARGE)).is_equal(2.0)
 	assert_float(b.speed_with(Balance.Kind.STATUE)).is_equal(2.0)
 

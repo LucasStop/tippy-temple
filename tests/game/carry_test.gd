@@ -1,11 +1,12 @@
 extends GdUnitTestSuite
 
-## US-03.
+## US-03 e US-17.
 
 const DT: float = 1.0 / 30.0
 const LARGE: int = 0
 const RIGHT_SMALL: int = 1
 const STATUE: int = 3
+const CROWN: int = 5
 
 var _arena: Arena
 var _player: Player
@@ -47,6 +48,27 @@ func test_relic_adds_its_weight_and_slows_the_carrier() -> void:
 	_tick()
 	assert_float(_player.pos.x - from).is_equal_approx(2.0 * DT, 0.001)
 	assert_vector(_arena.items[LARGE].pos).is_equal(_player.pos)
+
+
+func test_the_crown_is_the_medium_relic() -> void:
+	var crown: Item = _arena.items[CROWN]
+	_stand_at(CROWN, Vector3(1, 0, 0))
+	_tap()
+	assert_int(crown.holder).is_equal(1)
+	assert_float(crown.cargo.weight(_arena.balance)).is_equal(1.5)
+	var from: float = _player.pos.x
+	_player.input.move = Vector2(1, 0)
+	_tick()
+	assert_float(_player.pos.x - from).is_equal_approx(3.5 * DT, 0.001)
+	_player.input.move = Vector2.ZERO
+	_arena.items[RIGHT_SMALL].pos = _player.pos
+	_tap()
+	assert_int(crown.state).is_equal(Cargo.State.LOOSE)
+	assert_float(crown.cargo.weight(_arena.balance)).is_equal(1.5)
+	crown.pos = Vector3(10.5, 0, 0)
+	_tick()
+	assert_int(crown.state).is_equal(Cargo.State.DELIVERED)
+	assert_int(_arena.gold).is_equal(150)
 
 
 func test_only_one_relic_at_a_time() -> void:

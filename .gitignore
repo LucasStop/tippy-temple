@@ -40,3 +40,6 @@ export_credentials.cfg
 
 # Credenciais da Epic geradas no build (net/eos.gd)
 net/eos_credentials.gd*
+
+# Python
+__pycache__/

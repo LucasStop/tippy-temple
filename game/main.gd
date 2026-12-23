@@ -121,7 +121,6 @@ func _warm_up() -> void:
 func _open_room(options: Dictionary[String, String]) -> void:
 	await _warm_up()
 	session = Session.new()
-	session.name = "Session"
 	add_child(session)
 	session.ended.connect(_on_ended)
 	session.peer_left.connect(_on_player_left)

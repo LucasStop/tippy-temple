@@ -25,6 +25,10 @@ const SPARE_SLOTS: int = 4
 const SILENCE_MIN_MS: int = 3000
 const SILENCE_MAX_MS: int = 4000
 const CONNECT_SECONDS: float = 8.0
+## Sinal de vida entre o host e cada convidado. Vale em qualquer transporte: na
+## Epic, o prazo dela para dar alguém por caído chega aos 10 s da US-07.
+const BEAT_SECONDS: float = 1.0
+const SILENCE_SECONDS: float = 5.0
 const WELCOME: int = 1
 const FULL: int = 0
 
@@ -37,6 +41,16 @@ var _peer: MultiplayerPeer
 ## Ids admitidos pelo host, inclusive os que ainda terminam de entrar.
 var _admitted: Dictionary[int, bool] = {}
 var _connect_timer: Timer = Timer.new()
+## Segundos sem notícia de cada um: do host, no convidado; dos convidados, no host.
+var _quiet: Dictionary[int, float] = {}
+var _since_beat: float = 0.0
+
+
+func _init() -> void:
+	# O RPC acha o nó pelo caminho, que precisa ser igual em todos.
+	name = "Session"
+	# Pausar o jogo não pode parecer queda.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _ready() -> void:
@@ -53,6 +67,43 @@ func _ready() -> void:
 	# Adiados: fechar o transporte no meio da leitura dele não é seguro.
 	api.connection_failed.connect(_end_later.bind(Reason.CONNECT_FAILED))
 	api.server_disconnected.connect(_end_later.bind(Reason.HOST_LEFT))
+
+
+func _process(delta: float) -> void:
+	# O transporte pode ter caído neste quadro, com o fim da sala ainda adiado.
+	if _peer == null or _peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	_since_beat += delta
+	if _since_beat >= BEAT_SECONDS:
+		_since_beat = 0.0
+		for id: int in _quiet:
+			_alive.rpc_id(id)
+	for id: int in _quiet.keys():
+		# Travada deste lado não conta como silêncio do outro.
+		# Quem ouve uma queda pode fechar a sala no meio deste laço.
+		if not _quiet.has(id):
+			return
+		_quiet[id] += minf(delta, 0.25)
+		if _quiet[id] > SILENCE_SECONDS:
+			_give_up(id)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _alive() -> void:
+	var id: int = multiplayer.get_remote_sender_id()
+	if _quiet.has(id):
+		_quiet[id] = 0.0
+
+
+func _give_up(id: int) -> void:
+	_quiet.erase(id)
+	var api: SceneMultiplayer = multiplayer as SceneMultiplayer
+	# Os sinais saem à mão porque o netfox também conta com eles.
+	if not multiplayer.is_server():
+		api.server_disconnected.emit()
+		return
+	api.disconnect_peer(id)
+	api.peer_disconnected.emit(id)
 
 
 func _exit_tree() -> void:
@@ -127,6 +178,7 @@ func _open(peer: MultiplayerPeer) -> Error:
 	_peer = peer
 	locked = false
 	_admitted.clear()
+	_quiet.clear()
 	(multiplayer as SceneMultiplayer).auth_callback = _on_auth
 	multiplayer.multiplayer_peer = peer
 	return OK
@@ -137,6 +189,7 @@ func _end(reason: Reason, peer: MultiplayerPeer) -> void:
 	if _peer == null or peer != _peer:
 		return
 	_peer = null
+	_quiet.clear()
 	_connect_timer.stop()
 	(multiplayer as SceneMultiplayer).auth_callback = Callable()
 	peer.close()
@@ -199,10 +252,13 @@ func _on_connected() -> void:
 
 
 func _on_peer_connected(id: int) -> void:
+	if multiplayer.is_server() or id == 1:
+		_quiet[id] = 0.0
 	peer_joined.emit(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
+	_quiet.erase(id)
 	_admitted.erase(id)
 	# No convidado, a saída do host chega em `ended`.
 	if multiplayer.is_server() or id != 1:

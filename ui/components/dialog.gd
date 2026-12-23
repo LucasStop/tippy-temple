@@ -33,6 +33,8 @@ func _init(
 	inside.add_child(body)
 	_actions = HFlowContainer.new()
 	inside.add_child(_actions)
+	if kind == Notice.Kind.ERROR:
+		ready.connect(UiSound.ring.bind(&"error"))
 
 
 ## O botão fecha o diálogo e depois faz `action`.

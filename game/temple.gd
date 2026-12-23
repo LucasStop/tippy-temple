@@ -62,19 +62,13 @@ func _init(arena: Arena) -> void:
 	_add_bridge()
 	_add_door()
 	_add_columns()
-	stage = pin_stage(arena.balance.limit_at(arena.elapsed), arena.balance)
+	stage = arena.balance.pin_stage_at(arena.elapsed)
 	_show_stage()
 
 
 func _ready() -> void:
 	Fx.warm_up(self)
 	_process(0.0)
-
-
-## Quatro estágios iguais entre o limite inicial e o mínimo.
-static func pin_stage(limit: float, balance: Balance) -> int:
-	var span: float = maxf(0.001, balance.limit_start - balance.limit_min)
-	return clampi(floori((balance.limit_start - limit) / span * 4.0), 0, 3)
 
 
 func _process(_delta: float) -> void:
@@ -94,7 +88,7 @@ func _process(_delta: float) -> void:
 	var lean: Vector2 = tilt / balance.limit_at(_arena.elapsed)
 	var off: Vector2 = -lean.limit_length(1.0) * BUBBLE_TRAVEL
 	_bubble.position = _bubble_rest + Vector3(off.x, 0, off.y)
-	var now: int = pin_stage(balance.limit_at(_arena.elapsed), balance)
+	var now: int = balance.pin_stage_at(_arena.elapsed)
 	if now != stage:
 		if now > stage:
 			Fx.burst(self, Fx.Kind.CRACK, Vector3(0, CRACK_AT, 0))

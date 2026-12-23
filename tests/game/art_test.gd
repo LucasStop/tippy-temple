@@ -106,13 +106,7 @@ func test_a_held_relic_is_drawn_in_the_hands_and_keeps_its_state() -> void:
 	assert_int(item.holder).is_equal(_player.id)
 
 
-func test_the_pin_cracks_in_four_bands_of_the_limit() -> void:
-	var balance: Balance = _arena.balance
-	var band: float = (balance.limit_start - balance.limit_min) / 4.0
-	for stage: int in 4:
-		var limit: float = balance.limit_start - band * (stage + 0.5)
-		assert_int(Temple.pin_stage(limit, balance)).is_equal(stage)
-	assert_int(Temple.pin_stage(balance.limit_min, balance)).is_equal(3)
+func test_the_pin_shows_the_crack_of_the_moment() -> void:
 	var temple: Temple = _arena.get_node("Temple")
 	_arena.elapsed = 100000.0
 	temple._process(DT)

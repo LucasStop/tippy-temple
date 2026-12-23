@@ -15,12 +15,17 @@ const KEY_WIDTH: float = 260.0
 const KEY_HEIGHT: float = 58.0
 const ICON: float = 32.0
 const ICON_LARGE: float = 48.0
+## Botões que desfazem ou voltam.
+const BACK_KEYS: Array[String] = ["COMMON_BACK", "COMMON_CANCEL", "HUD_RESUME", "HUD_STAY"]
 
 
 static func button(key: String, action: Callable, variation: StringName = &"") -> Button:
 	var made: Button = Button.new()
 	made.text = key
 	made.theme_type_variation = variation
+	var sound: StringName = &"back" if key in BACK_KEYS else &"confirm"
+	# Antes da ação, que pode fechar a tela.
+	made.pressed.connect(UiSound.ring.bind(sound))
 	made.pressed.connect(action)
 	return made
 

@@ -29,6 +29,8 @@ Status: aprovada em 2026-12-22
 
 Opções (`ui/screens/options_screen.gd`) valem e são gravadas na hora. Abrem do menu ou, com `go(&"options", {"from": tela})`, voltam para a tela de origem. `ui/prompt.gd` (`Prompt.new(ação)`) é a dica de botão: segue `LastDevice.changed` e `Options.current.changed`, que também é o aviso de que uma tecla mudou. Enquanto ouve uma tecla, a tela consome em `_input` todo evento de teclado, mouse e controle.
 
+Som: `TempleSound` (`game/temple_sound.gd`) vive dentro da `Arena`, observa o estado replicado e toca os efeitos da rodada; nada novo trafega na rede. `core/danger.gd` diz em que nível de perigo o templo está, com 1 grau de folga para não piscar, e som, música e HUD leem o mesmo nível. `Music` (`game/music.gd`) toca as duas camadas do templo juntas e só muda o volume da de perigo. `UiSound` (`ui/ui_sound.gd`) toca foco, confirmar, voltar, erro e sala pronta; `UiKit.button`, `Notice` e `UiDialog` já o chamam.
+
 ## 3. Diagrama
 
 ```mermaid

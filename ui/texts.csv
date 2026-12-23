@@ -56,6 +56,7 @@ HUD_W_SLIP,O chão está escorregando. Vá para o lado alto.,The floor is slippe
 HUD_W_TIP,O templo vai virar! Corra para o lado alto.,The temple is tipping! Run to the high side.
 HUD_C_CREAK,[Pedra rangendo alto],[Stone creaking loudly]
 HUD_C_CRACK,[Pino rachando],[Pin cracking]
+HUD_C_FLIP,[Templo virando],[Temple flipping over]
 HUD_C_PING,[Aviso de lugar apontado],[Spot marker chime]
 HUD_PINGED,{0} apontou um lugar,{0} marked a spot
 HUD_LEFT,{0} caiu da sala. A partida segue.,{0} dropped out. The match goes on.

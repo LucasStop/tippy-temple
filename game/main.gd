@@ -61,6 +61,9 @@ var lobby: GameLobby = GameLobby.new()
 ## Nula no E2E, que dirige a `Main` pela API e olha o fim da sala sem ninguém a fechar.
 var ui: Interface
 var arena: Arena
+var music: Music = Music.new()
+## Os sons da rodada. Nulo fora dela.
+var sound: TempleSound
 ## Nulo quando se joga sozinho.
 var session: Session
 ## Só nas salas da Epic.
@@ -100,6 +103,7 @@ func _ready() -> void:
 	view.world.name = "World"
 	add_child(view)
 	add_child(lobby)
+	add_child(music)
 	var options: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
@@ -261,6 +265,7 @@ func leave() -> void:
 	if arena != null:
 		arena.free()
 		arena = null
+		sound = null
 	NetworkTime.stop()
 	# Quem sai antes de acertar o relógio deixa o `NetworkTime.start` esperando, e
 	# ele acordaria junto com o da próxima sala.
@@ -321,6 +326,8 @@ func start_round(ids: Array[int], round_number: int, looks: Array[int] = []) -> 
 	arena = Arena.new(ids, looks)
 	arena.name = "Arena%d" % round_number
 	view.world.add_child(arena)
+	sound = TempleSound.new(arena)
+	arena.add_child(sound)
 	# A saída pode chegar antes do começo da rodada que ainda conta com ele.
 	for id: int in _gone:
 		arena.remove_player(id)
@@ -509,6 +516,10 @@ func _on_result(result: MatchRules.Result, gold: int) -> void:
 ## A sala acabou: o relógio para e o templo, se houver, fica congelado.
 func _on_ended(reason: Session.Reason, detail: String = "") -> void:
 	closed = reason
+	# O templo congelado não range nem escorrega.
+	if sound != null:
+		sound.queue_free()
+		sound = null
 	# Sem rede, `me()` passaria a apontar o anfitrião.
 	lobby.clear()
 	NetworkTime.stop()
@@ -517,6 +528,8 @@ func _on_ended(reason: Session.Reason, detail: String = "") -> void:
 
 
 func _process(delta: float) -> void:
+	music.play(&"menu" if arena == null else &"temple")
+	music.danger = sound != null and sound.danger != Danger.Level.SAFE
 	if closed >= 0 or (session == null and arena == null):
 		return
 	if arena == null:

@@ -23,7 +23,10 @@ DELAY_MS = 50  # por sentido
 HOST_DEATH_LIMIT = 10.0  # US-07
 # `native/xpad` só existe no Mac: fora dele a Godot reclama ao abrir e segue.
 XPAD = "" if sys.platform == "darwin" else r"(?!.*native/xpad/xpad\.gdextension)"
-ERRORS = re.compile(rf"^{XPAD}.*(SCRIPT ERROR|previously freed|ERROR:|\[ERR\])")
+# A Godot não espera a mixagem soltar o som que ainda toca quando o processo fecha.
+# O preço de aceitar a linha: outro recurso preso na saída também passaria por aqui.
+AUDIO = r"(?!.*\d+ resources still in use at exit)"
+ERRORS = re.compile(rf"^{XPAD}{AUDIO}.*(SCRIPT ERROR|previously freed|ERROR:|\[ERR\])")
 PORTS = itertools.count(24600)
 STARTED = []
 REPORT_ONLY = sys.argv[1:] == ["report"]

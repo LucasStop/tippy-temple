@@ -62,7 +62,9 @@ func _add_netfox() -> void:
 	sync.root = self
 	arena.only_for_players(sync.visibility_filter)
 	sync.state_properties = [":pos", ":fall_speed", ":fallen_for"]
-	sync.input_properties = ["Input:move", "Input:jump", "Input:crouch", "Input:act"]
+	sync.input_properties = [
+		"Input:move", "Input:jump", "Input:crouch", "Input:act", "Input:toggle_push"
+	]
 	add_child(sync)
 	_smooth.root = self
 	_smooth.properties = [":pos"]

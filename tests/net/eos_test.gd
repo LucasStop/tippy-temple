@@ -153,6 +153,12 @@ class SignInRoom:
 		return RefCounted.new()
 
 
+## A cena principal carrega as opções; as de quem joga não podem mudar o teste.
+func _main() -> Main:
+	Options.path = create_temp_dir("eos") + "/options.cfg"
+	return scene_runner(ProjectSettings.get_setting("application/run/main_scene")).scene() as Main
+
+
 func _session() -> Session:
 	var branch: Node = auto_free(Node.new())
 	_count += 1
@@ -370,6 +376,13 @@ func test_signing_in_logs_in_once_and_sets_the_relay_every_time() -> void:
 	var forced: int = EosRoom.FORCE_RELAYS
 	var allowed: int = EosRoom.ALLOW_RELAYS
 	assert_array(epic.relays).is_equal([forced, allowed, forced, allowed])
+	# Vale para o jogo inteiro: uma sala abandonada desfaria a escolha de esconder
+	# o IP feita pela seguinte.
+	room.host()
+	room.leave()
+	for _frame: int in 3:
+		await get_tree().process_frame
+	assert_int(epic.relays.size()).is_equal(4)
 	assert_int(epic.setups).is_equal(1)
 	assert_int(epic.logins).is_equal(1)
 	assert_float(epic.timeout_at_setup).is_equal(EosRoom.NETWORK_SECONDS)
@@ -387,25 +400,6 @@ func test_leaving_while_signing_in_cancels() -> void:
 	assert_array(results).is_equal([EosRoom.Failure.CANCELED])
 	assert_bool(room.lobbies.settings.is_empty()).is_true()
 	assert_bool(room._session.is_open()).is_false()
-
-
-## A retransmissão vale para o jogo inteiro: a sala abandonada desfaria a escolha
-## de esconder o IP feita pela sala seguinte.
-func test_a_given_up_room_does_not_touch_the_relay() -> void:
-	var epic: FakeEpic = auto_free(FakeEpic.new())
-	var session: Session = _session()
-	var room: SignInRoom = SignInRoom.new(session, func() -> Dictionary: return FAKE_ENV)
-	room.sdk = "OS"
-	room.epic = epic
-	session.add_sibling(room)
-	var results: Array = []
-	var host: Callable = func() -> void: results.append(await room.host())
-	host.call()
-	room.leave()
-	for _frame: int in 3:
-		await get_tree().process_frame
-	assert_array(results).is_equal([EosRoom.Failure.CANCELED])
-	assert_array(epic.relays).is_empty()
 
 
 func test_a_room_without_owner_is_never_entered() -> void:
@@ -512,8 +506,7 @@ func _check_values(lobbies: Node) -> void:
 ## Uma sala parada é liberada depois do prazo; com pedido no ar, o nó precisa
 ## ficar para receber a resposta e apagar a sala.
 func test_a_room_left_behind_lives_until_epic_answers() -> void:
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	var main: Main = scene_runner(scene).scene() as Main
+	var main: Main = _main()
 	var idle: FakeRoom = _room()
 	assert_int(await idle.host()).is_equal(EosRoom.Failure.NONE)
 	var busy: FakeRoom = _room()
@@ -531,8 +524,7 @@ func test_a_room_left_behind_lives_until_epic_answers() -> void:
 
 
 func test_closing_the_window_waits_for_epic_to_delete_the_room() -> void:
-	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
-	var main: Main = scene_runner(scene).scene() as Main
+	var main: Main = _main()
 	var room: FakeRoom = _room()
 	main.room = room
 	var quits: Array = []

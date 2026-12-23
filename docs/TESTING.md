@@ -57,13 +57,13 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | US-07 | Queda de convidado e de host | convidado: `tests/game/leave_test.gd` (no templo) e `tests/e2e/two_players.sh` (morto carregando, os outros vencem); host: `tests/e2e/two_players.sh`; os dois lados: `tests/e2e/session_drop.py`; sair e abrir outra sala no mesmo processo: `tests/game/main_test.gd`, `tests/net/eos_test.gd` e `tests/e2e/two_players.sh` | integração e E2E |
 | US-08 | Código, sala cheia, código errado | `tests/ui/lobby_test.gd` | componente |
 | US-09 | Aviso sonoro e visual juntos | tests/game/warning_test.gd e playtest | integração e manual |
-| US-10 | Opções persistem; todo texto tem as duas línguas | `tests/ui/options_test.gd` | componente |
-| US-11 | Qualquer controle ligado funciona; trocar para ele no meio da partida; ícones de botão mudam | `tests/game/controls_test.gd`, `tests/game/usb_pad_test.gd`, `tests/ui/button_icons_test.gd` e roteiro manual | integração, componente e manual |
+| US-10 | Opções persistem; todo texto tem as duas línguas | `tests/game/options_test.gd` (arquivo e valores), `tests/game/toggle_test.gd` (alternar); tela: `tests/ui/options_test.gd` | integração e componente |
+| US-11 | Qualquer controle ligado funciona; trocar para ele no meio da partida; ícones de botão mudam | `tests/game/controls_test.gd`, `tests/game/usb_pad_test.gd`, `tests/game/input_device_test.gd`, `tests/ui/button_icons_test.gd` e roteiro manual | integração, componente e manual |
 | US-12 | Gravação interrompida e versão antiga; versão mais nova não é sobrescrita; arquivo com versão e só o ouro | `tests/game/save_test.gd` | integração e migração |
 | US-13 | Vencer libera o próximo templo (depois do lançamento) | `tests/core/progress_test.gd` | unitário |
 | US-14 | Abrir em computador limpo dos três sistemas | roteiro manual | manual |
-| US-15 | Esc e Start acionam a pausa; a tecla pode ser trocada | `tests/ui/pause_test.gd` | componente |
-| US-16 | Lugar apontado aparece para todos; o host confere o pedido; a tecla pode ser trocada | `tests/game/ping_test.gd`, E2E com duas instâncias | integração e E2E |
+| US-15 | Esc e Start acionam a pausa; a tecla pode ser trocada | `tests/game/controls_test.gd` (entradas e troca), `tests/ui/pause_test.gd` | componente |
+| US-16 | Lugar apontado aparece para todos; o host confere o pedido; a tecla pode ser trocada | `tests/game/controls_test.gd` (entradas e troca), `tests/game/ping_test.gd`, E2E com duas instâncias | integração e E2E |
 | US-17 | Coroa pesa 1,5, anda a 3,5 m/s e conta como entregue; o templo com ela é vencível com 2, 3 e 4 | `tests/game/carry_test.gd`, `tests/game/delivery_plan_test.gd` | integração |
 
 ## 6. Comandos

@@ -50,6 +50,9 @@ var _leaving: bool = false
 
 func _ready() -> void:
 	_main = get_parent() as Main
+	# O robô joga com o padrão: uma tecla trocada ou "alternar" o quebraria.
+	Options.path = "user://e2e-sem-opcoes.cfg"
+	Options.current.load_file()
 	# Depois de tudo: a medida é feita no que já foi interpolado.
 	process_priority = 1000
 	Engine.max_fps = 60

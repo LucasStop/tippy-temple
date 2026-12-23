@@ -75,6 +75,7 @@ var _title: String = ""
 
 func _ready() -> void:
 	Controls.register()
+	Options.current.load_file()
 	add_child(UsbPad.new())
 	# Nomes fixos: o netfox acha cada nó pelo caminho, que precisa ser igual em todos.
 	view.name = "View"

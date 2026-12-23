@@ -1,0 +1,154 @@
+extends Node
+
+## Joga uma instância do `two_players.py`: `main.gd` o carrega com `--e2e`. Põe o
+## robô no templo, mede saltos e imprime em linhas `E2E` o que o script compara.
+## Primeira rodada: vitória. Segunda: começa limpa e todos voltam a andar.
+## `--e2e-jump` (no host) teleporta uma relíquia 1 m, para provar que o teste pega.
+
+const Bot: GDScript = preload("res://tests/e2e/bot.gd")
+const JumpMeter: GDScript = preload("res://tests/e2e/jump_meter.gd")
+const DEADLINE_SECONDS: float = 45.0
+## O resultado e o ouro chegam por diferença e sem garantia: espera um estado cheio.
+const SETTLE_SECONDS: float = 1.0
+## Quanto a segunda rodada anda antes de conferir.
+const SECOND_ROUND_SECONDS: float = 2.0
+
+var _main: Main
+var _arena: Arena
+var _meter: RefCounted
+var _round: int = 0
+var _worst: float = 0.0
+var _jumps: int = 0
+var _failed: bool = false
+var _age: float = 0.0
+var _round_age: float = 0.0
+var _ended_for: float = 0.0
+var _spawns: Array[Vector3] = []
+## Maior distância de cada um até onde nasceu: o robô vai e volta.
+var _walked: Array[float] = []
+var _done: bool = false
+## Maior intervalo real entre quadros com o templo, para saber se um salto veio
+## de travada da máquina.
+var _frame_usec: int = 0
+var _last_usec: int = 0
+var _alone_for: float = 0.0
+var _jump_ticks: int = 0
+
+
+func _ready() -> void:
+	_main = get_parent() as Main
+	# Depois de tudo: a medida é feita no que já foi interpolado.
+	process_priority = 1000
+	Engine.max_fps = 60
+	# Desligada sem janela; precisa ligar antes de o templo existir.
+	InterpolationServer.set_server_enabled(true)
+	if OS.get_cmdline_user_args().has("--e2e-jump"):
+		NetworkTime.on_tick.connect(_inject_jump)
+	print("E2E up")
+
+
+func _inject_jump(_delta: float, _tick: int) -> void:
+	# Conta com o templo de pé: o relógio liga antes de a sala encher.
+	if _arena == null:
+		return
+	_jump_ticks += 1
+	if _jump_ticks == 30:
+		_arena.items[0].pos.x += 1.0
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	if _main.closed >= 0:
+		print("E2E ended ", Session.Reason.keys()[_main.closed])
+		_finish()
+	elif _age > DEADLINE_SECONDS:
+		_fail("tempo estourado na rodada %d" % _round)
+		_finish()
+		get_tree().quit(1)
+	elif _done:
+		# O host sai por último: quem ficasse sem ele falharia.
+		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0
+		if not multiplayer.is_server() or _alone_for > 1.0:
+			get_tree().quit(1 if _failed else 0)
+	elif _main.arena != null:
+		if _main.arena != _arena:
+			_enter(_main.arena)
+		_watch(delta)
+
+
+func _enter(arena: Arena) -> void:
+	if not NetworkTime.is_initial_sync_done():
+		_fail("rodada antes do relógio")
+	_arena = arena
+	_round += 1
+	_round_age = 0.0
+	_meter = JumpMeter.new()
+	_walked.assign(arena.players.map(func(_player: Player) -> float: return 0.0))
+	_spawns.assign(arena.players.map(func(player: Player) -> Vector3: return player.pos))
+	for action: StringName in [&"left", &"right", &"up", &"down", &"act"]:
+		Input.action_release(action)
+	var bot: Node = Bot.new()
+	bot.arena = arena
+	bot.me = multiplayer.get_unique_id()
+	# Um só busca a relíquia; os outros entram e esperam na ponte.
+	bot.fetch = bot.me == arena.players[1].id
+	# Filho do templo: sai junto com ele.
+	arena.add_child(bot)
+	print("E2E round %d %s players=%d" % [_round, arena.name, arena.players.size()])
+
+
+func _watch(delta: float) -> void:
+	_round_age += delta
+	var now: int = Time.get_ticks_usec()
+	# O `delta` da Godot corta as travadas longas, e o medidor acusaria como salto
+	# o que se andou nelas.
+	var elapsed: float = delta
+	if _last_usec > 0:
+		_frame_usec = maxi(_frame_usec, now - _last_usec)
+		elapsed = (now - _last_usec) / 1e6
+	_last_usec = now
+	_meter.sample(_arena, elapsed)
+	_worst = maxf(_worst, _meter.worst)
+	for jump: String in _meter.jumps:
+		_jumps += 1
+		# Quem decide se salto reprova é o `two_players.py`.
+		var where: Array = [_round, _round_age, NetworkTime.tick, jump]
+		print("E2E JUMP rodada %d aos %.2f s (tick %d): %s" % where)
+	_meter.jumps.clear()
+	if _round == 1:
+		if _arena.result != MatchRules.Result.NONE:
+			_ended_for += delta
+		if _ended_for >= SETTLE_SECONDS and _ended_for - delta < SETTLE_SECONDS:
+			var result: String = MatchRules.Result.keys()[_arena.result]
+			print("E2E result=%s gold=%d" % [result, _arena.payout()])
+		return
+	for order: int in _arena.players.size():
+		var away: float = _arena.players[order].pos.distance_to(_spawns[order])
+		_walked[order] = maxf(_walked[order], away)
+	# Estado do templo velho apareceria como resultado, ouro ou relógio adiantado.
+	var stale: bool = _arena.result != MatchRules.Result.NONE or _arena.gold != 0
+	if stale or _arena.elapsed > _round_age + 1.0:
+		_fail("estado velho: gold=%d elapsed=%.1f" % [_arena.gold, _arena.elapsed])
+		_finish()
+		get_tree().quit(1)
+	elif _arena.elapsed >= SECOND_ROUND_SECONDS:
+		for order: int in _arena.players.size():
+			if _walked[order] < 1.0:
+				_fail("jogador parado na segunda rodada: %s" % _arena.players[order].name)
+		print("E2E second round ok")
+		_finish()
+
+
+func _fail(what: String) -> void:
+	_failed = true
+	print("E2E FAIL ", what)
+
+
+func _finish() -> void:
+	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
+	var frame: int = floori(_frame_usec / 1000.0)
+	print("E2E done worst=%.3f jumps=%d rtt_ms=%d frame_ms=%d" % [_worst, _jumps, rtt, frame])
+	_done = true
+	# Sem sala não há quem esperar.
+	if _main.closed >= 0:
+		get_tree().quit(1 if _failed else 0)

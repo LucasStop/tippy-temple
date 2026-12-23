@@ -65,6 +65,15 @@ Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeir
 4. `core/` diz se a partida acabou; o host anuncia o resultado e cada jogador grava o próprio ouro.
 
 ### Sala (US-06 a US-08)
+Hoje, por ENet e IP direto (`net/session.gd`, `game/main.gd`):
+
+1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho.
+2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada. Quando todos acertaram o relógio do netfox, o host manda a todos, por RPC confiável, os ids e o número da rodada.
+3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte.
+4. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
+
+Com a Epic (PR 11):
+
 1. O host cria a sala na EOS e recebe um código.
 2. O convidado digita o código. A EOS conecta os dois direto ou por retransmissão.
 3. Versões diferentes do jogo não entram na mesma sala; a mensagem pede para atualizar.

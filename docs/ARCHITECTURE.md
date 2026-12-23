@@ -130,7 +130,7 @@ Não há banco de dados.
 | EOSG com netfox nunca foi verificado por nós | Sem jogo online sem servidor | Testar primeiro no protótipo; depois noray; depois só suavização, sem previsão |
 | EOSG no Mac Apple Silicon | Mac fora do online | Conferir a arquitetura da biblioteca e conectar no primeiro teste |
 | Personagem tremer no chão que gira | Jogo ruim de controlar | Posição relativa ao chão; medir com 100 ms |
-| Mecânica correta e sem graça | Arte desperdiçada | Playtest com blocos cinza antes da arte |
+| Mecânica correta e sem graça | Arte desperdiçada | Risco aceito em 2026-12-23: o playtest com blocos cinza foi dispensado e a diversão não foi validada. Os números ficam em `core/balance.gd`, fáceis de mudar depois |
 | Serviço da Epic mudar regra ou sair do ar | Salas param | `net/` isolado; ENet por IP continua funcionando |
 | Câmera pixelada tremer ao mover | Visual ruim | Conferir na US-02, com câmera girando |
 

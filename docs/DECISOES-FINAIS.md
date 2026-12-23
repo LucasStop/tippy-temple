@@ -83,6 +83,7 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Tela da derrota | Abre 1,5 s depois de o templo virar | Antes disso o painel cobriria a queda | `FLIP_SECONDS` em `ui/interface.gd` |
 | Tremor no perigo | Um pixel da imagem, só em "Virando", e nunca com "reduzir movimento" | Mais do que isso borra o contorno | `_shake` em `game/pixel_view.gd` |
 | Fechar a sala com gente dentro | Pede confirmação ao anfitrião | Esc apertado sem querer tirava todos da sala | `LobbyScreen.back` |
+| Avisos da partida | Logo abaixo dos painéis do alto, seguindo a altura deles | Com distância fixa, tocavam o painel de relíquias em 3024 × 1964 | `NOTICES_GAP` em `ui/screens/hud_screen.gd` |
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.
@@ -93,4 +94,4 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 - Abrir o jogo em computador limpo nos três sistemas (#25).
 
 ## Travado por causa externa
-Nada até agora.
+- Busca de marca no TMview: a página não carregou. O que foi pesquisado está em `docs/ITCH.md`; falta conferir "Tippy Temple" e "Templo Torto" no INPI e no TMview.

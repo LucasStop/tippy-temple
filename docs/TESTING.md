@@ -33,7 +33,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 - Regressão: a suíte completa roda em todo PR. Bug corrigido entra com teste que falha antes da correção, no mesmo PR.
 - Aceitação: cada história do `PRD.md` tem ao menos um teste (ou checagem manual descrita) ligado ao critério de aceite. Mapa em [Rastreabilidade](#5-rastreabilidade).
 - Exploratório: sessão de 30 a 60 minutos com testadores no fim de cada marco, usando as perguntas da seção 13 do [GDD](GDD.md).
-- Não funcionais: desempenho (monitores da Godot em máquina real; meta de 60 quadros por segundo no Mac M4 Pro e no Nitro), segurança (gitleaks + versão fixa e leitura de todo addon), acessibilidade (checagem manual: contraste, remapear teclas, reduzir movimento), compatibilidade (macOS Apple Silicon, Windows 11 e Linux x86_64).
+- Não funcionais: desempenho (monitores da Godot em máquina real; meta de 60 quadros por segundo no Mac M4 Pro e no Nitro; em 2026-12-23, 156 no Mac em 1920 × 1080 e 131 a 144 no Nitro), segurança (gitleaks + versão fixa e leitura de todo addon), acessibilidade (checagem manual: contraste, remapear teclas, reduzir movimento), compatibilidade (macOS Apple Silicon, Windows 11 e Linux x86_64).
 
 ## 4. Regras
 - Cada teste no nível mais baixo que pega o defeito; sem repetir caso de borda entre níveis.

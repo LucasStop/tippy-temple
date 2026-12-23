@@ -73,11 +73,30 @@ func test_each_danger_has_its_word_and_warning() -> void:
 	_hud._process(0.0)
 	assert_str(_hud.level.title.key).is_equal("HUD_TIPPING")
 	assert_array(_hud.notices.keys()).contains_exactly([&"tip"])
+	# O som zera o perigo com o resultado; o templo ainda está caindo na tela.
+	_arena.result = MatchRules.Result.DEFEAT
+	_main.sound.danger = Danger.Level.SAFE
+	_hud._process(0.0)
+	assert_str(_hud.level.title.key).is_equal("HUD_TIPPING")
 
 
 func test_the_level_panel_is_only_as_tall_as_what_it_shows() -> void:
 	await get_tree().process_frame
 	assert_float(_hud.level.size.y).is_equal_approx(_hud.level.get_combined_minimum_size().y, 1.0)
+
+
+func test_warnings_stay_below_the_panels_at_the_top() -> void:
+	_main.code = "K7M2Q"
+	_main.lobby.capacity = 4
+	_main.sound.danger = Danger.Level.SLIPPING
+	for scale: float in [1.0, 1.25, 1.5]:
+		_ui._root.theme = Interface.theme_for(scale)
+		for _frame: int in 3:
+			await get_tree().process_frame
+		assert_bool(_hud.vacancy.visible).is_true()
+		var top: float = _hud.notices[&"slip"].get_global_rect().position.y
+		assert_float(top).is_greater(_hud.score.get_global_rect().end.y)
+		assert_float(top).is_greater(_hud.vacancy.get_global_rect().end.y)
 
 
 func test_captions_obey_the_option_and_go_away() -> void:

@@ -18,6 +18,11 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Pino e colunas | Pino de 32 m e colunas de 64 m, para a ponta de baixo não aparecer; rachaduras de 21 a 27 m da base, com pedaços faltando nos estágios 2 e 3 | O disco esconde o topo do pino | `art/generator/props.js` |
 | Máscara | Sem o brilho animado pedido no DESIGN 3.4 | Fica para os efeitos (F04) | Criar o efeito em `game/` |
 | Conexão | Direta quando possível | Menor atraso; em troca, quem está na sala pode descobrir o IP dos outros | Ligar a retransmissão (`relay_only`) |
+| Logo | Palavras em maiúsculas (dourado e vermelho) sobre o disco e o pino, sem personagem nem máscara do esboço | Lê melhor pequeno e serve sobre céu ou creme | Editar `art/ui/render.py` e rodar de novo |
+| Ícone do aplicativo | Máscara de ouro sem a base escura, sobre o disco inclinado e o pino, sem texto | Poucas formas grandes, legível em 32 px | Editar `app_icon` em `art/ui/render.py` |
+| Ícones de botão | Desenho próprio: Xbox em disco cinza, Switch em disco claro, PlayStation em disco roxo; nenhuma cor ou logotipo das marcas | Distingue as famílias sem copiar marca | Editar `art/ui/icons.py` |
+| Tecla Ctrl no ícone | Escrita como `CTL` | As quatro letras não cabem em 16 px | Editar `key_ctrl` em `art/ui/icons.py` |
+| Recursos do `.exe` | `modify_resources` ligado na exportação do Windows | Sem ele o `.exe` sai com o ícone da Godot | Voltar para `false` em `export_presets.cfg` |
 | Rangido da pedra | Receita própria: porta rangendo bem grave e abafada fazendo o atrito, sobre estalos de rocha, um pouco de cascalho e ruído de fundo | O catálogo não tem pedra rangendo; o som precisa aguentar mudar de tom sem denunciar a repetição | Receita `CREAK` em `art/audio/generate.py`, ou trocar por gravação CC0 |
 | Timbre da interface | Marimba nos botões, no pegar, na entrega e no aviso; toque de madeira ao mover o foco | Combina com o tom cômico e ensolarado | Trocar `--voice` em `art/audio/generate.py` |
 | Aviso de perigo | Três batidas de marimba em lá agudo, o efeito mais alto do conjunto | Precisa se distinguir do erro da interface (duas notas graves) | Linha `danger` em `art/audio/generate.py` |

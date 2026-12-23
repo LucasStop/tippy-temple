@@ -17,6 +17,9 @@ Ajustes feitos depois da escolha:
 - A estátua escureceu para `#56626B`.
 - A altura interna passou de 270 para 360 linhas, para ampliar por número inteiro em 1440p. As imagens acima ainda usam 270; as do [teste de arte](../screenshots/teste-de-arte/janela-1920x1080.png) usam 360.
 
+## Logo final
+Feito a partir do esboço, com revisão final pendente: [português](../../assets/ui/logo_pt.png), [inglês](../../assets/ui/logo_en.png), [ícone do aplicativo](../../assets/ui/app_icon.png) e a [folha de conferência](../screenshots/interface/marca.png).
+
 ## Não escolhidas
 - **Nanquim e Alarme:** templo escuro, 180 linhas, luz pontilhada. Personagens de 18 pixels perdiam detalhe.
 - **Brasa no Crepúsculo:** céu rosado, 360 linhas, sem contorno. Sobreposição de personagens lia pior.

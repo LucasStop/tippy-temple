@@ -44,7 +44,8 @@ done
 cp native/playtest/*.txt "$kit/"
 {
 	printf 'TEMPLO TORTO: AVISOS DE TERCEIROS\n'
-	for part in addons/netfox/LICENSE addons/epic-online-services-godot/LICENSE.md; do
+	for part in addons/netfox/LICENSE addons/epic-online-services-godot/LICENSE.md \
+		assets/fonts/OFL-Fredoka.txt assets/fonts/OFL-Nunito.txt; do
 		printf '\n===== %s =====\n\n' "$part"
 		cat "$part"
 	done
@@ -54,7 +55,8 @@ cp native/playtest/*.txt "$kit/"
 	printf '\n===== Epic Online Services SDK 1.20.1.2 =====\n\n'
 	iconv -f WINDOWS-1252 -t UTF-8 "$epic_notices" | tr -d '\r'
 } >"$kit/AVISOS-DE-TERCEIROS.txt"
-for text in "GODOT ENGINE" "Mozilla Public License" "Delano Lourenco" "CityHash"; do
+for text in "GODOT ENGINE" "Mozilla Public License" "Delano Lourenco" "CityHash" \
+	"Fredoka" "Nunito"; do
 	grep -qF "$text" "$kit/AVISOS-DE-TERCEIROS.txt" || { echo "avisos sem $text" >&2; exit 1; }
 done
 rm -f build/templo-torto-windows.zip build/templo-torto-mac.zip

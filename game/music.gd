@@ -38,12 +38,13 @@ func _add(id: StringName, stream: AudioStream) -> void:
 	_tracks[id] = player
 
 
-## Repetir a faixa que já toca não a recomeça.
+## Repetir a faixa que já toca não a recomeça, nem voltar a uma que ainda some.
 func play(id: StringName) -> void:
 	if track == id:
 		return
 	track = id
-	_tracks[id].play()
+	if not _tracks[id].playing:
+		_tracks[id].play()
 
 
 func danger_volume() -> float:
@@ -54,8 +55,9 @@ func _process(delta: float) -> void:
 	var step: float = delta / FADE_SECONDS
 	for id: StringName in _tracks:
 		var player: AudioStreamPlayer = _tracks[id]
-		var goal: float = db_to_linear(LEVEL_DB) if id == track else 0.0
-		player.volume_linear = move_toward(player.volume_linear, goal, step)
+		var level: float = db_to_linear(LEVEL_DB)
+		var goal: float = level if id == track else 0.0
+		player.volume_linear = move_toward(player.volume_linear, goal, step * level)
 		if player.playing and id != track and player.volume_linear == 0.0:
 			player.stop()
 	_danger_volume = move_toward(_danger_volume, 1.0 if danger else 0.0, step)

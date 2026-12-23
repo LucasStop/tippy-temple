@@ -1,7 +1,7 @@
 class_name UiSound
 extends AudioStreamPlayer
 
-## Os sons da interface. A `Interface` cria um; sem ela, `play` não faz nada.
+## Os sons da interface. A `Interface` cria um; sem ela, `ring` não faz nada.
 
 const DIR: String = "res://assets/audio/sfx/ui_%s.wav"
 const MOVES: Array[StringName] = [
@@ -12,6 +12,8 @@ static var _current: UiSound
 
 ## O último som, para os testes.
 var last: StringName = &""
+
+var _streams: Dictionary[StringName, AudioStream] = {}
 
 
 func _init() -> void:
@@ -39,7 +41,9 @@ static func ring(sound: StringName) -> void:
 	_current.last = sound
 	var voices: AudioStreamPlaybackPolyphonic = _current.get_stream_playback()
 	if voices != null:
-		voices.play_stream(load(DIR % sound))
+		if not _current._streams.has(sound):
+			_current._streams[sound] = load(DIR % sound)
+		voices.play_stream(_current._streams[sound])
 
 
 ## Só quando a pessoa move o foco: ao abrir uma tela, ele chega sozinho.

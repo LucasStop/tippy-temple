@@ -38,3 +38,16 @@ func test_the_danger_layer_comes_and_goes_without_restarting_the_track() -> void
 	music._process(2.0)
 	assert_float(music.danger_volume()).is_equal(0.0)
 	assert_float(music._layers.get_sync_stream_volume(1)).is_equal(Music.SILENT_DB)
+
+
+func test_going_back_to_a_fading_track_does_not_restart_it() -> void:
+	var music: Music = auto_free(Music.new())
+	add_child(music)
+	music.set_process(false)
+	music.play(&"menu")
+	music._process(2.0)
+	music._tracks[&"menu"].seek(3.0)
+	music.play(&"temple")
+	music._process(0.5)
+	music.play(&"menu")
+	assert_float(music._tracks[&"menu"].get_playback_position()).is_greater_equal(2.9)

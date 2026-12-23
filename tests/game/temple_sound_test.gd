@@ -137,3 +137,41 @@ func test_the_pin_and_the_end_are_heard() -> void:
 	assert_array(_sound.played).is_equal(["crack", "flip"])
 	assert_array(_captions).is_equal([&"HUD_C_CRACK", &"HUD_C_FLIP"])
 	assert_float(_sound.loops[&"creak"]).is_equal(0.0)
+
+
+func test_reaching_the_flip_angle_warns_again() -> void:
+	_arena.tilt = Vector2(19, 0)
+	_frames(3)
+	_arena.tilt = Vector2(25.5, 0)
+	_frames(3)
+	assert_int(_count("danger")).is_equal(2)
+
+
+func test_a_relic_dropped_on_the_move_does_not_slide_on_a_level_floor() -> void:
+	var relic: Item = _arena.items[SMALL]
+	relic.state = Cargo.State.HELD
+	_frames(10, func() -> void: relic.pos.x -= 5.0 * DT)
+	relic.state = Cargo.State.LOOSE
+	_frames(3)
+	assert_float(_sound.loops[&"slide"]).is_equal(0.0)
+
+
+func test_jumping_over_the_tilted_floor_does_not_slide() -> void:
+	_arena.tilt = Vector2(20, 0)
+	_arena.players[1].pos.y = 0.5
+	_frames(10, _walk.bind(_arena.players[1], 3.0))
+	assert_float(_sound.loops[&"slide"]).is_equal(0.0)
+
+
+func test_what_falls_alone_is_heard_and_what_falls_with_someone_is_not() -> void:
+	_arena.items[STATUE].state = Cargo.State.HELD
+	_arena.items[SMALL].state = Cargo.State.HELD
+	_frames(1)
+	_sound.played.clear()
+	_arena.items[STATUE].state = Cargo.State.LOST
+	_frames(1)
+	assert_array(_sound.played).is_equal(["fall"])
+	_arena.players[1].pos = Vector3(0, -1, 11)
+	_arena.items[SMALL].state = Cargo.State.LOST
+	_frames(1)
+	assert_array(_sound.played).is_equal(["fall", "fall"])

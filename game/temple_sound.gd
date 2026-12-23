@@ -35,6 +35,8 @@ var played: Array[String] = []
 
 var _arena: Arena
 var _players: Dictionary[StringName, AudioStreamPlayer] = {}
+## Guardados: sem dono, cada passo voltaria a ler o arquivo do disco.
+var _streams: Dictionary[String, AudioStream] = {}
 var _voices: AudioStreamPlayer = AudioStreamPlayer.new()
 var _result: MatchRules.Result
 var _stage: int
@@ -73,19 +75,19 @@ func _process(delta: float) -> void:
 		return
 	_watch_danger()
 	_watch_pin()
-	var falling: bool = _watch_players(delta)
-	_watch_items(falling)
+	_watch_players(delta)
+	_watch_items()
 	_watch_end()
 	_mix(delta)
 
 
-## Troca de nível avisa uma vez, só para cima.
+## Cada nível avisa ao chegar, só para cima: escorregando e, de novo, virando.
 func _watch_danger() -> void:
 	var over: bool = _arena.result != MatchRules.Result.NONE
 	var now: Danger.Level = Danger.Level.SAFE
 	if not over:
 		now = Danger.next(danger, _arena.tilt.length(), _arena.elapsed, _arena.balance)
-	if danger == Danger.Level.SAFE and now != Danger.Level.SAFE:
+	if now > danger:
 		_play("danger", -4.0)
 		captioned.emit(&"HUD_C_CREAK")
 	danger = now
@@ -103,16 +105,13 @@ func _pin_stage() -> int:
 	return _arena.balance.pin_stage_at(_arena.elapsed)
 
 
-## Devolve se alguém começou a cair neste quadro.
-func _watch_players(delta: float) -> bool:
-	var falling: bool = false
+func _watch_players(delta: float) -> void:
 	for player: Player in _arena.players:
 		var walked: float = _moved(player, player.pos, delta)
 		if player.place() == Walker.Place.FALLEN:
 			if player.id not in _fallen:
 				_fallen.append(player.id)
 				_play("fall")
-				falling = true
 			continue
 		_fallen.erase(player.id)
 		if player.pos.y > 0.01 or walked > JUMP_CUT or _slides(player):
@@ -125,15 +124,15 @@ func _watch_players(delta: float) -> bool:
 		var steps: Array[String] = HEAVY_STEPS if loaded else STEPS
 		var mine: bool = player.id == multiplayer.get_unique_id()
 		_play(steps.pick_random(), 0.0 if mine else OTHERS_DB)
-	return falling
 
 
 ## Acima do ângulo de escorregão o chão leva as pessoas: não são passos.
 func _slides(player: Player) -> bool:
-	return player.place() == Walker.Place.DISC and _arena.tilt.length() > _arena.slip()
+	var on_floor: bool = player.place() == Walker.Place.DISC and player.pos.y <= 0.01
+	return on_floor and _arena.tilt.length() > _arena.slip()
 
 
-func _watch_items(falling: bool) -> void:
+func _watch_items() -> void:
 	for index: int in _arena.items.size():
 		var item: Item = _arena.items[index]
 		var before: Cargo.State = _states[index]
@@ -143,8 +142,8 @@ func _watch_items(falling: bool) -> void:
 		if item.state == Cargo.State.DELIVERED:
 			_play("deliver")
 		elif item.state == Cargo.State.LOST:
-			# Quem cai com a relíquia já fez o som.
-			if not falling and before == Cargo.State.LOOSE:
+			# Quem cai com a relíquia já fez o som; a estátua empurrada cai sozinha.
+			if before == Cargo.State.LOOSE or item.cargo.is_statue():
 				_play("fall", OTHERS_DB)
 		elif item.cargo.is_statue():
 			continue
@@ -176,7 +175,7 @@ func _mix(delta: float) -> void:
 		if on_floor and _is_moving(item):
 			if item.cargo.is_statue():
 				goal[&"drag"] = 1.0
-			elif item.state == Cargo.State.LOOSE:
+			elif item.state == Cargo.State.LOOSE and _arena.tilt.length() > _arena.slip():
 				goal[&"slide"] = 1.0
 	for player: Player in _arena.players:
 		if _slides(player) and _is_moving(player):
@@ -209,4 +208,6 @@ func _play(sound: String, volume_db: float = 0.0) -> void:
 	played.append(sound)
 	var voices: AudioStreamPlaybackPolyphonic = _voices.get_stream_playback()
 	if voices != null:
-		voices.play_stream(load(DIR % sound), 0.0, volume_db, randf_range(0.95, 1.05))
+		if not _streams.has(sound):
+			_streams[sound] = load(DIR % sound)
+		voices.play_stream(_streams[sound], 0.0, volume_db, randf_range(0.95, 1.05))

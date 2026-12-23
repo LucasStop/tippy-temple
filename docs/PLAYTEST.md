@@ -30,7 +30,9 @@ Feito em 2026-12-23 pelo agente, com os pacotes gerados do commit `04dc43d`, ent
 Não coberto:
 - Latência de 100 ms entre as duas redes. Os 100 ms são testados com atraso simulado em `tests/e2e/two_players.sh five`.
 - Os avisos de segurança num Mac que nunca viu o jogo. O macOS rejeita a assinatura do app (`spctl`), como o `LEIA-ME.txt` prevê, mas no Mac do ensaio ele abriu sem mostrar o aviso.
+- O aviso azul do Windows ("O Windows protegeu o computador"). Com o lançador marcado como baixado, apareceu o "Aviso de Segurança"; o teste parou nele, sem executar.
 - Mais de dois jogadores pela Epic.
+- Atraso com a retransmissão obrigatória da Epic (`--relay`) comparado ao da conexão comum.
 
 ## Durante
 1. Dizer só isto: "Vocês são ladrões de relíquias. Levem o que conseguirem até a porta por onde entraram." **Não explicar a inclinação, o peso nem o contrapeso.**

@@ -22,7 +22,7 @@ Preencher uma linha por parte listada em ARCHITECTURE.md. Tipos: estático, unit
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | captura de tela comparada à mão com o aprovado | PR, manual | |
 | Controle USB no Mac (`native/xpad/`) | Botão trocado, controle que some ao religar | integração, manual | `tests/game/usb_pad_test.gd`; aparelho real | PR, manual | O CI não tem aparelho; sem janela a leitura USB fica desligada |
 | Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual em máquina real | CI não tem placa de vídeo |
-| Exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` exporta e confere os arquivos; o CI confere o SDK da Epic em cada pacote; `tests/game/main_test.gd` abre a cena principal | PR (exporta), release (abre em máquina real) | |
+| Exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` exporta e confere os arquivos; o CI confere o SDK da Epic em cada pacote e abre o build de Linux sem janela; `tests/game/main_test.gd` abre a cena principal | PR (exporta), release (abre em máquina real) | |
 | Diversão | Jogo correto e chato | aceitação, exploratório | playtest com roteiro | fim de cada marco | Não automatizável |
 
 "Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).

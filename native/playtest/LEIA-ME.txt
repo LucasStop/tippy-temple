@@ -10,8 +10,10 @@ Leia a LICENCA.txt. Abrir o jogo significa que você a aceita.
 PARA ABRIR NO WINDOWS
 1. Extraia o zip inteiro para uma pasta. Não abra de dentro do zip.
 2. Abra "jogar-online.bat".
-3. Se aparecer "O Windows protegeu o computador", é porque o jogo ainda não tem
-   assinatura paga. Clique em "Mais informações" e "Executar assim mesmo".
+3. O Windows pode avisar, porque o jogo ainda não tem assinatura paga:
+   - "Aviso de Segurança": clique em "Executar".
+   - "O Windows protegeu o computador": clique em "Mais informações" e em
+     "Executar assim mesmo".
 4. Se o Firewall perguntar, permita o acesso em redes privadas.
 
 PARA ABRIR NO MAC

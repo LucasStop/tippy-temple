@@ -55,7 +55,7 @@ Lidos antes de instalar, em 2026-12-22. Destes, só o EOSG traz código nativo.
 - Pode ser removida se uma versão futura da Godot ler esses controles sozinha.
 
 ## O que ainda não foi testado
-- Build aberto em Linux e mais de dois jogadores pela EOS. Netfox com EOSG e a conexão pela EOS funcionaram entre Mac e Windows em redes diferentes ([ensaio](../PLAYTEST.md#ensaio-técnico)). Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
+- Build de Linux em máquina real (o CI só o abre sem janela) e mais de dois jogadores pela EOS. Netfox com EOSG e a conexão pela EOS funcionaram entre Mac e Windows em redes diferentes ([ensaio](../PLAYTEST.md#ensaio-técnico)). Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
 
 ## Alternativas consideradas
 - **Unity 6.7 LTS:** madura, muito material e retransmissão própria com cota grátis. Perde por ter código fechado, licença de US$ 2.310 por ano acima de US$ 200 mil e build de Windows feito no Mac limitado a Mono. É o plano B.

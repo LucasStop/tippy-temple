@@ -28,13 +28,23 @@ func test_without_a_path_nothing_is_read() -> void:
 	DirAccess.remove_absolute(".bak")
 
 
-func test_no_window_means_no_real_file() -> void:
+func test_no_test_or_tool_touches_the_real_file() -> void:
 	# Cópia sem nome: a original já teve o caminho trocado por outro teste.
 	var script: GDScript = GDScript.new()
 	var source: String = FileAccess.get_file_as_string("res://game/save/progress_file.gd")
 	script.source_code = source.replace("class_name ProgressFile\n", "")
 	script.reload()
 	assert_str(script.get("path")).is_empty()
+	# As ferramentas com janela desligam o arquivo por conta própria.
+	var tools: Array[String] = ["res://tests/e2e/driver.gd"]
+	for file: String in DirAccess.get_files_at("res://tests/visual/"):
+		if file.get_extension() == "gd":
+			tools.append("res://tests/visual/" + file)
+	assert_int(tools.size()).is_greater(1)
+	for tool: String in tools:
+		assert_str(FileAccess.get_file_as_string(tool)).override_failure_message(tool).contains(
+			'\n\tProgressFile.path = ""\n'
+		)
 
 
 func test_gold_adds_up_and_the_file_has_only_version_and_gold() -> void:

@@ -319,7 +319,8 @@ func _ready() -> void:
 		printerr("uso: --out=ARQUIVO.png --state=", ",".join(states.keys()))
 		get_tree().quit(2)
 		return
-	# Nunca ler nem gravar as opções de quem joga.
+	# Nunca ler nem gravar as opções e o ouro de quem joga.
+	ProgressFile.path = ""
 	Options.path = "user://capture_options.cfg"
 	DirAccess.remove_absolute(Options.path)
 	_game = (load("res://game/main.tscn") as PackedScene).instantiate()

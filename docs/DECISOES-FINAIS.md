@@ -16,11 +16,11 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Nomes dos nós | Pivô com o nome limpo (`head`); malha com `_mesh`, inclusive na Cartógrafa | A Godot não repete nomes no mesmo modelo | `art/generator/characters.js` |
 | Agachar | Perna encurtada e corpo mais baixo | O boneco não tem joelho | Animação `crouch` |
 | Pino e colunas | Pino de 32 m e colunas de 64 m, para a ponta de baixo não aparecer; rachaduras de 21 a 27 m da base, com pedaços faltando nos estágios 2 e 3 | O disco esconde o topo do pino | `art/generator/props.js` |
-| Máscara | Sem o brilho animado pedido no DESIGN 3.4 | Fica para os efeitos (F04) | Criar o efeito em `game/` |
+| Máscara | Textura sem brilho animado; o brilho é uma partícula (F04) | Basta para o DESIGN 3.4 e não mexe no modelo | `_sparkle` em `game/item.gd` |
 | Conexão | Direta quando possível | Menor atraso; em troca, quem está na sala pode descobrir o IP dos outros | Ligar a retransmissão (`relay_only`) |
 | Criar e entrar (T02) | Uma tela para criar e outra para entrar, com um botão para trocar | Um botão principal por tela | Juntar as duas |
 | Quantidade de jogadores | Escolhida ao criar, de 2 a 4; começa em 4 | A sala aceita até 4 | Trocar o valor inicial |
-| Começar partida | Botão só do anfitrião, ligado com 2 ou mais prontos. Hoje o jogo começa sozinho quando a sala enche | Permite jogar sem esperar quem não veio | Tirar o botão e manter o início automático |
+| Começar partida | Botão só do anfitrião, ligado com 2 ou mais prontos. Nas salas abertas pela linha de comando o jogo começa sozinho quando a sala enche | Permite jogar sem esperar quem não veio | Tirar o botão e manter o início automático |
 | Entrar no meio da partida | Tela de espera com quem está jogando e quantas relíquias já foram entregues | Mostra que não travou | Trocar por só um aviso |
 | Botão de pausa no HUD | Nenhum; só Esc ou Start | O HUD mostra apenas nível, relíquias e avisos | Pôr um botão no canto |
 | Nível de bolha | Bolha no lado alto e seta para o lado baixo | Bolha de verdade sobe, e a US-09 pede o lado baixo | Mover a bolha para o lado baixo |
@@ -57,6 +57,23 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Fim de sala | O templo fica congelado até `leave()`; quem decide quando voltar é a tela | Dá para mostrar o motivo sobre o jogo parado | Chamar `leave()` em `_on_ended` (`game/main.gd`) |
 | Abrir com sala aberta | Toda abertura sai antes da sala atual, sem perguntar | O menu não precisa controlar a ordem | Recusar em `_new_session` |
 | Música | Sementes 404 (templo) e 77 (menu), escolhidas entre 12 candidatas pela emenda da repetição | Ninguém ouviu: a escolha foi só por medida | Trocar a semente em `art/music/README.md` |
+| Escala da interface | Raiz escalada por `min(altura/1080, largura/1600)`; `text_scale` só na fonte | O stretch da janela quebraria o `PixelView`; a largura mínima evita cortar em janela estreita | `Interface.scale_for` |
+| Controle nos menus | A confirma e B volta, somados a `ui_accept` e `ui_cancel` em tempo de execução | As ações padrão da Godot não têm botão de controle nessas duas | `Interface._add_pad_actions` |
+| Tentar de novo na queda | Leva à tela de entrar com código (ou criar, se a sala caiu) | O menu não guarda o código usado | `ui/fall_dialog.gd` |
+| Sala direta pela linha de comando | `--host`, `--join` e `--online` não abrem o menu; com `--e2e` não há interface | Os pacotes de teste e o E2E continuam iguais | `Main._ready` |
+| Envio do apelido | Vai ao confirmar ou ao sair do campo, não a cada letra | Menos mensagens na rede | `LobbyScreen._send_nickname` |
+| Quem saiu do lobby | A vaga mostra "desconectado" até outra pessoa ocupar | O lobby da rede tira a pessoa na hora | `LobbyScreen._seats` |
+| Campo de texto | Escreve assim que ganha o foco; cima e baixo mudam o foco | Quem chega pelas setas ou pelo controle não precisa de Enter | `UiKit.text_field` |
+| Código só com controle | Sem teclado na tela | O protótipo não tem um; decidir antes do lançamento | Teclado virtual em `join_screen.gd` |
+| Controle na aba Teclas | As mesmas linhas mostram o teclado ou o controle, conforme o último aparelho; andar no controle é sempre o analógico | O protótipo só tem o teclado, e sem seletor não há o que aprender | `ui/screens/options_screen.gd` |
+| Cancelar a escuta | Esc sempre; no controle, Start; B cancela só quando se espera uma tecla | B precisa poder ser escolhido | `OptionsScreen._cancels` |
+| Restaurar padrão | Só o lado na tela (teclado ou controle) | Não desfaz o que não está à vista | `OptionsScreen.restore` |
+| Tela cheia | Ao abrir as opções, vale o estado real da janela | Mexer no volume não pode tirar quem entrou em tela cheia pelo sistema | `OptionsScreen.build` |
+| Vão da porta no desenho | Postes, viga, tábuas e corrimão abrem 0,65 m além de `door_half_width` | Sem isso o boneco atravessa o poste; a regra não muda | `CLEARANCE` em `game/temple.gd` |
+| Relíquia nas mãos | Encolhida para 80 a 85% e abaixo do pivô `hold` | No pivô, cobria o rosto | `IN_HANDS` em `game/item.gd` |
+| Rachadura do pino | Quatro faixas iguais entre o limite inicial e o mínimo | Há quatro modelos | `Temple.pin_stage` |
+| Fundo | Seis colunas fixas, topo baixo, névoa em faixas | A da frente nunca cobre o disco em nenhum giro | `COLUMNS` em `game/temple.gd` |
+| Nível de bolha no chão | Afundado 6 cm | Para não engolir os pés de quem passa | `level.position.y` em `game/temple.gd` |
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.

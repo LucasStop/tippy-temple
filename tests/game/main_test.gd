@@ -59,6 +59,7 @@ func test_a_failed_online_room_stays_on_the_title() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
 	var runner: GdUnitSceneRunner = scene_runner(path)
 	var main: Main = runner.scene() as Main
+	main.ui.free()
 	main._open_room({"--online": "nada disso"})
 	await _until(func() -> bool: return main.closed >= 0)
 	assert_int(main.closed).is_equal(Session.Reason.CONNECT_FAILED)
@@ -70,6 +71,7 @@ func test_the_temple_is_drawn_before_the_room_opens() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
 	var runner: GdUnitSceneRunner = scene_runner(path)
 	var main: Main = runner.scene() as Main
+	main.ui.free()
 	main.leave()
 	var before: int = main.view.world.get_child_count()
 	main._open_room({"--join": ""})
@@ -258,9 +260,14 @@ func test_leaving_from_inside_the_end_signal_is_safe() -> void:
 	get_tree().set_multiplayer(null, branch.get_path())
 
 
+## Sem a interface, que voltaria ao menu e apagaria o motivo do fim da sala, e
+## jogando sozinho, com templo e relógio de pé.
 func _main() -> Main:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
-	return scene_runner(path).scene() as Main
+	var main: Main = scene_runner(path).scene() as Main
+	main.ui.free()
+	main.play_alone()
+	return main
 
 
 func _free_port() -> int:

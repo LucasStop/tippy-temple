@@ -525,6 +525,24 @@ ICONS = {
     "switch_r": shoulder(SWITCH, "R", False),
     "switch_plus": symbol(SWITCH, "...##... ...##... ...##... ######## ######## ...##... ...##... ...##..."),
     "switch_minus": symbol(SWITCH, "######## ########"),
+    # Selo de pronto e vaga livre do lobby.
+    "ok": stamp(disc("g"), "........## .......### ......###. ##...###.. ###.###... .#####.... ..###..... ...#......".split(), 3, 4, "w"),
+    "free": art("""
+        ....nn..nn....
+        ..n........n..
+        ..............
+        .n..........n.
+        n............n
+        n............n
+        ..............
+        ..............
+        n............n
+        n............n
+        .n..........n.
+        ..............
+        ..n........n..
+        ....nn..nn....
+    """),
     # Genéricos.
     "pad_dpad_up": dpad("up"),
     "pad_dpad_down": dpad("down"),
@@ -551,7 +569,7 @@ ICONS = {
 
 # Nomes que o resto do jogo usa; a lista é separada dos desenhos para pegar erro de digitação.
 NAMES = """
-    compass bubble pot envelope vase mask crown warning crack clock info error sound ping
+    compass bubble pot envelope vase mask crown warning crack clock info error sound ping ok free
     key_blank key_space key_ctrl key_esc key_enter key_shift mouse_middle key_up key_down key_left key_right
     xbox_a xbox_b xbox_x xbox_y xbox_lb xbox_rb xbox_start xbox_back
     ps_cross ps_circle ps_square ps_triangle ps_l1 ps_r1 ps_options ps_share
@@ -581,7 +599,8 @@ def png(path, grid):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    done = {name: outlined(grid) for name, grid in ICONS.items()}
+    # A vaga livre fica sem contorno: nele os traços viram um aro escuro e grosso.
+    done = {name: grid if name == "free" else outlined(grid) for name, grid in ICONS.items()}
     assert set(done) == set(NAMES.split()), set(done) ^ set(NAMES.split())
     assert len({str(grid) for grid in done.values()}) == len(done), "ícones repetidos"
     for name, grid in done.items():

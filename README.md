@@ -2,7 +2,7 @@
 
 Jogo 3D cooperativo online em que o templo inclina com o peso de quem está nele. Para Mac, Windows e Linux.
 
-Estado: protótipo cinza jogável, sozinho ou de duas a quatro pessoas por ENet (IP direto). Sem menu, HUD, arte nem som.
+Estado: protótipo cinza jogável por duas a quatro pessoas, com menu, criar sala, entrar por código e lobby. Sem HUD, tela de fim nem opções.
 
 ## Documentação
 | Documento | Para quê |
@@ -29,7 +29,7 @@ uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install
 cp .env.example .env   # preencher valores; nunca commitar .env
 addons/epic-online-services-godot/download.sh   # EOSG e SDK da Epic (~100 MB)
 godot --headless --path . --import   # na primeira vez e depois de baixar o EOSG
-godot --path .                                        # sozinho
+godot --path .                                        # abre no menu
 godot --path . -- --host --players=2                  # abre a sala
 godot --path . -- --join=127.0.0.1                    # entra nela
 ```

@@ -19,9 +19,9 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Telas e identidade | Figma | `design/` | `ui/` |
 
 ## Lista de produção
-Status: aprovada em 2026-12-22. Nada além do teste de arte foi produzido.
+Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. Nada além do teste de arte foi produzido.
 
-Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte), **lançamento** (fase 5). O protótipo da fase 3 usa blocos sem arte.
+Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte), **depois** (atualização após o primeiro lançamento). O primeiro lançamento (fase 5) leva só o Templo do Pino e não tem item além dos de teste e fatia. O protótipo da fase 3 usa blocos sem arte.
 
 ### Personagens
 
@@ -47,9 +47,9 @@ Animações, feitas uma vez e copiadas para os quatro, que têm o mesmo esquelet
 | A07 | Máscara de ouro, com base escura e brilho | fatia | a fazer |
 | A08 | Estátua empurrável | fatia | a fazer |
 | A09 | Coroa | fatia | a fazer |
-| A10 | Bota pesada | lançamento | a fazer |
-| A11 | Corda | lançamento | a fazer |
-| A12 | Gancho | lançamento | a fazer |
+| A10 | Bota pesada | depois | a fazer |
+| A11 | Corda | depois | a fazer |
+| A12 | Gancho | depois | a fazer |
 
 ### Cenários
 
@@ -60,8 +60,8 @@ Animações, feitas uma vez e copiadas para os quatro, que têm o mesmo esquelet
 | A14 | Porta e ponte fixa | fatia | a fazer |
 | A15 | Nível de bolha do centro | fatia | a fazer |
 | A16 | Colunas de fundo, névoa e horizonte | fatia | a fazer |
-| A17 | Templo Alagado: piso, água e calha | lançamento | a fazer |
-| A18 | Templo de Dois Andares: piso superior e escada | lançamento | a fazer |
+| A17 | Templo Alagado: piso, água e calha | depois | a fazer |
+| A18 | Templo de Dois Andares: piso superior e escada | depois | a fazer |
 
 ### Efeitos visuais e interface
 
@@ -94,7 +94,7 @@ Testados no Earshot em 2026-12-22, só para saber se ele consegue. Ninguém ouvi
 | S12 | Botões e avisos da interface | conjunto `ui` | fatia | a testar |
 | M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5 | fatia | a fazer |
 | M02 | Música do menu | ACE-Step 1.5 | fatia | a fazer |
-| M03, M04 | Música dos outros dois templos | ACE-Step 1.5 | lançamento | a fazer |
+| M03, M04 | Música dos outros dois templos | ACE-Step 1.5 | depois | a fazer |
 
 ### Resultado do teste de arte
 Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na Godot 4.7.2 com textura e animação, em três tamanhos de janela: [1280 × 720](../design/screenshots/teste-de-arte/janela-1280x720.png), [1920 × 1080](../design/screenshots/teste-de-arte/janela-1920x1080.png) e [3024 × 1964](../design/screenshots/teste-de-arte/janela-3024x1964.png). O [vídeo](../design/screenshots/teste-de-arte/andar-e-pegar.mp4) mostra andar, pegar e carregar. A inclinação do vídeo é encenada, não é a regra do jogo.

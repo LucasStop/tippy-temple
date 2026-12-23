@@ -24,6 +24,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 
 ## Comandos
 - Instalar: `uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install`
+- Biblioteca da Epic (opcional, só para jogar online): `addons/epic-online-services-godot/download.sh`, depois `godot --headless --path . --import`
 - Dev: `godot --path .`
 - Build: `tests/export.sh macOS` (ou `Windows`, `Linux`); sai em `build/`
 - Testes: `tests/run.sh` · E2E: `tests/e2e/two_players.sh`

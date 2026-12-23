@@ -84,7 +84,7 @@ Não há banco de dados.
 | Dado | Onde | Observação |
 |---|---|---|
 | Partida em andamento | Memória do host | Some ao fim |
-| Progresso (ouro, ferramentas, templos) | `user://progress.json` | Entra no lançamento |
+| Progresso (ouro no lançamento; ferramentas e templos depois) | `user://progress.json` | Arquivo com número de versão |
 | Opções | `user://options.cfg` | Entra na fatia vertical |
 | Salas | EOS | Somem quando esvaziam |
 
@@ -98,7 +98,7 @@ Não há banco de dados.
 - **Dados que saem do computador:** esse identificador, dados de conexão (IP) e o apelido digitado. A página do jogo informa isso. Numa conexão direta, os participantes da sala podem descobrir o IP uns dos outros; avaliar forçar retransmissão no protótipo.
 - **Segredos:** credenciais da EOS fora do git, em `.env` local e secrets no CI. Os nomes entram em `.env.example` na fase do protótipo. O que vai dentro do jogo pode ser extraído, então a política do cliente na EOS recebe só o necessário para salas e conexão.
 - **Mensagens da rede são entrada não confiável:** o host valida quem enviou, tipo, tamanho e limites. Nenhum objeto da Godot é desserializado vindo da rede (`allow_object_decoding` fica desligado).
-- **Addons** rodam com as permissões do usuário: versão fixa e leitura antes de instalar.
+- **Addons** rodam com as permissões do usuário: versão fixa e leitura antes de instalar. O EOSG é baixado por script com SHA-256 fixo e não entra no git ([ADR 0001](adr/0001-stack.md)).
 
 ## 7. Ambientes e deploy
 - **Ambientes:** local com ENet (duas janelas no mesmo computador), teste com EOS, lançamento.

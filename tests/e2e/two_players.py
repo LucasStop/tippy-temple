@@ -171,8 +171,12 @@ def guest_killed(name):
         if time.monotonic() > end:
             raise SystemExit(f"FALHOU: {name}: ninguém pegou a relíquia em 30 s")
         time.sleep(0.02)
-    carriers[0].kill()
-    guests.remove(carriers[0])
+    dead = carriers[0]
+    dead.kill()
+    dead.wait()
+    dead.reader.join(5.0)
+    failures += [f"{name}/morto: {line}" for line in dead.log if ERRORS.search(line)]
+    guests.remove(dead)
     finish(name, [("host", host), ("convidado", guests[0])], failures)
     for role, process in (("host", host), ("convidado", guests[0])):
         if values(process, r"(result=.*)") != ["result=VICTORY gold=100"]:

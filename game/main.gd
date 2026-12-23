@@ -1,18 +1,36 @@
 class_name Main
 extends Node
 
-## Protótipo cinza: uma pessoa sozinha no templo. Sem HUD, porque telas dependem
-## de protótipo aprovado: o estado da partida aparece no título da janela.
+## Protótipo cinza. Sem HUD, porque telas dependem de protótipo aprovado: o
+## estado da partida aparece no título da janela.
+##
+## Sozinho por padrão. Em rede, depois de `--`: `--host [--players=N]` ou
+## `--join=ENDEREÇO`, os dois com `--port=` opcional.
 
 const RESULTS: Dictionary[MatchRules.Result, String] = {
 	MatchRules.Result.VICTORY: "Vitória",
 	MatchRules.Result.ESCAPE: "Fuga",
 	MatchRules.Result.DEFEAT: "O templo virou",
 }
+const REASONS: Dictionary[Session.Reason, String] = {
+	Session.Reason.LEFT: "você saiu",
+	Session.Reason.HOST_LEFT: "o anfitrião saiu",
+	Session.Reason.CONNECT_FAILED: "não foi possível conectar",
+	Session.Reason.REFUSED: "sala cheia ou em partida",
+}
+## Robô do E2E. Fica fora dos builds: só é carregado com `--e2e`.
+const E2E_DRIVER: String = "res://tests/e2e/driver.gd"
 
 var view: PixelView = PixelView.new()
 var arena: Arena
+## Nulo quando se joga sozinho.
+var session: Session
+## Motivo do fim da sala, ou -1 enquanto ela vive.
+var closed: int = -1
 
+var _players: int = 2
+## Quem já saiu da sala. Os ids da rede não se repetem.
+var _gone: Array[int] = []
 var _round: int = 0
 var _ended_for: float = 0.0
 var _title: String = ""
@@ -21,9 +39,22 @@ var _title: String = ""
 func _ready() -> void:
 	Controls.register()
 	add_child(UsbPad.new())
+	# Nomes fixos: o netfox acha cada nó pelo caminho, que precisa ser igual em todos.
+	view.name = "View"
+	view.world.name = "World"
 	add_child(view)
-	start_round([multiplayer.get_unique_id()], 1)
-	NetworkTime.start()
+	var options: Dictionary[String, String] = {}
+	for argument: String in OS.get_cmdline_user_args():
+		var key: String = argument.get_slice("=", 0)
+		options[key] = argument.substr(key.length() + 1)
+	if options.has("--e2e") and ResourceLoader.exists(E2E_DRIVER):
+		add_child((load(E2E_DRIVER) as GDScript).new())
+	if options.has("--host") or options.has("--join"):
+		_open_room(options)
+	else:
+		start_round([multiplayer.get_unique_id()], 1)
+		# Em rede o netfox liga o relógio; sem peer, é à mão.
+		NetworkTime.start()
 
 
 func _exit_tree() -> void:
@@ -40,18 +71,91 @@ func start_round(ids: Array[int], round_number: int) -> void:
 	arena = Arena.new(ids)
 	arena.name = "Arena%d" % round_number
 	view.world.add_child(arena)
+	# A saída pode chegar antes do começo da rodada que ainda conta com ele.
+	for id: int in _gone:
+		arena.remove_player(id)
+
+
+func _open_room(options: Dictionary[String, String]) -> void:
+	session = Session.new()
+	session.name = "Session"
+	add_child(session)
+	session.ended.connect(_on_ended)
+	session.peer_left.connect(_on_player_left)
+	var port: String = options.get("--port", str(Session.PORT))
+	# Porta 0 abriria uma qualquer, que o convidado não teria como saber.
+	var valid: bool = port.is_valid_int() and port.to_int() > 0 and port.to_int() <= 65535
+	if not valid or options.get("--join", "x") == "":
+		_on_ended(Session.Reason.CONNECT_FAILED)
+		return
+	var error: Error
+	if options.has("--host"):
+		_players = clampi(int(options.get("--players", "2")), 2, Session.MAX_PLAYERS)
+		session.capacity = _players
+		session.peer_joined.connect(_on_room_changed)
+		session.peer_left.connect(_on_room_changed)
+		NetworkTime.after_client_sync.connect(_on_room_changed)
+		error = session.host(port.to_int())
+	else:
+		error = session.join(options["--join"], port.to_int())
+	if error != OK:
+		_on_ended(Session.Reason.CONNECT_FAILED)
+
+
+## Em todos os lados: cada um tira o boneco de quem caiu.
+func _on_player_left(id: int) -> void:
+	_gone.append(id)
+	if arena != null:
+		arena.remove_player(id)
+
+
+## Só no host. Sala cheia fica trancada; a rodada começa quando todos acertaram o
+## relógio.
+func _on_room_changed(_id: int) -> void:
+	if arena != null:
+		return
+	var guests: PackedInt32Array = multiplayer.get_peers()
+	session.locked = guests.size() >= _players - 1
+	if not session.locked:
+		return
+	for guest: int in guests:
+		if not NetworkTime.is_client_synced(guest):
+			return
+	var ids: PackedInt32Array = [1]
+	ids.append_array(guests)
+	_begin_round.rpc(ids, 1)
+
+
+@rpc("authority", "call_local", "reliable")
+func _begin_round(ids: PackedInt32Array, round_number: int) -> void:
+	var typed: Array[int] = []
+	typed.assign(ids)
+	start_round(typed, round_number)
+
+
+## A sala acabou: o relógio para e o templo, se houver, fica congelado.
+func _on_ended(reason: Session.Reason) -> void:
+	closed = reason
+	NetworkTime.stop()
+	_show("Sala encerrada: %s" % REASONS[reason])
 
 
 func _process(delta: float) -> void:
+	if closed >= 0:
+		return
+	if arena == null:
+		_show("Esperando jogadores")
+		return
 	var ids: Array[int] = []
 	for player: Player in arena.players:
 		player.input.view_yaw = view.yaw()
 		ids.append(player.id)
 	_show(status())
-	if arena.result != MatchRules.Result.NONE:
+	# Só o host conta a espera: os outros recebem a rodada nova.
+	if arena.result != MatchRules.Result.NONE and multiplayer.is_server():
 		_ended_for += delta
 		if _ended_for >= arena.balance.restart_after:
-			start_round(ids, _round + 1)
+			_begin_round.rpc(PackedInt32Array(ids), _round + 1)
 
 
 func status() -> String:

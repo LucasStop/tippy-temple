@@ -35,12 +35,15 @@ def spawn(*command):
         text=True,
     )
     process.lines = queue.Queue()
+    process.log = []
 
     def read():
         for line in process.stdout:
+            process.log.append(line.rstrip())
             process.lines.put(line.strip())
 
-    threading.Thread(target=read, daemon=True).start()
+    process.reader = threading.Thread(target=read, daemon=True)
+    process.reader.start()
     return process
 
 

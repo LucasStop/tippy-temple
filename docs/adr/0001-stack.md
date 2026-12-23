@@ -28,14 +28,22 @@ Godot fica na 4.7.2, e não na 4.8, porque o gdUnit4 declara suporte só até a 
 - Modelo com textura e animação vai do Blockbench 5.2.4 para a Godot 4.7.2 em `.glb`, e aparece pixelado com ampliação inteira em três tamanhos de janela, no Mac.
 
 - Exportação para os três sistemas a partir do Mac. O build do Mac abre; os de Windows e Linux só foram gerados.
+- EOSG no Mac Apple Silicon: as classes nativas carregam no projeto e no app exportado, e cada pacote leva só a biblioteca do próprio sistema.
 
 ## Addons instalados
-Lidos antes de instalar, em 2026-12-22. Nenhum destes traz código nativo.
+Lidos antes de instalar, em 2026-12-22. Destes, só o EOSG traz código nativo.
 
 | Addon | Versão | O que a leitura mostrou |
 |---|---|---|
 | netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Descarta dado de quem não é dono do objeto e não aceita objeto vindo da rede |
 | gdUnit4 | 6.2.3 (commit `f2e4f86`) | Abre conexão local para o executor de testes, consulta atualização só dentro do editor e pode chamar `dotnet`. Plugin do editor desligado e pasta fora dos builds |
+| EOSG (EOS SDK 1.20.1.2) | 3.1.0 (commit `705827e`), MIT | Binários nativos para os três sistemas, lidos só como arquivo compilado. O GDScript não abre processo. A única rede própria é o transporte ENet do `HMultiplayer` (porta UDP), não usado aqui; a da Epic é do SDK, na biblioteca. Só os plugins de editor gravam arquivo. Plugin do editor desligado |
+
+### EOSG
+- **Fora do git:** `addons/epic-online-services-godot/download.sh` baixa os pacotes de macOS, Windows e Linux da release, confere o SHA-256 fixo e instala. O CI guarda os zips em cache pela soma do script.
+- **Plugin desligado:** ligá-lo registra 15 autoloads e cria os campos `eosg/credentials/*` em Project Settings. Valor preenchido ali iria para o `project.godot`; o commit local e o CI falham se isso acontecer. As credenciais entram por código, na #16.
+- **Sem o download:** o autoload `EosgCheck` avisa e o resto segue. Se o addon for apagado de um projeto já importado, a primeira abertura mostra erro de biblioteca ausente; depois de `--import` some.
+- **Licença do SDK** ([acordo da Epic](https://onlineservices.epicgames.com/services/terms/agreements), seção 3.1): o binário só pode ser distribuído dentro do jogo, para quem aceita uma licença de usuário final que isente a Epic de garantias e responsabilidade. A seção 6.5 pede as atribuições de terceiros da pasta `ThirdPartyNotices` do SDK, que os pacotes do EOSG não trazem. Antes de distribuir qualquer build faltam esse texto de licença, os avisos do SDK 1.20.1.2 e o aviso MIT do EOSG.
 
 ## Código nativo próprio
 `native/xpad/` é uma extensão em C, só para Mac, de 2026-12-22. O macOS não mostra como controle os aparelhos com fio do protocolo do Xbox 360, como o Acer NGR200, e a Godot 4.7.2 não traz a parte do SDL que os leria. A extensão lê o USB sem driver, sem permissão extra e sem tomar o aparelho de outro programa.
@@ -45,7 +53,7 @@ Lidos antes de instalar, em 2026-12-22. Nenhum destes traz código nativo.
 - Pode ser removida se uma versão futura da Godot ler esses controles sozinha.
 
 ## O que ainda não foi testado
-- Netfox com EOSG, EOSG no Mac Apple Silicon, builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
+- Netfox com EOSG, conexão pela EOS, builds abertos em Windows e Linux. Falta ver se o pixel treme quando a câmera se move ou gira: o teste usou câmera parada.
 
 ## Alternativas consideradas
 - **Unity 6.7 LTS:** madura, muito material e retransmissão própria com cota grátis. Perde por ter código fechado, licença de US$ 2.310 por ano acima de US$ 200 mil e build de Windows feito no Mac limitado a Mono. É o plano B.

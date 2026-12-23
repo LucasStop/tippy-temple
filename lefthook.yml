@@ -5,6 +5,9 @@ pre-commit:
   commands:
     segredo:
       run: gitleaks git --staged --redact --no-banner
+    epic:
+      glob: "project.godot"
+      run: "! git show :project.godot | grep -qE '^credentials/|epic-online-services-godot/plugin'"
     formato:
       glob: "*.gd"
       exclude: ["addons/**"]

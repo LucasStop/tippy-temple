@@ -2,7 +2,7 @@
 
 Jogo 3D cooperativo online em que o templo inclina com o peso de quem está nele. Para Mac, Windows e Linux.
 
-Estado: regras do jogo prontas e testadas. O projeto abre e exporta nos três sistemas, mas ainda não há partida para jogar.
+Estado: protótipo cinza jogável, sozinho ou de duas a quatro pessoas por ENet (IP direto). Sem menu, HUD, arte nem som.
 
 ## Documentação
 | Documento | Para quê |
@@ -26,13 +26,20 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado)
 ```bash
 uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install
 cp .env.example .env   # preencher valores; nunca commitar .env
-godot --headless --path . --import   # só na primeira vez
-godot --path .
+addons/epic-online-services-godot/download.sh   # EOSG e SDK da Epic (~100 MB)
+godot --headless --path . --import   # na primeira vez e depois de baixar o EOSG
+godot --path .                                        # sozinho
+godot --path . -- --host --players=2                  # abre a sala
+godot --path . -- --join=127.0.0.1                    # entra nela
 ```
+`--port=` muda a porta (UDP 24565). A rodada começa quando entram os `--players` (2 a 4) e o resultado aparece no título da janela.
+
+Sem o download o jogo abre e os testes passam, com um aviso; só não há sala online. No Windows, rodar o script pelo Git Bash.
 
 ## Testes
 ```bash
 tests/run.sh
+tests/e2e/two_players.sh
 gdlint core net game ui tests && gdformat --check core net game ui tests
 ```
 Detalhes em [docs/TESTING.md](docs/TESTING.md).

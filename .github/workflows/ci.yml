@@ -24,6 +24,9 @@ jobs:
       - name: Segredos
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
+      - name: Sem credencial nem plugin da Epic no project.godot
+        run: "! grep -qE '^credentials/|epic-online-services-godot/plugin' project.godot"
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -42,6 +45,13 @@ jobs:
       - name: Testes
         run: tests/run.sh
 
+      # Salto na tela só é relatado aqui: depende da carga da máquina (#10).
+      - name: Rede entre instâncias
+        run: |
+          python3 tests/e2e/udp_proxy.py --selftest
+          python3 tests/e2e/session_drop.py
+          tests/e2e/two_players.sh report
+
   export:
     name: Exportação
     runs-on: ubuntu-latest
@@ -54,5 +64,28 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .export/eosg-*
+          key: eosg-${{ hashFiles('addons/epic-online-services-godot/download.sh') }}
+
+      - name: Baixar o EOSG
+        run: addons/epic-online-services-godot/download.sh
+
+      - name: EOSG carrega na Godot
+        run: |
+          godot --headless --path . --import </dev/null
+          godot --headless --path . --quit-after 5 </dev/null 2>&1 | tee eosg.log
+          ! grep -qE 'EOSG ausente|SCRIPT ERROR' eosg.log
+
       - name: Exportar para os três sistemas
         run: for s in macOS Windows Linux; do tests/export.sh "$s"; done
+
+      - name: SDK da Epic em cada pacote
+        run: |
+          test -s build/windows/EOSSDK-Win64-Shipping.dll
+          test -s build/windows/libeosg.windows.template_release.x86_64.dll
+          test -s build/linux/libEOSSDK-Linux-Shipping.so
+          test -s build/linux/libeosg.linux.template_release.x86_64.so
+          unzip -l build/tippy-temple-macos.zip | grep libEOSSDK-Mac-Shipping.dylib
+          unzip -l build/tippy-temple-macos.zip | grep libeosg.macos.template_release

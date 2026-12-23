@@ -11,7 +11,8 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Personagens, relíquias, estátuas, peças do templo | Blockbench 5.2.4 | `art/models/*.bbmodel` | `assets/models/*.glb` |
 | Esqueleto ou animação que o Blockbench não resolva | Blender (só se precisar) | `art/models/*.blend` | `assets/models/*.glb` |
 | Textura dos modelos | Blockbench | dentro do `.bbmodel` | dentro do `.glb` |
-| Paleta, ícones e peças da interface | Pixelorama 1.2.4 | `art/ui/*.pxo` | `assets/ui/*.png` |
+| Paleta e peças da interface | Pixelorama 1.2.4 | `art/ui/*.pxo` | `assets/ui/*.png` |
+| Ícones, logo e ícone do aplicativo | Scripts em Python (o logo é renderizado no Chrome sem janela) | `art/ui/icons.py`, `art/ui/render.py` | `assets/ui/` |
 | Montagem dos cenários | Editor da Godot | `game/levels/*.tscn` | o mesmo arquivo |
 | Efeitos visuais | Partículas da Godot; pixelfx se faltar | `game/fx/` | o mesmo arquivo |
 | Efeitos sonoros | Earshot 1.0.0 | pedido em texto, anotado abaixo | `assets/audio/sfx/*.wav` |
@@ -19,6 +20,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Telas e identidade | Figma | `design/` | `ui/` |
 
 ## Lista de produção
+Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. O estado de cada item está nas tabelas abaixo.
 Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. Depois do teste de arte, os modelos e as animações da fatia foram produzidos e esperam a revisão final.
 
 Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte), **depois** (atualização após o primeiro lançamento). O primeiro lançamento (fase 5) leva só o Templo do Pino e não tem item além dos de teste e fatia. O protótipo da fase 3 usa blocos sem arte.
@@ -83,9 +85,9 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 | F02 | Poeira e tremor de perigo | fatia | a fazer |
 | F03 | Lascas do pino e do templo virando | fatia | a fazer |
 | F04 | Brilho de relíquia e de entrega | fatia | a fazer |
-| U01 | Logo final em português e inglês, ícone do aplicativo | fatia | esboço |
-| U02 | Ícones: quatro símbolos, relíquias, avisos, teclas e botões | fatia | a fazer |
-| U03 | Fontes Fredoka e Nunito (OFL) | fatia | a baixar |
+| U01 | Logo final em português e inglês, ícone do aplicativo | fatia | feito, revisão final pendente |
+| U02 | Ícones: quatro símbolos, relíquias, avisos, teclas e botões | fatia | feito, revisão final pendente |
+| U03 | Fontes Fredoka e Nunito (OFL) | fatia | feito, revisão final pendente |
 
 ### Sons
 Testados no Earshot em 2026-12-22, só para saber se ele consegue. Ninguém ouviu nem aprovou ainda, e os arquivos não estão no repositório.
@@ -123,6 +125,11 @@ Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na 
 | `art/models/pino_0.bbmodel`, `assets/models/pino_0.glb`, `art/models/pino_1.bbmodel`, `assets/models/pino_1.glb`, `art/models/pino_2.bbmodel`, `assets/models/pino_2.glb`, `art/models/pino_3.bbmodel`, `assets/models/pino_3.glb`, `art/models/porta.bbmodel`, `assets/models/porta.glb`, `art/models/ponte_tabua.bbmodel`, `assets/models/ponte_tabua.glb`, `art/models/corrimao.bbmodel`, `assets/models/corrimao.glb`, `art/models/nivel_bolha.bbmodel`, `assets/models/nivel_bolha.glb`, `art/models/coluna.bbmodel`, `assets/models/coluna.glb` | Projeto | Direitos reservados | Sim: modelo e textura gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | |
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*`, `design/screenshots/modelos/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
+| `art/ui/icons.py`, `assets/ui/icons/*.png` | Projeto | Direitos reservados | Sim: desenho escrito pelo Claude em um script Python | |
+| `art/ui/render.py`, `assets/ui/logo_pt.png`, `assets/ui/logo_en.png`, `assets/ui/app_icon.png`, `design/screenshots/interface/*` | Projeto | Direitos reservados | Sim: SVG escrito pelo Claude e renderizado no Chrome | Letras em Fredoka |
+| `assets/fonts/Fredoka.ttf` | [The Fredoka Project Authors](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf) | [OFL 1.1](../assets/fonts/OFL-Fredoka.txt) | Não | Só o nome do arquivo. SHA-256 `2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8` |
+| `assets/fonts/Nunito.ttf` | [The Nunito Project Authors](https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/Nunito%5Bwght%5D.ttf) | [OFL 1.1](../assets/fonts/OFL-Nunito.txt) | Não | Só o nome do arquivo. SHA-256 `bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207` |
+| `assets/fonts/OFL-Fredoka.txt`, `assets/fonts/OFL-Nunito.txt` | [Fredoka](https://raw.githubusercontent.com/google/fonts/main/ofl/fredoka/OFL.txt), [Nunito](https://raw.githubusercontent.com/google/fonts/main/ofl/nunito/OFL.txt) | OFL 1.1 | Não | Nenhuma; vão dentro dos três pacotes. SHA-256 `5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab` e `580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65` |
 | `assets/audio/music/temple.ogg`, `assets/audio/music/menu.ogg` | Projeto, gerado com o ACE-Step 1.5 | Direitos reservados; programa e modelos com licença MIT | Sim: pedidos e sementes em `art/music/generate.py` | Corte em repetição e volume por `art/music/loop.py` |
 | `assets/audio/music/temple_danger.ogg` | Projeto | Direitos reservados | Sim: percussão sintetizada por script escrito pelo Claude, sem modelo de música | |
 

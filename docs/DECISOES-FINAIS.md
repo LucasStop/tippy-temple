@@ -18,6 +18,11 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Pino e colunas | Pino de 32 m e colunas de 64 m, para a ponta de baixo não aparecer; rachaduras de 21 a 27 m da base, com pedaços faltando nos estágios 2 e 3 | O disco esconde o topo do pino | `art/generator/props.js` |
 | Máscara | Sem o brilho animado pedido no DESIGN 3.4 | Fica para os efeitos (F04) | Criar o efeito em `game/` |
 | Conexão | Direta quando possível | Menor atraso; em troca, quem está na sala pode descobrir o IP dos outros | Ligar a retransmissão (`relay_only`) |
+| Logo | Palavras em maiúsculas (dourado e vermelho) sobre o disco e o pino, sem personagem nem máscara do esboço | Lê melhor pequeno e serve sobre céu ou creme | Editar `art/ui/render.py` e rodar de novo |
+| Ícone do aplicativo | Máscara de ouro sem a base escura, sobre o disco inclinado e o pino, sem texto | Poucas formas grandes, legível em 32 px | Editar `app_icon` em `art/ui/render.py` |
+| Ícones de botão | Desenho próprio: Xbox em disco cinza, Switch em disco claro, PlayStation em disco roxo; nenhuma cor ou logotipo das marcas | Distingue as famílias sem copiar marca | Editar `art/ui/icons.py` |
+| Tecla Ctrl no ícone | Escrita como `CTL` | As quatro letras não cabem em 16 px | Editar `key_ctrl` em `art/ui/icons.py` |
+| Recursos do `.exe` | `modify_resources` ligado na exportação do Windows | Sem ele o `.exe` sai com o ícone da Godot | Voltar para `false` em `export_presets.cfg` |
 | Padrão das opções | Volumes em 100%, idioma pelo sistema (português vira pt_BR, o resto en), texto em 100%, janela, segurar, legendas e redução de movimento desligadas | Não muda o jogo de quem nunca abriu as opções | `game/save/options.gd` |
 | Tecla já em uso | A troca é recusada e diz qual ação usa; com confirmação, a outra ação fica com a entrada antiga; se ela fosse ficar sem nenhuma, a troca é recusada. Restaurar o padrão de uma ação também restaura, naquele aparelho, quem estiver usando a entrada padrão dela | Nunca há duas ações na mesma tecla | `Controls.rebind` e `Controls.reset` |
 | O que dá para trocar | Teclas, botões do mouse (menos a roda) e botões do controle; analógico e gatilhos ficam fixos. Trocar o teclado de apontar substitui F e o botão do meio por uma só entrada | Uma entrada por ação é mais fácil de mostrar | `game/controls.gd` |

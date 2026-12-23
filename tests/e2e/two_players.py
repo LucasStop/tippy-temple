@@ -137,7 +137,7 @@ def host_killed(name):
     proxy, (host, guest), proxy_port = room(2)
     failures = []
     expect(guest, "E2E round 1")
-    # Partida em andamento: quem chega depois é recusado.
+    # Sala cheia: quem chega depois é recusado.
     late = game("--join=127.0.0.1", f"--port={proxy_port}")
     expect(late, "E2E ended REFUSED", 20.0)
     finish(name, [("atrasado", late)], failures)
@@ -164,8 +164,9 @@ def host_killed(name):
 
 
 def guest_killed(name):
-    """Quem carrega a relíquia morre: os outros dois vencem e seguem jogando."""
-    proxy, (host, *guests), _ = room(3)
+    """Quem carrega a relíquia morre: os outros dois vencem, e quem chega no meio
+    espera e joga a rodada seguinte."""
+    proxy, (host, *guests), proxy_port = room(3)
     failures = []
     # Mata o convidado que buscou a relíquia, seja qual for a ordem de entrada.
     end = time.monotonic() + 30.0
@@ -179,16 +180,26 @@ def guest_killed(name):
     dead.reader.join(5.0)
     failures += [f"{name}/morto: {line}" for line in dead.log if ERRORS.search(line)]
     guests.remove(dead)
-    finish(name, [("host", host), ("convidado", guests[0])], failures)
+    expect(host, "E2E left players=2", HOST_DEATH_LIMIT)
+    late = game("--join=127.0.0.1", f"--port={proxy_port}")
+    finish(name, [("host", host), ("convidado", guests[0]), ("novo", late)], failures)
+    if values(late, r"(E2E round .*)") != ["E2E round 2 Arena2 players=3"]:
+        failures.append(f"{name}/novo: rodadas {values(late, r'(E2E round .*)')}")
+    if not values(late, r"(second round ok)"):
+        failures.append(f"{name}/novo: a segunda rodada não foi conferida")
+    # Sem o filtro de visibilidade, chega a quem espera o estado de um templo que ele não tem.
+    # Do templo novo pode chegar um pouco antes do aviso da rodada, e não faz mal.
+    if any("unknown identity" in line and "Arena1" in line for line in late.log):
+        failures.append(f"{name}/novo: recebeu o templo dos outros enquanto esperava")
     for role, process in (("host", host), ("convidado", guests[0])):
         if values(process, r"(result=.*)") != ["result=VICTORY gold=100"]:
             failures.append(f"{name}/{role}: resultado {values(process, r'(result=.*)')}")
-        if not values(process, r"round 2 (Arena2) players=2$"):
-            failures.append(f"{name}/{role}: a segunda rodada não começou só com quem ficou")
+        if not values(process, r"round 2 (Arena2) players=3$"):
+            failures.append(f"{name}/{role}: a segunda rodada não começou com quem chegou")
         if not values(process, r"(second round ok)"):
             failures.append(f"{name}/{role}: a segunda rodada não foi conferida")
     proxy.kill()
-    print(f"{name}: os outros venceram e seguiram")
+    print(f"{name}: os outros venceram, e quem chegou no meio jogou a rodada seguinte")
     return failures
 
 

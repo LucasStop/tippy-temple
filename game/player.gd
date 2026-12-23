@@ -60,6 +60,7 @@ func _init(in_arena: Arena, peer: int, order: int) -> void:
 func _add_netfox() -> void:
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
+	arena.only_for_players(sync.visibility_filter)
 	sync.state_properties = [":pos", ":fall_speed", ":fallen_for"]
 	sync.input_properties = ["Input:move", "Input:jump", "Input:crouch", "Input:act"]
 	add_child(sync)

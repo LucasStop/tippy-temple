@@ -19,6 +19,7 @@ var _meter: RefCounted
 var _bot: Node
 var _carrying: bool = false
 var _round: int = 0
+var _present: int = 0
 var _worst: float = 0.0
 var _jumps: int = 0
 var _failed: bool = false
@@ -82,8 +83,10 @@ func _enter(arena: Arena) -> void:
 	if not NetworkTime.is_initial_sync_done():
 		_fail("rodada antes do relógio")
 	_arena = arena
-	_round += 1
+	# Quem entrou depois começa na rodada em que os outros estão.
+	_round = _main._round
 	_round_age = 0.0
+	_present = arena.players.size()
 	_meter = JumpMeter.new()
 	_walked.assign(arena.players.map(func(_player: Player) -> float: return 0.0))
 	_spawns.assign(arena.players.map(func(player: Player) -> Vector3: return player.pos))
@@ -99,6 +102,9 @@ func _enter(arena: Arena) -> void:
 
 func _watch(delta: float) -> void:
 	_round_age += delta
+	if _arena.players.size() != _present:
+		_present = _arena.players.size()
+		print("E2E left players=%d" % _present)
 	# Um só busca a relíquia; os outros entram e esperam na ponte. Se ele cair, o
 	# seguinte da lista assume.
 	_bot.fetch = _arena.players.size() > 1 and _arena.players[1].id == _bot.me

@@ -68,8 +68,8 @@ Na tela, tudo que está no disco gira com ele e a ponte fica parada. Nos primeir
 Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 
 1. `--host --players=N` abre a sala; `--join=ENDEREÇO` entra. Sem argumento joga-se sozinho. Antes de abrir ou entrar, o jogo desenha um templo descartável: o primeiro desenho prepara os shaders e pode travar quase 1 s, o que no meio da partida viraria salto na tela de todos.
-2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada. Quando todos acertaram o relógio do netfox, o host manda a todos, por RPC confiável, os ids e o número da rodada.
-3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte.
+2. N é o teto (`Session.capacity`): quem chega além disso é recusado, mesmo que todos cheguem juntos. Com N na sala ela é trancada; se alguém sai, a vaga reabre. Quando a sala enche pela primeira vez e todos acertaram o relógio do netfox, o host manda aos jogadores, por RPC confiável, os ids e o número da rodada.
+3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte, com todos os que estiverem na sala; se alguém ainda acerta o relógio, espera até 2 s a mais. Quem chega ou volta no meio espera por ela sem templo: o estado da partida só é enviado a quem começou nela (filtro de visibilidade do netfox, em `Arena.only_for_players`).
 4. Host e convidados trocam um sinal de vida por segundo; 5 s sem notícia contam como queda, em qualquer transporte. O prazo da Epic chegou a 10 s no teste real, o limite da US-07.
 5. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
 
@@ -79,9 +79,9 @@ Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 2. O convidado digita o código. A EOS conecta os dois direto ou por retransmissão.
 3. Versões diferentes do jogo não entram na mesma sala; a mensagem pede para atualizar.
 
-`net/session.gd` cuida da entrada (até 4, porta trancada na partida, avisos de saída) sobre qualquer `MultiplayerPeer`: ela cria o ENet, e `net/eos.gd` (`EosRoom`) cria o lobby e entrega o peer P2P do EOSG. O resto do jogo só conhece a `Session`.
+`net/session.gd` cuida da entrada (até 4, porta trancada com a sala cheia, avisos de saída) sobre qualquer `MultiplayerPeer`: ela cria o ENet, e `net/eos.gd` (`EosRoom`) cria o lobby e entrega o peer P2P do EOSG. O resto do jogo só conhece a `Session`.
 
-- `await room.host()` e `await room.join(código)` devolvem o motivo quando não dá: sem addon, sem credencial, sem internet, código errado, sala cheia, versão diferente, mesmo jogador, ocupado, cancelado ou falha do serviço. Depois disso, conexão e recusa chegam pelos sinais da `Session`; partida em andamento é `REFUSED`, como no ENet.
+- `await room.host()` e `await room.join(código)` devolvem o motivo quando não dá: sem addon, sem credencial, sem internet, código errado, sala cheia, versão diferente, mesmo jogador, ocupado, cancelado ou falha do serviço. Depois disso, conexão e recusa chegam pelos sinais da `Session`; sala cheia é `REFUSED`, como no ENet. O lobby da Epic tem 4 lugares a mais que a sala, porque quem caiu pode ocupar o dele por um tempo; quem impõe o teto é a `Session`.
 - `relay_only` obriga a retransmissão da Epic, que esconde o IP dos jogadores.
 - `room.leave()` sai ou desiste; o host apaga o lobby. Sem migração de host. Fechar o jogo não espera a Epic apagar a sala.
 - Perder só a ligação com o lobby não encerra a partida, mas no host o código deixa de funcionar. O convidado só sai com `HOST_LEFT` por aviso do lobby quando ele é apagado ou o expulsa.

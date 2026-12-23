@@ -115,7 +115,8 @@ func test_a_new_round_starts_five_seconds_after_the_end() -> void:
 	var main: Main = auto_free(preload("res://game/main.tscn").instantiate())
 	add_child(main)
 	assert_int(main.arena.players[0].id).is_equal(main.multiplayer.get_unique_id())
-	# Dois jogadores: a rodada nova precisa manter todos.
+	# O 2 nunca se conectou: a rodada nova é só de quem está na sala. Que ela mantém
+	# os conectados e inclui quem chegou no meio, o `two_players.py` confere.
 	main.start_round([1, 2], 1)
 	var first: Arena = main.arena
 	var first_name: StringName = first.name
@@ -128,9 +129,25 @@ func test_a_new_round_starts_five_seconds_after_the_end() -> void:
 	assert_bool(is_instance_valid(first)).is_false()
 	assert_str(main.arena.name).is_not_equal(first_name)
 	var ids: Array = main.arena.players.map(func(player: Player) -> int: return player.id)
-	assert_array(ids).contains_exactly([1, 2])
+	assert_array(ids).contains_exactly([1])
 	assert_int(main.arena.result).is_equal(MatchRules.Result.NONE)
 	var second: Arena = main.arena
 	second.result = MatchRules.Result.DEFEAT
 	main._process(4.9)
 	assert_object(main.arena).is_same(second)
+
+
+## Quem espera na sala não tem o templo: mandar o estado dele seria lixo na rede.
+func test_the_temple_is_only_sent_to_who_plays_in_it() -> void:
+	var arena: Arena = auto_free(Arena.new([1, 7]))
+	add_child(arena)
+	var filters: Array[PeerVisibilityFilter] = []
+	for sync: Node in arena.find_children("*", "", true, false):
+		if sync is StateSynchronizer:
+			filters.append((sync as StateSynchronizer).visibility_filter)
+		elif sync is RollbackSynchronizer:
+			filters.append((sync as RollbackSynchronizer).visibility_filter)
+	assert_int(filters.size()).is_equal(3)
+	for filter: PeerVisibilityFilter in filters:
+		assert_bool(filter.get_visibility_for(7)).is_true()
+		assert_bool(filter.get_visibility_for(8)).is_false()

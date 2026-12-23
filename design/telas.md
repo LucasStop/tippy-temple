@@ -4,7 +4,7 @@ Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com 
 
 | ID | Tela / fluxo | História (PRD) | Estados prototipados | Protótipo | Status | Aprovada em | Notas |
 |---|---|---|---|---|---|---|---|
-| B00 | Identidade visual: logo ou ícone, paleta e tipografia (`DESIGN.md` §1 e `brand/`) | todas | n/a | [brand/direcoes.md](brand/direcoes.md) | aprovada | 2026-12-22 | Logo ainda é esboço; versão final na fase 4 |
+| B00 | Identidade visual: logo ou ícone, paleta e tipografia (`DESIGN.md` §1 e `brand/`) | todas | n/a | [brand/direcoes.md](brand/direcoes.md) | aprovada | 2026-12-22 | Logo final feito (`assets/ui/`), revisão final pendente |
 | T01 | Menu principal | US-08 | padrão, vazio (sem ouro), erro (anfitrião saiu, conexão, recusa, sala caiu, sem biblioteca, sem chaves) | [prototypes/telas.html](prototypes/telas.html) | em revisão | | Menu com o ouro guardado; diálogos sobre o menu |
 | T02 | Criar ou entrar em sala, lobby | US-07, US-08 | criar, entrar, carregando, lobby (vazio, código copiado, entrando, pronto, desconectado, convidado, partida em andamento), erro (código, sala cheia, internet, versões, serviço, mesmo computador, sala já aberta) | [prototypes/telas.html](prototypes/telas.html) | em revisão | | Apelido no lobby; queda do host aparece sobre o menu |
 | T03 | HUD da partida | US-04, US-09, US-15, US-16 | seguro, escorregando, virando, lugar apontado, vaga, queda de convidado, quem caiu, pausa, confirmar saída | [prototypes/telas.html](prototypes/telas.html) | em revisão | | Pausa por Esc ou Start; o HUD não tem botão |

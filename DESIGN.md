@@ -12,7 +12,7 @@ Status do design system: aprovado em 2026-12-22.
 - **Personalidade:** cômico, ensolarado, tátil, direto.
 - **Conceito visual:** Brinquedo de Pedra ao Sol. O templo parece um brinquedo de mesa que alguém pode derrubar; os exploradores são bonecos cabeçudos.
 - **Evitar:** realismo, cena escura, detalhe que some no tamanho de jogo, texto pixelado difícil de ler.
-- **Logo:** esboços em [português](design/brand/b00-logo-pt.png) e [inglês](design/brand/b00-logo-en.png). A versão final é desenhada no Figma na fase 4. Até lá, usar só em documento interno.
+- **Logo:** [português](assets/ui/logo_pt.png) e [inglês](assets/ui/logo_en.png), mais o [ícone do aplicativo](assets/ui/app_icon.png): palavra inclinada sobre o disco e o pino, em Fredoka 700. Gerados por `art/ui/render.py`, a partir dos esboços [b00-logo-pt](design/brand/b00-logo-pt.png) e [b00-logo-en](design/brand/b00-logo-en.png). Revisão final pendente.
 
 ## 2. Princípios
 1. Ler a inclinação vem antes de enfeitar.
@@ -101,7 +101,7 @@ Na fase 4 os valores vivem em `ui/theme.tres`, o tema da Godot. Nenhum component
 - HUD sobre o jogo usa sempre painel `surface` opaco, nunca texto solto sobre a cena.
 
 ### 4.2 Tipografia
-- **Títulos:** Fredoka. **Interface:** Nunito. As duas têm licença OFL e acentos. Os arquivos ainda não foram baixados.
+- **Títulos:** Fredoka. **Interface:** Nunito. As duas têm licença OFL e acentos. Os arquivos estão em `assets/fonts/` e são variáveis: o peso é escolhido no tema com `FontVariation` (eixo `wght`).
 - As fontes vão dentro do jogo e são desenhadas na resolução da janela, não na resolução interna.
 
 | Estilo | Tamanho / linha em 1080p | Peso | Uso |
@@ -123,7 +123,7 @@ O tamanho acompanha a altura da janela. A opção de texto vai de 100% a 150%.
 - Com "reduzir movimento" ligado, a câmera não treme nem acompanha a inclinação, e painéis aparecem sem deslizar.
 
 ### 4.4 Ícones
-Desenhados no Pixelorama em 16 × 16 e ampliados por número inteiro. Ícone de botão muda conforme teclado ou controle. Cada explorador tem um símbolo: bússola, bolha, panela e envelope.
+PNG de 16 × 16 em `assets/ui/icons/`, gerados por `art/ui/icons.py`, com contorno `outline`, e ampliados por número inteiro com `nearest`. Ícone de botão muda conforme teclado ou controle. A base separa as famílias: Xbox é disco cinza com letra branca, Switch é disco claro com letra escura, PlayStation é disco roxo escuro com forma. `key_blank` recebe a letra por cima. Cada explorador tem um símbolo: bússola, bolha, panela e envelope. Folha de conferência: [icones.png](design/screenshots/interface/icones.png).
 
 ## 5. Componentes
 

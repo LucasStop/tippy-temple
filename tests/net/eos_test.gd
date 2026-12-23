@@ -85,7 +85,7 @@ class FakeRoom:
 	## Dono a quem o convidado pediu a conexão.
 	var called: String = ""
 
-	func _sign_in(_relay_only: bool) -> EosRoom.Failure:
+	func _sign_in(_relay_only: bool, _attempt_now: int) -> EosRoom.Failure:
 		_lobbies = lobbies
 		if wait:
 			await go
@@ -389,6 +389,25 @@ func test_leaving_while_signing_in_cancels() -> void:
 	assert_bool(room._session.is_open()).is_false()
 
 
+## A retransmissão vale para o jogo inteiro: a sala abandonada desfaria a escolha
+## de esconder o IP feita pela sala seguinte.
+func test_a_given_up_room_does_not_touch_the_relay() -> void:
+	var epic: FakeEpic = auto_free(FakeEpic.new())
+	var session: Session = _session()
+	var room: SignInRoom = SignInRoom.new(session, func() -> Dictionary: return FAKE_ENV)
+	room.sdk = "OS"
+	room.epic = epic
+	session.add_sibling(room)
+	var results: Array = []
+	var host: Callable = func() -> void: results.append(await room.host())
+	host.call()
+	room.leave()
+	for _frame: int in 3:
+		await get_tree().process_frame
+	assert_array(results).is_equal([EosRoom.Failure.CANCELED])
+	assert_array(epic.relays).is_empty()
+
+
 func test_a_room_without_owner_is_never_entered() -> void:
 	var room: FakeRoom = _room()
 	room.lobbies.lobby.owner_product_user_id = ""
@@ -488,6 +507,27 @@ func _check_values(lobbies: Node) -> void:
 	var keys: Object = fake._platform_credentials(FAKE_ENV)
 	for key: String in FAKE_ENV:
 		assert_str(keys.get(key.trim_prefix("EOS_").to_lower())).is_equal(FAKE_ENV[key])
+
+
+## Uma sala parada é liberada depois do prazo; com pedido no ar, o nó precisa
+## ficar para receber a resposta e apagar a sala.
+func test_a_room_left_behind_lives_until_epic_answers() -> void:
+	var scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var main: Main = scene_runner(scene).scene() as Main
+	var idle: FakeRoom = _room()
+	assert_int(await idle.host()).is_equal(EosRoom.Failure.NONE)
+	var busy: FakeRoom = _room()
+	busy.lobbies.wait = true
+	busy.host()
+	for room: FakeRoom in [idle, busy]:
+		main.room = room
+		main.leave()
+		assert_object(main.room).is_null()
+	await get_tree().create_timer(Main.CLOSE_SECONDS + 0.2).timeout
+	assert_bool(is_instance_valid(idle)).is_false()
+	assert_bool(is_instance_valid(busy)).is_true()
+	busy.lobbies.go.emit()
+	assert_array(busy.lobbies.lobby.calls).is_equal(["destroy"])
 
 
 func test_closing_the_window_waits_for_epic_to_delete_the_room() -> void:

@@ -14,6 +14,10 @@ case "${1:?uso: tests/export.sh macOS|Windows|Linux}" in
 	Linux) files=(build/linux/tippy-temple.x86_64 build/linux/tippy-temple.pck) ;;
 	*) echo "sistema desconhecido: $1" >&2; exit 2 ;;
 esac
+# Chaves esquecidas por um tests/playtest_build.sh interrompido iriam junto sem aviso.
+if [ -e net/eos_credentials.gd ] && [ -z "${WITH_EPIC_KEYS:-}" ]; then
+	echo "net/eos_credentials.gd existe: apague, ou use tests/playtest_build.sh" >&2; exit 1
+fi
 rm -f "${files[@]}"
 mkdir -p "$(dirname "${files[0]}")"
 godot --headless --path . --import </dev/null
@@ -25,6 +29,6 @@ if [ "$1" = macOS ]; then
 fi
 # Sem menu aprovado, o código da sala entra por este arquivo, ao lado do jogo.
 if [ "$1" = Windows ]; then
-	sed 's/$/\r/' native/windows/jogar-online.bat >build/windows/jogar-online.bat
+	awk '{ printf "%s\r\n", $0 }' native/windows/jogar-online.bat >build/windows/jogar-online.bat
 fi
 ls -l "${files[@]}"

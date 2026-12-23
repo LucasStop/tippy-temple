@@ -127,7 +127,8 @@ func _open_online(code: String, relay_only: bool) -> void:
 		failure = await room.host(relay_only)
 	else:
 		failure = await room.join(code, relay_only)
-	if failure != EosRoom.Failure.NONE:
+	# A janela pode ter fechado durante a espera.
+	if failure != EosRoom.Failure.NONE and is_inside_tree():
 		_on_ended(Session.Reason.CONNECT_FAILED)
 		# O nome em inglês é o que se procura no código quando alguém relata a falha.
 		_show("%s (%s)" % [FAILURES[failure], EosRoom.Failure.find_key(failure)])
@@ -200,7 +201,10 @@ func _process(delta: float) -> void:
 func _waiting() -> String:
 	if room == null:
 		return "Esperando jogadores"
-	return "Falando com a Epic" if room.code == "" else "Sala %s | esperando jogadores" % room.code
+	if room.code != "":
+		return "Sala %s | esperando jogadores" % room.code
+	# Sem código e com a sessão aberta, a Epic desfez a sala e ninguém mais entra.
+	return "A sala caiu, abra outra" if session.is_open() else "Falando com a Epic"
 
 
 func status() -> String:

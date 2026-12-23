@@ -19,7 +19,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Telas e identidade | Figma | `design/` | `ui/` |
 
 ## Lista de produção
-Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. Nada além do teste de arte foi produzido.
+Status: aprovada em 2026-12-22; escopo do lançamento alterado em 2026-12-22. Depois do teste de arte, os modelos e as animações da fatia foram produzidos e esperam a revisão final.
 
 Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte), **depois** (atualização após o primeiro lançamento). O primeiro lançamento (fase 5) leva só o Templo do Pino e não tem item além dos de teste e fatia. O protótipo da fase 3 usa blocos sem arte.
 
@@ -27,26 +27,38 @@ Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte),
 
 | ID | Nome | O que o identifica | Marco | Estado |
 |---|---|---|---|---|
-| A01 | Cartógrafa | Chapéu largo, mapa nas costas | teste | modelo e 4 animações aprovados |
-| A04 | Mergulhador | Capacete redondo de latão | fatia | a fazer |
-| A05 | Cozinheira | Panela na cabeça, avental | fatia | a fazer |
-| A06 | Carteiro | Boné, bolsa atravessada | fatia | a fazer |
+| A01 | Cartógrafa | Chapéu largo, mapa nas costas | teste | modelo e 4 animações aprovados; 7 animações da fatia: feito, revisão final pendente |
+| A04 | Mergulhador | Capacete redondo de latão | fatia | feito, revisão final pendente |
+| A05 | Cozinheira | Panela na cabeça, avental | fatia | feito, revisão final pendente |
+| A06 | Carteiro | Boné, bolsa atravessada | fatia | feito, revisão final pendente |
 
 Animações, feitas uma vez e copiadas para os quatro, que têm o mesmo esqueleto:
 
 | Animação | Repete | Marco | Estado |
 |---|---|---|---|
 | parado (`idle`), andar (`walk`), pegar (`pick`), andar carregando (`carry`) | sim, menos pegar | teste | aprovadas |
-| pular, cair, agachar, soltar, empurrar, escorregar, comemorar | agachar, empurrar, cair e escorregar | fatia | a fazer |
+| pular (`jump`), cair (`fall`), agachar (`crouch`), soltar (`drop`), empurrar (`push`), escorregar (`slide`), comemorar (`cheer`) | agachar, empurrar, cair, escorregar e comemorar | fatia | feito, revisão final pendente |
+
+### Como encaixar os modelos
+Todos os originais são regerados por [`art/generator/`](../art/generator/README.md). Capturas: [personagens](../design/screenshots/modelos/personagens.png), [de frente](../design/screenshots/modelos/frente.png), [poses](../design/screenshots/modelos/poses.png), [peças](../design/screenshots/modelos/pecas.png), [cena](../design/screenshots/modelos/cena.png), [inclinada](../design/screenshots/modelos/cena-inclinada.png), [pino](../design/screenshots/modelos/pino-e-coluna.png) e [janela 4:3](../design/screenshots/modelos/janela-alta.png).
+
+| Modelo | Origem e orientação |
+|---|---|
+| Personagens | Nos pés, frente para −Z. Pivôs `root`, `body`, `head`, `arm_l`, `arm_r`, `leg_l`, `leg_r` e `hold`; as malhas terminam em `_mesh` |
+| Relíquias, estátua, `nivel_bolha`, `corrimao` | Na base. O corrimão tem 2 m e corre em X. No nível, só o nó `bubble` se move |
+| `coluna` | Na base; 64 m. Com o capitel à vista, a base precisa ficar abaixo de y = −45 |
+| `porta` | Na base, no meio do vão. Vão de 3 m em Z; passa-se no eixo X, como na Arena |
+| `ponte_tabua` | No topo da tábua: vai em y = 0, sem deslocamento. Largura de 3,6 m em Z |
+| `pino_0` a `pino_3` | Na base; 32 m. Sob o disco, vai em y = −33,1, com o topo escondido dentro do cone. As rachaduras ficam de 21 a 27 m da base, o trecho que a câmera alcança |
 
 ### Relíquias, objetos e ferramentas
 
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
 | A02 | Vaso | teste | aprovado |
-| A07 | Máscara de ouro, com base escura e brilho | fatia | a fazer |
-| A08 | Estátua empurrável | fatia | a fazer |
-| A09 | Coroa | fatia | a fazer |
+| A07 | Máscara de ouro, com base escura e brilho | fatia | feito, revisão final pendente |
+| A08 | Estátua empurrável | fatia | feito, revisão final pendente |
+| A09 | Coroa | fatia | feito, revisão final pendente |
 | A10 | Bota pesada | depois | a fazer |
 | A11 | Corda | depois | a fazer |
 | A12 | Gancho | depois | a fazer |
@@ -56,10 +68,10 @@ Animações, feitas uma vez e copiadas para os quatro, que têm o mesmo esquelet
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
 | A03 | Fatia de 45 graus do disco; oito cópias fecham o círculo | teste | aprovada |
-| A13 | Pino, com três estágios de rachadura | fatia | a fazer |
-| A14 | Porta e ponte fixa | fatia | a fazer |
-| A15 | Nível de bolha do centro | fatia | a fazer |
-| A16 | Colunas de fundo, névoa e horizonte | fatia | a fazer |
+| A13 | Pino, com três estágios de rachadura | fatia | feito, revisão final pendente |
+| A14 | Porta e ponte fixa | fatia | feito, revisão final pendente |
+| A15 | Nível de bolha do centro | fatia | feito, revisão final pendente |
+| A16 | Colunas de fundo, névoa e horizonte | fatia | colunas: feito, revisão final pendente; névoa e horizonte a fazer |
 | A17 | Templo Alagado: piso, água e calha | depois | a fazer |
 | A18 | Templo de Dois Andares: piso superior e escada | depois | a fazer |
 
@@ -103,9 +115,12 @@ Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na 
 
 | Arquivo | Autor / fonte | Licença | IA | Alterações |
 |---|---|---|---|---|
-| `art/models/cartografa.bbmodel`, `assets/models/cartografa.glb` | Projeto | Direitos reservados | Sim: modelo, textura e animação gerados por script escrito pelo Claude e executado no Blockbench | |
+| `art/models/cartografa.bbmodel`, `assets/models/cartografa.glb` | Projeto | Direitos reservados | Sim: modelo, textura e animação gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | Sete animações novas; cubos renomeados com `_mesh`, sem mudar a aparência |
 | `art/models/vaso.bbmodel`, `assets/models/vaso.glb` | Projeto | Direitos reservados | Sim, mesmo processo | |
 | `art/models/fatia_disco.bbmodel`, `assets/models/fatia_disco.glb` | Projeto | Direitos reservados | Sim, mesmo processo | |
-| `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
+| `art/models/mergulhador.bbmodel`, `assets/models/mergulhador.glb`, `art/models/cozinheira.bbmodel`, `assets/models/cozinheira.glb`, `art/models/carteiro.bbmodel`, `assets/models/carteiro.glb` | Projeto | Direitos reservados | Sim: modelo, textura e animação gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | |
+| `art/models/mascara.bbmodel`, `assets/models/mascara.glb`, `art/models/coroa.bbmodel`, `assets/models/coroa.glb`, `art/models/estatua.bbmodel`, `assets/models/estatua.glb` | Projeto | Direitos reservados | Sim: modelo e textura gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | |
+| `art/models/pino_0.bbmodel`, `assets/models/pino_0.glb`, `art/models/pino_1.bbmodel`, `assets/models/pino_1.glb`, `art/models/pino_2.bbmodel`, `assets/models/pino_2.glb`, `art/models/pino_3.bbmodel`, `assets/models/pino_3.glb`, `art/models/porta.bbmodel`, `assets/models/porta.glb`, `art/models/ponte_tabua.bbmodel`, `assets/models/ponte_tabua.glb`, `art/models/corrimao.bbmodel`, `assets/models/corrimao.glb`, `art/models/nivel_bolha.bbmodel`, `assets/models/nivel_bolha.glb`, `art/models/coluna.bbmodel`, `assets/models/coluna.glb` | Projeto | Direitos reservados | Sim: modelo e textura gerados por script escrito pelo Claude (`art/generator/`) e executado no Blockbench | |
+| `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*`, `design/screenshots/modelos/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
 
 Fontes já verificadas como CC0, se faltar algo pronto: Kenney, KayKit, Quaternius, Poly Haven. No Freesound, só CC0 ou CC BY, com crédito.

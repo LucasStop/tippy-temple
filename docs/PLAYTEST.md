@@ -14,6 +14,24 @@ Se falhar, muda o design ou a rede antes de produzir telas, arte e som.
 3. Marcar 45 minutos, com chamada de voz. Pedir permissão se for gravar.
 4. Conferir que todos têm a mesma versão.
 
+## Ensaio técnico
+Feito em 2026-12-23 pelo agente, com os pacotes gerados do commit `04dc43d`, entre o Mac e o Nitro em redes diferentes, pela Epic. Não substitui o playtest: ninguém avaliou se o jogo é divertido.
+
+| O que | Resultado |
+|---|---|
+| Sala no Mac, entrada pelo Nitro (`jogar-online.bat`) | Conectou; partida igual nos dois |
+| Sala no Nitro, entrada pelo Mac (`jogar-online.command`) | Conectou; partida igual nos dois |
+| Cinco partidas seguidas na mesma sala | Terminaram e recomeçaram sozinhas, sem ninguém cair; todas foram fuga com 0 de ouro |
+| Convidado fecha o jogo e volta com o mesmo código | Esperou e jogou a partida seguinte |
+| Convidado cai sem sair (processo morto) | Boneco sumiu em cerca de 5 s; voltou com o mesmo código |
+| Anfitrião fecha o jogo | Convidado viu "Sala encerrada: o anfitrião saiu" |
+| Anfitrião cai sem sair (processo morto) | Mesmo aviso em 5 a 6 s |
+
+Não coberto:
+- Latência de 100 ms entre as duas redes. Os 100 ms são testados com atraso simulado em `tests/e2e/two_players.sh five`.
+- Os avisos de segurança num Mac que nunca viu o jogo. O macOS rejeita a assinatura do app (`spctl`), como o `LEIA-ME.txt` prevê, mas no Mac do ensaio ele abriu sem mostrar o aviso.
+- Mais de dois jogadores pela Epic.
+
 ## Durante
 1. Dizer só isto: "Vocês são ladrões de relíquias. Levem o que conseguirem até a porta por onde entraram." **Não explicar a inclinação, o peso nem o contrapeso.**
 2. Passar os comandos. Um testador abre a sala e passa o código. Contar o tempo a partir do primeiro passo no templo.

@@ -44,5 +44,7 @@ Girar a câmera        Q e R               LB e RB / L1 e R1
 SE ALGO DER ERRADO
 - Controle não responde: feche o navegador e outros jogos, que podem estar
   usando o controle, e abra o jogo de novo.
+- O Mac pede a senha para usar um item das Chaves (com.epicgames.sdk): pode
+  acontecer ao trocar de versão. O item guarda a entrada anônima na Epic.
 - "Sala encerrada": quem criou a sala saiu ou a conexão caiu. Criem outra.
 - Qualquer outra coisa: mande uma foto da janela para quem convidou você.

@@ -59,3 +59,12 @@ func test_toggled_crouch_survives_the_menu() -> void:
 	PlayerInput.blocked = true
 	_step()
 	assert_bool(_input.crouch).is_true()
+
+
+func test_the_button_that_started_the_match_does_not_jump() -> void:
+	Input.action_press(&"jump")
+	var born: PlayerInput = auto_free(PlayerInput.new())
+	add_child(born)
+	born._process(0.0)
+	born.gather()
+	assert_bool(born.jump).is_false()

@@ -124,15 +124,6 @@ func _dismiss_leaving() -> void:
 		player.free()
 
 
-## Relíquias que já saíram pela porta.
-func delivered() -> int:
-	var count: int = 0
-	for item: Item in items:
-		if item.state == Cargo.State.DELIVERED and not item.cargo.is_statue():
-			count += 1
-	return count
-
-
 static func relics_in(of: Balance) -> int:
 	var count: int = 0
 	for spot: Vector3 in of.layout:

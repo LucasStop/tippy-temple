@@ -82,6 +82,7 @@ var _announced: bool = false
 var _attempt: int = 0
 ## Templo que só aquece os shaders, enquanto a sala não abre.
 var _warming: Arena
+var _warmed: bool = false
 ## Templo sem ninguém, atrás do menu e da sala de espera.
 var _backdrop: Arena
 var _title: String = ""
@@ -126,6 +127,8 @@ func open_menu() -> void:
 	if _backdrop == null:
 		_backdrop = Arena.new([])
 		view.world.add_child(_backdrop)
+	if not _warmed:
+		_warm_up(_attempt)
 
 
 ## Sala do menu: espera `start_match`. Aberta, `lobby.me()` deixa de ser nulo.
@@ -328,6 +331,7 @@ func _warm_up(attempt: int) -> void:
 			return
 	_warming.free()
 	_warming = null
+	_warmed = true
 
 
 func _open_room(options: Dictionary[String, String]) -> void:
@@ -357,7 +361,8 @@ func _is_port(port: int) -> bool:
 func _new_session() -> bool:
 	leave()
 	var attempt: int = _attempt
-	await _warm_up(attempt)
+	if not _warmed:
+		await _warm_up(attempt)
 	if attempt != _attempt:
 		return false
 	# O laço do relógio da sala anterior só morre quando acorda. Se achasse a sala
@@ -457,7 +462,8 @@ func _ready_ids() -> PackedInt32Array:
 ## Só a quem joga: os outros montariam um templo sem o próprio boneco. O host fica
 ## por último, porque quem ouve `round_started` pode sair da sala.
 func _begin_for(ids: PackedInt32Array, round_number: int) -> void:
-	lobby.begin(ids, Arena.relics_in(Balance.new()))
+	if session != null:
+		lobby.begin(ids, Arena.relics_in(Balance.new()))
 	var looks: PackedInt32Array = []
 	for id: int in ids:
 		var member: GameLobby.Member = lobby.find(id)
@@ -496,6 +502,8 @@ func _on_result(result: MatchRules.Result, gold: int) -> void:
 ## A sala acabou: o relógio para e o templo, se houver, fica congelado.
 func _on_ended(reason: Session.Reason, detail: String = "") -> void:
 	closed = reason
+	# Sem rede, `me()` passaria a apontar o anfitrião.
+	lobby.clear()
 	NetworkTime.stop()
 	_show(detail if detail != "" else "Sala encerrada: %s" % REASONS[reason])
 	ended.emit(reason)
@@ -511,7 +519,7 @@ func _process(delta: float) -> void:
 		player.input.view_yaw = view.yaw()
 	_show(status() + _vacancy())
 	if session != null and multiplayer.is_server():
-		lobby.report(arena.delivered())
+		lobby.report(arena.rules.delivered)
 	if arena.result == MatchRules.Result.NONE or not multiplayer.is_server():
 		return
 	# Antes da espera, para um quadro longo não engolir o anúncio. Quem ouve

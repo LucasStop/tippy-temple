@@ -23,12 +23,14 @@ var view_yaw: float = 0.0
 var _jump_pressed: bool = false
 var _act_pressed: bool = false
 var _crouch_latched: bool = false
-## O botão que fechou o menu ainda está apertado e não pode virar pulo.
+## O botão que fechou o menu, ou começou a partida, ainda está apertado e não pode
+## virar pulo.
 var _holding_over: bool = false
 
 
 func _ready() -> void:
 	set_process(is_multiplayer_authority())
+	_holding_over = blocked or _is_pressing()
 	if is_multiplayer_authority():
 		NetworkTime.before_tick_loop.connect(gather)
 
@@ -36,12 +38,7 @@ func _ready() -> void:
 ## Guarda o toque até o próximo passo da rede, que é mais lento que a tela.
 func _process(_delta: float) -> void:
 	if blocked or _holding_over:
-		_holding_over = (
-			blocked
-			or Input.is_action_pressed(&"jump")
-			or Input.is_action_pressed(&"act")
-			or Input.is_action_pressed(&"crouch")
-		)
+		_holding_over = blocked or _is_pressing()
 		_jump_pressed = false
 		_act_pressed = false
 		return
@@ -70,6 +67,14 @@ func gather() -> void:
 	toggle_push = Options.current.toggle_push
 	_jump_pressed = false
 	_act_pressed = false
+
+
+func _is_pressing() -> bool:
+	return (
+		Input.is_action_pressed(&"jump")
+		or Input.is_action_pressed(&"act")
+		or Input.is_action_pressed(&"crouch")
+	)
 
 
 static func to_disc(on_screen: Vector2, yaw: float) -> Vector2:

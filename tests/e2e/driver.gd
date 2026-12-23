@@ -183,6 +183,8 @@ func _enter(arena: Arena) -> void:
 	arena.add_child(_bot)
 	for member: GameLobby.Member in _main.lobby.members:
 		var player: Player = arena.player_with(member.id)
+		if player == null:
+			continue
 		print("E2E member %s look=%d playing=%s" % [member.nickname, player.look, member.playing])
 	print("E2E round %d %s players=%d" % [_round, arena.name, arena.players.size()])
 

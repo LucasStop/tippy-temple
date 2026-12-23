@@ -47,14 +47,18 @@ func test_a_menu_room_waits_for_the_host_and_for_two() -> void:
 	main.create_room(2)
 	await _until(func() -> bool: return main.lobby.me() != null)
 	assert_str(main.room_code()).is_equal(Main.ENET_CODE)
+	assert_bool(main._auto_start).is_false()
 	assert_bool(main.can_start()).is_false()
 	main.start_match()
 	assert_object(main.arena).is_null()
 	assert_object(main._backdrop).is_not_null()
 	main.set_nickname(" Ana ")
 	assert_str(main.lobby.me().nickname).is_equal("Ana")
-	main.open_menu()
+	# A sala cai sozinha: ninguém pode sobrar na lista.
+	main.session.leave()
+	assert_int(main.closed).is_equal(Session.Reason.LEFT)
 	assert_object(main.lobby.me()).is_null()
+	main.open_menu()
 	Options.current.nickname = ""
 
 

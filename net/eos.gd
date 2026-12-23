@@ -152,6 +152,11 @@ func join(typed: String, relay_only: bool = false) -> Failure:
 	return failure
 
 
+## `host` ou `join` ainda não respondeu: o nó não pode ser liberado.
+func is_busy() -> bool:
+	return _busy
+
+
 ## Sai da sala, ou desiste de entrar. O host apaga a sala.
 func leave() -> void:
 	_attempt += 1
@@ -160,7 +165,7 @@ func leave() -> void:
 
 
 func _host(relay_only: bool, attempt: int) -> Failure:
-	var failure: Failure = await _sign_in(relay_only)
+	var failure: Failure = await _sign_in(relay_only, attempt)
 	if attempt != _attempt:
 		return Failure.CANCELED
 	if failure != Failure.NONE:
@@ -198,7 +203,7 @@ func _host(relay_only: bool, attempt: int) -> Failure:
 func _join(wanted: String, relay_only: bool, attempt: int) -> Failure:
 	if wanted == "":
 		return Failure.WRONG_CODE
-	var failure: Failure = await _sign_in(relay_only)
+	var failure: Failure = await _sign_in(relay_only, attempt)
 	if attempt != _attempt:
 		return Failure.CANCELED
 	if failure != Failure.NONE:
@@ -257,7 +262,7 @@ func _enter(target: Object, wanted: String, attempt: int) -> Failure:
 
 ## Plataforma, login anônimo por aparelho e retransmissão. A plataforma e o login
 ## valem até o jogo fechar, então só o que falta é feito de novo.
-func _sign_in(relay_only: bool) -> Failure:
+func _sign_in(relay_only: bool, attempt: int) -> Failure:
 	if not Engine.has_singleton(sdk):
 		return Failure.NO_ADDON
 	var values: Dictionary = _credentials.call()
@@ -277,8 +282,10 @@ func _sign_in(relay_only: bool) -> Failure:
 	if not auth.is_logged_in():
 		if not await auth.login_anonymous_async("Jogador"):
 			return _failed("entrar na Epic", auth.last_result)
-	# A escolha fica na plataforma, então é refeita a cada sala.
-	if not p2p.set_relay_control(FORCE_RELAYS if relay_only else ALLOW_RELAYS):
+	# A escolha fica na plataforma, então é refeita a cada sala. Quem desistiu não
+	# pode trocar a da sala que veio depois: ela pode estar escondendo o IP.
+	var control: int = FORCE_RELAYS if relay_only else ALLOW_RELAYS
+	if attempt == _attempt and not p2p.set_relay_control(control):
 		return _failed("escolher a retransmissão", p2p.last_result)
 	return Failure.NONE
 

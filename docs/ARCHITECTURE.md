@@ -72,6 +72,23 @@ Por ENet e IP direto (`net/session.gd`, `game/main.gd`):
 3. Cada computador monta o mesmo templo com o mesmo caminho de nós (o netfox os identifica pelo caminho). Só o host conta os 5 s e manda a rodada seguinte, com todos os que estiverem na sala; se alguém ainda acerta o relógio, espera até 2 s a mais. Quem chega ou volta no meio espera por ela sem templo: o estado da partida só é enviado a quem começou nela (filtro de visibilidade do netfox, em `Arena.only_for_players`).
 4. Host e convidados trocam um sinal de vida por segundo; 5 s sem notícia contam como queda, em qualquer transporte. O prazo da Epic chegou a 10 s no teste real, o limite da US-07.
 5. Se a sala acaba, o relógio para, o templo congela e o título da janela diz o motivo.
+6. A sala é reentrante. `leave()` volta ao estado inicial (sem sala, sem templo, relógio parado) e outra sala abre no mesmo processo. A `Session` e a `EosRoom` são novas a cada sala.
+
+`Main` (`game/main.gd`) é o que o menu e o lobby usam. A linha de comando só traduz os argumentos para estas chamadas:
+
+| Chamada | O que faz |
+|---|---|
+| `play_alone()` | Templo de um jogador |
+| `host_enet(porta, jogadores)`, `join_enet(endereço, porta)` | Sala por IP direto |
+| `host_online(jogadores, relay_only)`, `join_online(código, relay_only)` | Sala pela Epic |
+| `leave()` | Sai do que estiver aberto, inclusive de uma abertura ainda em andamento. Não emite `ended` |
+
+Toda abertura sai antes do que estiver aberto. Os sinais:
+
+- `failed(failure)`: a Epic não abriu a sala ou não deixou entrar; `ended(CONNECT_FAILED)` vem em seguida.
+- `ended(reason)`: a sala acabou sozinha ou não abriu. O templo fica congelado até `leave()`.
+- `round_started(round_number)`: o templo da rodada foi montado.
+- `round_ended(result, gold)`: o host anuncia por RPC confiável, porque o resultado e o ouro replicados podem chegar incompletos.
 
 Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 

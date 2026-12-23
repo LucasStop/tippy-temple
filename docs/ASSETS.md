@@ -92,8 +92,8 @@ Testados no Earshot em 2026-12-22, só para saber se ele consegue. Ninguém ouvi
 | S10 | Templo virando | receita `rocks_tumbling` | fatia | tem base |
 | S11 | Relíquia entregue | `coin/bright` | fatia | tem base |
 | S12 | Botões e avisos da interface | conjunto `ui` | fatia | a testar |
-| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5 | fatia | a fazer |
-| M02 | Música do menu | ACE-Step 1.5 | fatia | a fazer |
+| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5; a camada é percussão feita por script | fatia | feito, sem escuta humana, revisão final pendente |
+| M02 | Música do menu | ACE-Step 1.5 | fatia | feito, sem escuta humana, revisão final pendente |
 | M03, M04 | Música dos outros dois templos | ACE-Step 1.5 | depois | a fazer |
 
 ### Resultado do teste de arte
@@ -107,5 +107,7 @@ Os três modelos foram criados no Blockbench, exportados em `.glb` e abertos na 
 | `art/models/vaso.bbmodel`, `assets/models/vaso.glb` | Projeto | Direitos reservados | Sim, mesmo processo | |
 | `art/models/fatia_disco.bbmodel`, `assets/models/fatia_disco.glb` | Projeto | Direitos reservados | Sim, mesmo processo | |
 | `design/brand/b00-*.png`, `design/screenshots/teste-de-arte/*` | Projeto | Direitos reservados | Sim: cena da Godot escrita pelo Claude | |
+| `assets/audio/music/temple.ogg`, `assets/audio/music/menu.ogg` | Projeto, gerado com o ACE-Step 1.5 | Direitos reservados; programa e modelos com licença MIT | Sim: pedidos e sementes em `art/music/generate.py` | Corte em repetição e volume por `art/music/loop.py` |
+| `assets/audio/music/temple_danger.ogg` | Projeto | Direitos reservados | Sim: percussão sintetizada por script escrito pelo Claude, sem modelo de música | |
 
 Fontes já verificadas como CC0, se faltar algo pronto: Kenney, KayKit, Quaternius, Poly Haven. No Freesound, só CC0 ou CC BY, com crédito.

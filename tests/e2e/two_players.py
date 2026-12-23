@@ -20,7 +20,9 @@ from session_drop import PROXY, ROOT, expect, spawn
 
 DELAY_MS = 50  # por sentido
 HOST_DEATH_LIMIT = 10.0  # US-07
-ERRORS = re.compile(r"SCRIPT ERROR|previously freed|^ERROR:|\[ERR\]")
+# `native/xpad` só existe no Mac: fora dele a Godot reclama ao abrir e segue.
+XPAD = "" if sys.platform == "darwin" else r"(?!.*native/xpad/xpad\.gdextension)"
+ERRORS = re.compile(rf"^{XPAD}.*(SCRIPT ERROR|previously freed|ERROR:|\[ERR\])")
 PORTS = itertools.count(24600)
 STARTED = []
 REPORT_ONLY = sys.argv[1:] == ["report"]
@@ -171,8 +173,12 @@ def guest_killed(name):
         if time.monotonic() > end:
             raise SystemExit(f"FALHOU: {name}: ninguém pegou a relíquia em 30 s")
         time.sleep(0.02)
-    carriers[0].kill()
-    guests.remove(carriers[0])
+    dead = carriers[0]
+    dead.kill()
+    dead.wait()
+    dead.reader.join(5.0)
+    failures += [f"{name}/morto: {line}" for line in dead.log if ERRORS.search(line)]
+    guests.remove(dead)
     finish(name, [("host", host), ("convidado", guests[0])], failures)
     for role, process in (("host", host), ("convidado", guests[0])):
         if values(process, r"(result=.*)") != ["result=VICTORY gold=100"]:

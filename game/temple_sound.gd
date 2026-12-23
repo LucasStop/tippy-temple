@@ -87,7 +87,7 @@ func _watch_danger() -> void:
 		now = Danger.next(danger, _arena.tilt.length(), _arena.elapsed, _arena.balance)
 	if danger == Danger.Level.SAFE and now != Danger.Level.SAFE:
 		_play("danger", -4.0)
-		captioned.emit(&"caption_creak")
+		captioned.emit(&"HUD_C_CREAK")
 	danger = now
 
 
@@ -95,7 +95,7 @@ func _watch_pin() -> void:
 	var stage: int = _pin_stage()
 	if stage > _stage:
 		_play("crack")
-		captioned.emit(&"caption_crack")
+		captioned.emit(&"HUD_C_CRACK")
 	_stage = stage
 
 
@@ -160,7 +160,7 @@ func _watch_end() -> void:
 	_result = _arena.result
 	if _result == MatchRules.Result.DEFEAT:
 		_play("flip")
-		captioned.emit(&"caption_flip")
+		captioned.emit(&"HUD_C_FLIP")
 
 
 func _mix(delta: float) -> void:

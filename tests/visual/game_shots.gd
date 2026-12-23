@@ -210,10 +210,9 @@ func _flipping() -> void:
 
 
 func _cracks() -> void:
-	var balance: Balance = _arena.balance
 	for stage: int in [1, 2, 3]:
 		_arena.elapsed = stage * 75.0 + 1.0
-		assert(Temple.pin_stage(balance.limit_at(_arena.elapsed), balance) == stage)
+		assert(_arena.balance.pin_stage_at(_arena.elapsed) == stage)
 		await _seconds(0.15)
 		await _save("crack_%d" % stage)
 

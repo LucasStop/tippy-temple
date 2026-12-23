@@ -71,9 +71,12 @@ Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma ve
 | Tela cheia | Ao abrir as opções, vale o estado real da janela | Mexer no volume não pode tirar quem entrou em tela cheia pelo sistema | `OptionsScreen.build` |
 | Vão da porta no desenho | Postes, viga, tábuas e corrimão abrem 0,65 m além de `door_half_width` | Sem isso o boneco atravessa o poste; a regra não muda | `CLEARANCE` em `game/temple.gd` |
 | Relíquia nas mãos | Encolhida para 80 a 85% e abaixo do pivô `hold` | No pivô, cobria o rosto | `IN_HANDS` em `game/item.gd` |
-| Rachadura do pino | Quatro faixas iguais entre o limite inicial e o mínimo | Há quatro modelos | `Temple.pin_stage` |
+| Rachadura do pino | Quatro faixas iguais entre o limite inicial e o mínimo | Há quatro modelos | `Balance.pin_stage_at` |
 | Fundo | Seis colunas fixas, topo baixo, névoa em faixas | A da frente nunca cobre o disco em nenhum giro | `COLUMNS` em `game/temple.gd` |
 | Nível de bolha no chão | Afundado 6 cm | Para não engolir os pés de quem passa | `level.position.y` em `game/temple.gd` |
+| Som sem direção | Todos ouvem tudo no mesmo volume, menos os passos dos outros, 6 dB abaixo | A câmera mostra o templo inteiro | `OTHERS_DB` em `game/temple_sound.gd` |
+| Quando o perigo volta atrás | 1 grau abaixo do ponto em que entrou | Perto do limite, aviso e música piscariam | `SLACK` em `core/danger.gd` |
+| Volume da música | 6 dB abaixo do arquivo; a camada de perigo entra em 1 s | O rangido é o aviso principal | `LEVEL_DB` e `FADE_SECONDS` em `game/music.gd` |
 
 ## Depende só do Lucas
 - Revisar telas, arte e som.

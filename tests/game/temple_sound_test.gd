@@ -92,7 +92,7 @@ func test_danger_warns_once_with_a_caption() -> void:
 	_arena.tilt = Vector2(19, 0)
 	_frames(5)
 	assert_int(_count("danger")).is_equal(1)
-	assert_array(_captions).is_equal([&"caption_creak"])
+	assert_array(_captions).is_equal([&"HUD_C_CREAK"])
 	assert_int(_sound.danger).is_equal(Danger.Level.SLIPPING)
 
 
@@ -135,5 +135,5 @@ func test_the_pin_and_the_end_are_heard() -> void:
 	_arena.result = MatchRules.Result.DEFEAT
 	_frames(60)
 	assert_array(_sound.played).is_equal(["crack", "flip"])
-	assert_array(_captions).is_equal([&"caption_crack", &"caption_flip"])
+	assert_array(_captions).is_equal([&"HUD_C_CRACK", &"HUD_C_FLIP"])
 	assert_float(_sound.loops[&"creak"]).is_equal(0.0)

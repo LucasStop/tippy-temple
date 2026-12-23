@@ -48,6 +48,7 @@ func _init(game: Node, menu: bool) -> void:
 
 func _ready() -> void:
 	_add_pad_actions()
+	add_child(UiSound.new())
 	_root.name = "Root"
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
@@ -174,6 +175,7 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") and back():
+		UiSound.ring(&"back")
 		get_viewport().set_input_as_handled()
 
 

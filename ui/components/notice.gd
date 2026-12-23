@@ -24,3 +24,5 @@ func _init(kind: Kind, key: String, args: Array = []) -> void:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(label)
+	if kind == Kind.ERROR:
+		ready.connect(UiSound.ring.bind(&"error"))

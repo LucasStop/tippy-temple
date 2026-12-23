@@ -102,6 +102,8 @@ func refresh() -> void:
 		status.show_text("ROOM_CAN_START" if can else "ROOM_NEED_MORE")
 		status.theme_type_variation = &"SuccessLabel" if can else &"MutedLabel"
 		_move_focus(was_startable, can)
+		if can and not was_startable:
+			UiSound.ring(&"ready")
 	else:
 		status.show_text("ROOM_WAIT_HOST")
 		status.theme_type_variation = &"MutedLabel"

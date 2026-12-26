@@ -6,7 +6,7 @@ Status: aprovada em 2026-12-22
 
 ## 1. Formato da suíte
 - Formato: Pirâmide com protótipo jogável
-- Por quê: Regras puras concentram o cálculo e são baratas de testar; física e rede pedem teste de cena e de duas instâncias; diversão e sensação de controle só gente jogando valida.
+- Por quê: Regras puras concentram o cálculo e são baratas de testar; física e rede pedem teste de cena e de duas instâncias; diversão e sensação de controle só gente jogando valida. Desde 2026-12-26 isso não trava: o agente testa o funcionamento no Mac e no Nitro, e a diversão fica anotada como não testada até o Lucas ou outra pessoa jogar.
 
 ## 2. Testes por parte
 

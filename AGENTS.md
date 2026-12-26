@@ -19,6 +19,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 - Estratégia de testes e arquitetura precisam de "aprovado em AAAA-MM-DD" (Lucas) antes da implementação.
 - Perfil jogo: `docs/GDD.md` define as regras do jogo; número de balanceamento mora em dado, nunca espalhado no código.
 - Arte: original editável em `art/`, exportado em `assets/`. Todo arquivo de terceiro ou gerado por IA entra em `docs/ASSETS.md` com origem, licença e uso de IA no mesmo PR. Só entra asset que permita redistribuição.
+- Protótipo antes da produção (Lucas, 2026-12-26): mecânica nova ganha primeiro um protótipo, testado pelo agente no Mac e no Nitro, com o resultado na issue dela. Só depois é programada para valer. O teste do Lucas não trava.
 - Protótipo cinza (blocos sem arte, sem menu) não conta como tela. Menu, HUD, lobby e opções contam: precisam da B00 e de protótipo em `design/telas.md`. Exceção autorizada pelo Lucas em 2026-12-23, só até o primeiro lançamento: a tela pode ser implementada antes da aprovação, com status `implementada, revisão final pendente`; só o Lucas marca `aprovada`.
 - Regra do jogo não depende de cena nem de rede; efeito visual nunca altera o estado do jogo.
 

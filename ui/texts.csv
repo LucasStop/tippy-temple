@@ -119,7 +119,7 @@ INPUT_PAGE_DOWN,Página abaixo,Page down
 DLG_BACK_MENU,Voltar ao menu,Back to menu
 DLG_RETRY,Tentar de novo,Try again
 DLG_OPEN_ANOTHER,Abrir outra sala,Open another room
-DLG_HOST_LEFT,O anfitrião saiu,The host left
+DLG_HOST_LEFT,O anfitrião saiu ou a conexão caiu,The host left or the connection dropped
 DLG_HOST_LEFT_TEXT,A partida acabou. Metade do ouro entregue foi guardada: {0}. Crie uma sala ou entre em outra.,The match is over. Half the delivered gold was saved: {0}. Create a room or join another one.
 DLG_CONNECT,Não foi possível conectar,Could not connect
 DLG_CONNECT_TEXT,Confira a internet e peça o código de novo a quem criou a sala.,Check your internet and ask the host for the code again.
@@ -154,7 +154,7 @@ ACTION_POINT,Apontar um lugar,Mark a spot
 ACTION_PAUSE,Pausar,Pause
 DLG_HOST_LEFT_NO_GOLD_TEXT,Crie uma sala ou entre em outra.,Create a room or join another one.
 REASON_LEFT,Você saiu,You left
-REASON_HOST_LEFT,O anfitrião saiu,The host left
+REASON_HOST_LEFT,O anfitrião saiu ou a conexão caiu,The host left or the connection dropped
 REASON_CONNECT_FAILED,Não foi possível conectar,Could not connect
 REASON_REFUSED,Sala cheia,Room is full
 ERR_NO_ADDON,Este jogo veio sem a biblioteca da Epic.,This copy came without the Epic library.

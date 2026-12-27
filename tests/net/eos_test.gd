@@ -56,6 +56,9 @@ class FakeLobbies:
 	var found: Array = [lobby]
 	var settings: Dictionary = {}
 	var filters: Array = []
+	## Quantas buscas voltam vazias antes de a sala aparecer.
+	var late: int = 0
+	var searches: int = 0
 
 	func create_lobby_async(wanted: Dictionary) -> Object:
 		settings = wanted
@@ -65,7 +68,8 @@ class FakeLobbies:
 
 	func search_by_attribute_async(wanted: Array) -> Array:
 		filters = wanted
-		return found
+		searches += 1
+		return found if searches > late else []
 
 	func join_async(_target: Object) -> Object:
 		if wait:
@@ -173,6 +177,7 @@ func _session() -> Session:
 func _room() -> FakeRoom:
 	var session: Session = _session()
 	var room: FakeRoom = FakeRoom.new(session, func() -> Dictionary: return {})
+	room.search_wait = 0.0
 	room.port = 24710 + (OS.get_process_id() + _count) % 90
 	session.add_sibling(room)
 	return room
@@ -290,6 +295,13 @@ func test_each_reason_not_to_join_is_told_apart() -> void:
 	assert_int(await room.join("AB23C")).is_equal(EosRoom.Failure.OLD_VERSION)
 	assert_bool(room._session.is_open()).is_false()
 	assert_array(lobby.calls).is_empty()
+
+
+func test_a_room_just_created_is_searched_again() -> void:
+	var room: FakeRoom = _room()
+	room.lobbies.late = 2
+	assert_int(await room.join("AB23C")).is_equal(EosRoom.Failure.NONE)
+	assert_int(room.lobbies.searches).is_equal(3)
 
 
 func test_guest_leaves_the_room_and_learns_when_it_is_destroyed() -> void:

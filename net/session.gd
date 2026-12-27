@@ -13,6 +13,8 @@ signal peer_left(id: int)
 ## Sai uma vez por sessão que `host` ou `join` abriu.
 signal ended(reason: Reason)
 
+## `HOST_LEFT` inclui o silêncio: daqui não dá para saber se quem hospeda saiu ou se
+## a internet de alguém caiu, então o texto da tela diz as duas coisas.
 enum Reason { LEFT, HOST_LEFT, CONNECT_FAILED, REFUSED }
 
 const MAX_PLAYERS: int = 4

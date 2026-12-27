@@ -100,7 +100,7 @@ Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
 
 ## Antes de publicar
 1. Ler a licença (`ui/legal/`), escrita sem advogado.
-2. Gerar os três zips e abrir cada um em um computador que nunca viu o jogo (#25). O de Linux ainda não foi aberto em nenhuma máquina.
+2. Gerar os três zips e abrir cada um em um computador que nunca viu o jogo (#25). Em 2026-12-27 os três jogaram na mesma sala, mas em computadores que já conheciam o jogo; o Linux, em tela virtual (`docs/PLAYTEST.md`).
 3. Conferir o nome, como abaixo.
 
 ## Nome: o que foi procurado

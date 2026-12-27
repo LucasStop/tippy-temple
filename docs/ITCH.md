@@ -13,13 +13,17 @@ Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a
 | Estado | Released |
 | Preço | No payments (grátis) |
 | Gênero | Puzzle |
-| Tags | `co-op`, `multiplayer`, `physics`, `3d`, `funny`, `short` |
+| Tags | `co-op`, `physics`, `3d`, `funny`, `short`, `pixel-art` |
 | Línguas | Portuguese (Brazil), English |
 | Jogadores | 2 a 4, Online multiplayer (networked) |
 | Entradas | Keyboard, Mouse, Gamepad (any), Xbox controller, Playstation controller |
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
 | Capa | `design/itch/cover.png` (630 × 500) |
+| Trailer | https://youtu.be/S0Hc9WH4Y20 (canal Draft Take) |
+| Banner | `design/itch/banner.png` |
+| Tema | fundo `#6cb7d4`, página `#fbf7ee`, texto `#140f18`, link `#c4123f` |
+| GIFs | `design/itch/gifs/` |
 | Capturas | `design/screenshots/telas/`: `t03-seguro-en.png`, `t03-escorregando-en.png`, `t03-virando-en.png`, `t02-lobby-pronto-en.png`, `t04-vitoria-en.png` |
 
 Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
@@ -97,6 +101,56 @@ Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
 > O código, os modelos 3D, as texturas, os ícones, as receitas de som e os textos foram feitos com o Claude, um modelo de IA, sob a direção do autor. A música foi gerada com o ACE-Step 1.5. Alguns efeitos partem de gravações CC0. As fontes são Fredoka e Nunito, feitas por pessoas.
 >
 > Este jogo usa o Epic Online Services, mas não é feito, patrocinado nem apoiado pela Epic Games.
+
+## Blocos acrescentados em 2026-12-27
+
+GIF 1 depois do primeiro parágrafo em inglês; GIFs 2 e 3 depois do segundo.
+
+### Depois de "How to open it"
+
+**Controls** (remappable in Options)
+
+| Action | Keyboard | Controller (Xbox / PlayStation) |
+|---|---|---|
+| Walk | W A S D | Left stick |
+| Jump | Space | A / Cross |
+| Grab and push | E | X / Square |
+| Crouch | Ctrl | B / Circle |
+| Turn camera | Q and R | LB and RB / L1 and R1 |
+| Mark a spot | F or middle mouse button | D-pad up |
+| Pause | Esc | Start / Options |
+
+**Playing together:** one person creates a room and sends the code to the others. Everyone needs the same version of the game.
+
+**Credits and contact:** a game by Draft Take studio. Found a problem or want to tell us how it went? Leave a comment on this page or use the Support link.
+
+### Depois de "Como abrir"
+
+**Comandos** (dá para trocar em Opções)
+
+| Ação | Teclado | Controle (Xbox / PlayStation) |
+|---|---|---|
+| Andar | W A S D | Analógico esquerdo |
+| Pular | Espaço | A / Cruz |
+| Pegar e empurrar | E | X / Quadrado |
+| Agachar | Ctrl | B / Círculo |
+| Girar a câmera | Q e R | LB e RB / L1 e R1 |
+| Apontar um lugar | F ou botão do meio | Direcional para cima |
+| Pausar | Esc | Start / Options |
+
+**Jogar junto:** uma pessoa cria a sala e manda o código para as outras. Todos precisam da mesma versão do jogo.
+
+**Créditos e contato:** um jogo do estúdio Draft Take. Achou um problema ou quer contar como foi a partida? Comente aqui na página ou use o link Support.
+
+## Devlog de lançamento (publicado em 2026-12-27)
+
+**Título:** Tippy Temple 1.0.0 is out
+
+The temple balances on a single stone pin, and everything on it counts: you, your friends and the relics you are carrying. The first version of Tippy Temple is out now, free, for Windows, macOS and Linux.
+
+It is online co-op for 2 to 4 people, by room code, in English and Brazilian Portuguese. Matches take a few minutes: spread out, use the statues as a counterweight and get the relics to the door before the temple tips over.
+
+If you play, tell us in the comments who sank the temple.
 
 ## Antes de publicar
 A 1.0.0 foi liberada pelo Lucas em 2026-12-27, com o passo 2 ainda aberto na #25. A lista vale para as próximas versões.

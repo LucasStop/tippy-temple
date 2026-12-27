@@ -19,7 +19,7 @@ Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a
 | Entradas | Keyboard, Mouse, Gamepad (any), Xbox controller, Playstation controller |
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
-| Capa | `design/itch/cover.png` (630 × 500) |
+| Capa | `design/itch/cover.gif` (animada, 630 × 500, no ar); estática em `cover.png` |
 | Trailer | https://youtu.be/S0Hc9WH4Y20 (canal Draft Take) |
 | Banner | `design/itch/banner.png` |
 | Tema | fundo `#6cb7d4`, página `#fbf7ee`, texto `#140f18`, link `#c4123f` |

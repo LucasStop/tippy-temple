@@ -50,7 +50,7 @@ Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
 >
 > The game has no paid signature, so your system will warn you the first time.
 >
-> - **Windows (64-bit):** extract the whole zip and open `tippy-temple.exe`. If "Windows protected your PC" appears, click "More info", then "Run anyway".
+> - **Windows (64-bit):** extract the whole zip and open `tippy-temple.exe`. If "Windows protected your PC" appears, click "More info", then "Run anyway". If the firewall asks, allow access on private networks.
 > - **macOS 11 or newer:** open the app once and close the warning. Then go to System Settings, Privacy & Security, and click "Open Anyway".
 > - **Linux (64-bit):** extract the zip and run `tippy-temple.x86_64`. If needed, mark it as executable first.
 >
@@ -84,7 +84,7 @@ Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
 >
 > O jogo não tem assinatura paga, então o sistema avisa na primeira vez.
 >
-> - **Windows (64 bits):** extraia o zip inteiro e abra `tippy-temple.exe`. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo".
+> - **Windows (64 bits):** extraia o zip inteiro e abra `tippy-temple.exe`. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo". Se o firewall perguntar, permita o acesso em redes privadas.
 > - **macOS 11 ou mais novo:** abra o app uma vez e feche o aviso. Depois vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo Assim".
 > - **Linux (64 bits):** extraia o zip e abra `tippy-temple.x86_64`. Se precisar, marque o arquivo como executável antes.
 >

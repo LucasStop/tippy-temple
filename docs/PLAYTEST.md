@@ -65,6 +65,8 @@ Feito em 2026-12-27 pelo agente, com os três pacotes gerados em 2026-12-23. Mac
 
 **Uma queda sem causa encontrada.** Na primeira entrada, o Windows saiu do saguão segundos depois, com o aviso do Firewall do Windows aberto na tela. Outras 12 entradas, de 25 a 60 s cada, ficaram firmes: em pasta sem regra no Firewall, bloqueada e liberada, com a janela minimizada e com troca de foco. O Firewall não é a causa. O que se sabe é que os dois lados passaram 5 s sem se ouvir, o que uma falha da internet também faz. A tela acusava quem hospeda ("The host left"), e ele não tinha saído: o texto agora diz também que a conexão pode ter caído.
 
+**Pacotes finais.** Refeitos em 2026-12-27 no commit `90ebcd1`, já com esse texto, e enviados ao rascunho do itch.io. Repetido com eles: Windows criou a sala e o Linux entrou; Mac criou a sala, e Windows e Linux entraram. A partida abriu igual em todas as telas, e quem hospedava foi derrubado nas duas vezes: os convidados leram "The host left or the connection dropped". A partida completa, até a vitória, não foi repetida com esses pacotes.
+
 ## Durante
 1. Dizer só isto: "Vocês são ladrões de relíquias. Levem o que conseguirem até a porta por onde entraram." **Não explicar a inclinação, o peso nem o contrapeso.**
 2. Passar os comandos. Um testador abre a sala e passa o código. Contar o tempo a partir do primeiro passo no templo.

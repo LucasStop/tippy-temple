@@ -31,7 +31,7 @@ const RESULTS: Dictionary[MatchRules.Result, String] = {
 }
 const REASONS: Dictionary[Session.Reason, String] = {
 	Session.Reason.LEFT: "você saiu",
-	Session.Reason.HOST_LEFT: "o anfitrião saiu",
+	Session.Reason.HOST_LEFT: "o anfitrião saiu ou a conexão caiu",
 	Session.Reason.CONNECT_FAILED: "não foi possível conectar",
 	Session.Reason.REFUSED: "sala cheia",
 }

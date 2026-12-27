@@ -46,6 +46,9 @@ const ROOM: String = "templo"
 ## Prazo do SDK para uma chamada esperar a rede (o padrão é 30 s). Só vale quando
 ## ele se sabe offline, e o desktop começa online: o tempo real não foi medido.
 const NETWORK_SECONDS: float = 8.0
+## A busca da Epic demora um pouco a achar sala recém-criada: medido no Palco Abaixo em
+## 2026-12-26, quem digitou o código em menos de 1 s recebeu "nenhuma sala".
+const SEARCHES: int = 4
 ## Valores de `EOS.Result`, `EOS.P2P.RelayControl` e `HLobby.LeaveReason`,
 ## conferidos com o addon em `tests/net/eos_test.gd`.
 const OFFLINE_RESULTS: Array[int] = [1, 27, 41]
@@ -61,6 +64,8 @@ var code: String = ""
 var sdk: String = "IEOS"
 ## Vagas da sala a criar. Menos que o total só para provar `ROOM_FULL` à mão.
 var max_players: int = Session.MAX_PLAYERS
+## Segundos entre uma busca vazia e a próxima.
+var search_wait: float = 1.0
 
 var _session: Session
 var _credentials: Callable
@@ -208,15 +213,26 @@ func _join(wanted: String, relay_only: bool, attempt: int) -> Failure:
 		return Failure.CANCELED
 	if failure != Failure.NONE:
 		return failure
-	var found: Array = await _lobbies.search_by_attribute_async(
-		[{key = "bucket", value = ROOM}, {key = "code", value = wanted}]
-	)
+	var found: Array = await _search(wanted, attempt)
 	if attempt != _attempt:
 		return Failure.CANCELED
 	var refusal: Failure = _why_not(found)
 	if refusal != Failure.NONE:
 		return refusal
 	return await _enter(found[0], wanted, attempt)
+
+
+## Procura de novo enquanto a resposta vier vazia e sem erro.
+func _search(wanted: String, attempt: int) -> Array:
+	var filters: Array = [{key = "bucket", value = ROOM}, {key = "code", value = wanted}]
+	var found: Array = await _lobbies.search_by_attribute_async(filters)
+	for again: int in SEARCHES - 1:
+		if attempt != _attempt or not found.is_empty() or _lobbies.last_result != 0:
+			break
+		await get_tree().create_timer(search_wait).timeout
+		if attempt == _attempt:
+			found = await _lobbies.search_by_attribute_async(filters)
+	return found
 
 
 ## Por que não entrar no que a busca devolveu.

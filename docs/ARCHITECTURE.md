@@ -125,7 +125,7 @@ Toda abertura sai antes do que estiver aberto. Os sinais:
 Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 
 1. `--online` cria a sala na EOS e mostra no título da janela um código de 5 caracteres, sem os que se confundem ao ditar (0, O, 1, I, L). `--online=CÓDIGO` entra nela.
-2. O convidado digita o código. A EOS conecta os dois direto ou por retransmissão.
+2. O convidado digita o código. Se a busca volta vazia e sem erro, ela se repete a cada segundo, até quatro vezes: a Epic demora um pouco a achar sala recém-criada. A EOS conecta os dois direto ou por retransmissão.
 3. Versões diferentes do jogo não entram na mesma sala; a mensagem pede para atualizar.
 
 `net/session.gd` cuida da entrada (até 4, porta trancada com a sala cheia, avisos de saída) sobre qualquer `MultiplayerPeer`: ela cria o ENet, e `net/eos.gd` (`EosRoom`) cria o lobby e entrega o peer P2P do EOSG. O resto do jogo só conhece a `Session`.
@@ -134,6 +134,7 @@ Pela Epic (`net/eos.gd`), com a mesma sala e a mesma rodada:
 - `relay_only` obriga a retransmissão da Epic, que esconde o IP dos jogadores.
 - `room.leave()` sai ou desiste; o host apaga o lobby. Sem migração de host. Fechar o jogo não espera a Epic apagar a sala.
 - Perder só a ligação com o lobby não encerra a partida, mas no host o código deixa de funcionar. O convidado só sai com `HOST_LEFT` por aviso do lobby quando ele é apagado ou o expulsa.
+- `HOST_LEFT` também vale para 5 s sem ouvir quem hospeda. O convidado não tem como saber de quem foi a queda, então a tela diz "O anfitrião saiu ou a conexão caiu".
 - O `EosRoom` vive enquanto a partida durar. Tirado da árvore com a sala aberta, sai dela; liberado antes de `host`/`join` responder, a sala que a Epic ainda criar fica sem quem a apague.
 - O addon é carregado por caminho, sem citar tipos dele, para o jogo compilar sem o download.
 - **Credenciais:** lidas só em `EosRoom.load_credentials`: as variáveis `EOS_*` ([.env.example](../.env.example)) por cima de `net/eos_credentials.gd`, arquivo gerado no build e fora do git. A Godot não lê o `.env` sozinha: no desenvolvimento, `set -a; . ./.env; set +a` antes de abrir o jogo pelo mesmo terminal.

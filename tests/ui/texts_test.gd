@@ -27,6 +27,14 @@ func test_every_key_used_in_ui_exists() -> void:
 	assert_int(used).is_greater(20)
 
 
+## O silêncio da rede chega igual à saída de quem hospeda: a tela não pode acusar ninguém.
+func test_the_host_left_notice_admits_a_dropped_connection() -> void:
+	var rows: Dictionary[String, PackedStringArray] = _rows()
+	for key: String in ["DLG_HOST_LEFT", "REASON_HOST_LEFT"]:
+		assert_str(rows[key][1]).contains("conexão caiu")
+		assert_str(rows[key][2]).contains("connection dropped")
+
+
 ## Pega a tradução não registrada ou o `.translation` velho.
 func test_translations_are_registered_and_current() -> void:
 	var before: String = TranslationServer.get_locale()

@@ -1,6 +1,6 @@
 # Decisões para a revisão final
 
-Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma vez antes de publicar. Autorizado em 2026-12-23. Nada aqui está aprovado por ele.
+Escolhas feitas sem parar o trabalho, para o Lucas confirmar ou trocar de uma vez antes de publicar. Autorizado em 2026-12-23. A versão 1.0.0 saiu em 2026-12-27 com estas escolhas: o Lucas aprovou telas, arte e som em conjunto, sem passar por esta lista item a item.
 
 | Assunto | O que foi escolhido | Por quê | Como trocar |
 |---|---|---|---|

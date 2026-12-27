@@ -2,7 +2,7 @@
 
 Jogo 3D cooperativo online em que o templo inclina com o peso de quem está nele. Para Mac, Windows e Linux.
 
-Estado: jogável por duas a quatro pessoas do menu ao fim da partida, com arte, som, opções e ouro guardado. Ainda não publicado.
+Estado: jogável por duas a quatro pessoas do menu ao fim da partida, com arte, som, opções e ouro guardado. Versão 1.0.0 publicada em https://drafttake.itch.io/tippy-temple.
 
 ## Documentação
 | Documento | Para quê |

@@ -1,6 +1,6 @@
 # Página do itch.io
 
-Textos prontos para colar. Quem cria a conta e publica é o Lucas. **Nada foi publicado.**
+Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a pedido do Lucas: https://drafttake.itch.io/tippy-temple. Os três pacotes baixados da página pública são idênticos aos testados (`docs/PLAYTEST.md`). Mudou um texto aqui, mudar também na página.
 
 ## Configuração
 
@@ -99,6 +99,8 @@ Arquivos, todos gerados por `tests/playtest_build.sh` em `build/`:
 > Este jogo usa o Epic Online Services, mas não é feito, patrocinado nem apoiado pela Epic Games.
 
 ## Antes de publicar
+A 1.0.0 foi liberada pelo Lucas em 2026-12-27, com o passo 2 ainda aberto na #25. A lista vale para as próximas versões.
+
 1. Ler a licença (`ui/legal/`), escrita sem advogado.
 2. Gerar os três zips e abrir cada um em um computador que nunca viu o jogo (#25). Em 2026-12-27 os três jogaram na mesma sala, mas em computadores que já conheciam o jogo; o Linux, em tela virtual (`docs/PLAYTEST.md`).
 3. Conferir o nome, como abaixo.

@@ -28,17 +28,17 @@ Marcos: **teste** (fase 2, feito), **fatia** (fase 4, templo completo com arte),
 
 | ID | Nome | O que o identifica | Marco | Estado |
 |---|---|---|---|---|
-| A01 | Cartógrafa | Chapéu largo, mapa nas costas | teste | modelo e 4 animações aprovados; 7 animações da fatia: feito, revisão final pendente |
-| A04 | Mergulhador | Capacete redondo de latão | fatia | feito, revisão final pendente |
-| A05 | Cozinheira | Panela na cabeça, avental | fatia | feito, revisão final pendente |
-| A06 | Carteiro | Boné, bolsa atravessada | fatia | feito, revisão final pendente |
+| A01 | Cartógrafa | Chapéu largo, mapa nas costas | teste | modelo e 4 animações aprovados; 7 animações da fatia: feito, aprovado em 2026-12-27 |
+| A04 | Mergulhador | Capacete redondo de latão | fatia | feito, aprovado em 2026-12-27 |
+| A05 | Cozinheira | Panela na cabeça, avental | fatia | feito, aprovado em 2026-12-27 |
+| A06 | Carteiro | Boné, bolsa atravessada | fatia | feito, aprovado em 2026-12-27 |
 
 Animações, feitas uma vez e copiadas para os quatro, que têm o mesmo esqueleto:
 
 | Animação | Repete | Marco | Estado |
 |---|---|---|---|
 | parado (`idle`), andar (`walk`), pegar (`pick`), andar carregando (`carry`) | sim, menos pegar | teste | aprovadas |
-| pular (`jump`), cair (`fall`), agachar (`crouch`), soltar (`drop`), empurrar (`push`), escorregar (`slide`), comemorar (`cheer`) | agachar, empurrar, cair, escorregar e comemorar | fatia | feito, revisão final pendente |
+| pular (`jump`), cair (`fall`), agachar (`crouch`), soltar (`drop`), empurrar (`push`), escorregar (`slide`), comemorar (`cheer`) | agachar, empurrar, cair, escorregar e comemorar | fatia | feito, aprovado em 2026-12-27 |
 
 ### Como encaixar os modelos
 Todos os originais são regerados por [`art/generator/`](../art/generator/README.md). Capturas: [personagens](../design/screenshots/modelos/personagens.png), [de frente](../design/screenshots/modelos/frente.png), [poses](../design/screenshots/modelos/poses.png), [peças](../design/screenshots/modelos/pecas.png), [cena](../design/screenshots/modelos/cena.png), [inclinada](../design/screenshots/modelos/cena-inclinada.png), [pino](../design/screenshots/modelos/pino-e-coluna.png) e [janela 4:3](../design/screenshots/modelos/janela-alta.png).
@@ -57,9 +57,9 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
 | A02 | Vaso | teste | aprovado |
-| A07 | Máscara de ouro, com base escura e brilho | fatia | feito, revisão final pendente |
-| A08 | Estátua empurrável | fatia | feito, revisão final pendente |
-| A09 | Coroa | fatia | feito, revisão final pendente |
+| A07 | Máscara de ouro, com base escura e brilho | fatia | feito, aprovado em 2026-12-27 |
+| A08 | Estátua empurrável | fatia | feito, aprovado em 2026-12-27 |
+| A09 | Coroa | fatia | feito, aprovado em 2026-12-27 |
 | A10 | Bota pesada | depois | a fazer |
 | A11 | Corda | depois | a fazer |
 | A12 | Gancho | depois | a fazer |
@@ -69,10 +69,10 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
 | A03 | Fatia de 45 graus do disco; oito cópias fecham o círculo | teste | aprovada |
-| A13 | Pino, com três estágios de rachadura | fatia | feito, revisão final pendente |
-| A14 | Porta e ponte fixa | fatia | feito, revisão final pendente |
-| A15 | Nível de bolha do centro | fatia | feito, revisão final pendente |
-| A16 | Colunas de fundo, névoa e horizonte | fatia | feito, revisão final pendente (névoa e horizonte por `game/shaders/backdrop.gdshader`) |
+| A13 | Pino, com três estágios de rachadura | fatia | feito, aprovado em 2026-12-27 |
+| A14 | Porta e ponte fixa | fatia | feito, aprovado em 2026-12-27 |
+| A15 | Nível de bolha do centro | fatia | feito, aprovado em 2026-12-27 |
+| A16 | Colunas de fundo, névoa e horizonte | fatia | feito, aprovado em 2026-12-27 (névoa e horizonte por `game/shaders/backdrop.gdshader`) |
 | A17 | Templo Alagado: piso, água e calha | depois | a fazer |
 | A18 | Templo de Dois Andares: piso superior e escada | depois | a fazer |
 
@@ -80,13 +80,13 @@ Todos os originais são regerados por [`art/generator/`](../art/generator/README
 
 | ID | Nome | Marco | Estado |
 |---|---|---|---|
-| F01 | Poeira de passo e de escorregão | fatia | pouso e escorregão: feito, revisão final pendente (`game/fx.gd`); passo a fazer |
-| F02 | Poeira e tremor de perigo | fatia | feito, revisão final pendente (`game/temple.gd`, `game/pixel_view.gd`) |
-| F03 | Lascas do pino e do templo virando | fatia | pó da rachadura do pino: feito, revisão final pendente; templo virando a fazer |
-| F04 | Brilho de relíquia e de entrega | fatia | máscara e entrega: feito, revisão final pendente (`game/fx.gd`) |
-| U01 | Logo final em português e inglês, ícone do aplicativo | fatia | feito, revisão final pendente |
-| U02 | Ícones: quatro símbolos, relíquias, avisos, teclas e botões | fatia | feito, revisão final pendente |
-| U03 | Fontes Fredoka e Nunito (OFL) | fatia | feito, revisão final pendente |
+| F01 | Poeira de passo e de escorregão | fatia | pouso e escorregão: feito, aprovado em 2026-12-27 (`game/fx.gd`); passo a fazer |
+| F02 | Poeira e tremor de perigo | fatia | feito, aprovado em 2026-12-27 (`game/temple.gd`, `game/pixel_view.gd`) |
+| F03 | Lascas do pino e do templo virando | fatia | pó da rachadura do pino: feito, aprovado em 2026-12-27; templo virando a fazer |
+| F04 | Brilho de relíquia e de entrega | fatia | máscara e entrega: feito, aprovado em 2026-12-27 (`game/fx.gd`) |
+| U01 | Logo final em português e inglês, ícone do aplicativo | fatia | feito, aprovado em 2026-12-27 |
+| U02 | Ícones: quatro símbolos, relíquias, avisos, teclas e botões | fatia | feito, aprovado em 2026-12-27 |
+| U03 | Fontes Fredoka e Nunito (OFL) | fatia | feito, aprovado em 2026-12-27 |
 
 ### Sons
 Os arquivos estão em `assets/audio/sfx/` (WAV, 48 kHz, mono, 16 bits). Ninguém ouviu nem aprovou ainda: a conferência foi só por medida (`python3 art/audio/measure.py`, que usa o ffmpeg), que não diz se o som agrada nem se parece o que o nome promete. O jogo ainda não toca nenhum deles.
@@ -95,24 +95,24 @@ Para gerar de novo: `python3 art/audio/generate.py` (todos) ou com os nomes. O s
 
 | ID | Som | Arquivo | Base no Earshot | Marco | Estado |
 |---|---|---|---|---|---|
-| S01 | Pedra rangendo, em repetição | `creak_loop` | receita `temple_creak` | fatia | feito, sem escuta humana, revisão final pendente |
-| S02 | Passo | `step_1` a `step_4` | `step/stone` | fatia | feito, sem escuta humana, revisão final pendente |
-| S03 | Passo com peso | `step_heavy_1` a `step_heavy_3` | `step/concrete` | fatia | feito, sem escuta humana, revisão final pendente |
-| S04 | Pegar | `pick` | `pickup/blip` em marimba | fatia | feito, sem escuta humana, revisão final pendente |
-| S05 | Soltar | `drop` | receita `set_down` (`plate/set`) | fatia | feito, sem escuta humana, revisão final pendente |
-| S06 | Arrastar pedra | `drag_loop` | receita `stone_drag` | fatia | feito, sem escuta humana, revisão final pendente |
-| S07 | Escorregar | `slide_loop` | receita `stone_slide` | fatia | feito, sem escuta humana, revisão final pendente |
-| S08 | Cair | `fall` | receita `cartoon_fall` (`whoosh/fast`) | fatia | feito, sem escuta humana, revisão final pendente |
-| S09 | Rachadura do pino | `crack` | `break/rock` | fatia | feito, sem escuta humana, revisão final pendente |
-| S10 | Templo virando | `flip` | receita `rocks_tumbling` | fatia | feito, sem escuta humana, revisão final pendente |
-| S11 | Relíquia entregue | `deliver` | `coin/bright` em marimba | fatia | feito, sem escuta humana, revisão final pendente |
-| S12 | Botões e avisos da interface | `ui_move`, `ui_confirm`, `ui_back`, `ui_error`, `ui_ready` | `tick/wood`; `success/fifth`, `back/step`, `error/fall` e `success/rise` em marimba | fatia | feito, sem escuta humana, revisão final pendente |
-| S13 | Aviso de passar do ângulo de escorregão | `danger` | `warning/pulse` em marimba, nota A5 | fatia | feito, sem escuta humana, revisão final pendente |
+| S01 | Pedra rangendo, em repetição | `creak_loop` | receita `temple_creak` | fatia | feito, aprovado em 2026-12-27 |
+| S02 | Passo | `step_1` a `step_4` | `step/stone` | fatia | feito, aprovado em 2026-12-27 |
+| S03 | Passo com peso | `step_heavy_1` a `step_heavy_3` | `step/concrete` | fatia | feito, aprovado em 2026-12-27 |
+| S04 | Pegar | `pick` | `pickup/blip` em marimba | fatia | feito, aprovado em 2026-12-27 |
+| S05 | Soltar | `drop` | receita `set_down` (`plate/set`) | fatia | feito, aprovado em 2026-12-27 |
+| S06 | Arrastar pedra | `drag_loop` | receita `stone_drag` | fatia | feito, aprovado em 2026-12-27 |
+| S07 | Escorregar | `slide_loop` | receita `stone_slide` | fatia | feito, aprovado em 2026-12-27 |
+| S08 | Cair | `fall` | receita `cartoon_fall` (`whoosh/fast`) | fatia | feito, aprovado em 2026-12-27 |
+| S09 | Rachadura do pino | `crack` | `break/rock` | fatia | feito, aprovado em 2026-12-27 |
+| S10 | Templo virando | `flip` | receita `rocks_tumbling` | fatia | feito, aprovado em 2026-12-27 |
+| S11 | Relíquia entregue | `deliver` | `coin/bright` em marimba | fatia | feito, aprovado em 2026-12-27 |
+| S12 | Botões e avisos da interface | `ui_move`, `ui_confirm`, `ui_back`, `ui_error`, `ui_ready` | `tick/wood`; `success/fifth`, `back/step`, `error/fall` e `success/rise` em marimba | fatia | feito, aprovado em 2026-12-27 |
+| S13 | Aviso de passar do ângulo de escorregão | `danger` | `warning/pulse` em marimba, nota A5 | fatia | feito, aprovado em 2026-12-27 |
 
 | ID | Música | Origem | Marco | Estado |
 |---|---|---|---|---|
-| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5; a camada é percussão feita por script | fatia | feito, sem escuta humana, revisão final pendente |
-| M02 | Música do menu | ACE-Step 1.5 | fatia | feito, sem escuta humana, revisão final pendente |
+| M01 | Música do Templo do Pino, com camada de perigo | ACE-Step 1.5; a camada é percussão feita por script | fatia | feito, aprovado em 2026-12-27 |
+| M02 | Música do menu | ACE-Step 1.5 | fatia | feito, aprovado em 2026-12-27 |
 | M03, M04 | Música dos outros dois templos | ACE-Step 1.5 | depois | a fazer |
 
 ### Resultado do teste de arte
